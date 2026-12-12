@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [junction-vehicle-counter](junction-vehicle-counter/) | Project 16: counts and classifies vehicles crossing virtual lines at a junction (MOG2 + tracker + transfer-learned MobileNetV3), with per-class tallies and rough speed |
 
 ## Conventions
 

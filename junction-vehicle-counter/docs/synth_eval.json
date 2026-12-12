@@ -1,0 +1,158 @@
+[
+  {
+    "gt_crossings": 116,
+    "pred_crossings": 105,
+    "detection_precision": 0.962,
+    "detection_recall": 0.871,
+    "detection_f1": 0.914,
+    "total_count_error_pct": -9.5,
+    "class_accuracy_on_matched": 0.96,
+    "cell_abs_error": 23,
+    "by_class_pred": {
+      "bus": 17,
+      "car": 66,
+      "motorcycle": 14,
+      "truck": 8
+    },
+    "by_class_gt": {
+      "bus": 13,
+      "car": 71,
+      "motorcycle": 19,
+      "truck": 13
+    },
+    "confusion": {
+      "bus": {
+        "bus": 12,
+        "car": 0,
+        "motorcycle": 0,
+        "truck": 0
+      },
+      "car": {
+        "bus": 0,
+        "car": 64,
+        "motorcycle": 0,
+        "truck": 0
+      },
+      "motorcycle": {
+        "bus": 0,
+        "car": 0,
+        "motorcycle": 14,
+        "truck": 0
+      },
+      "truck": {
+        "bus": 4,
+        "car": 0,
+        "motorcycle": 0,
+        "truck": 7
+      }
+    },
+    "missed": 15,
+    "spurious": 4,
+    "speed_median_rel_error": 0.008,
+    "seed": 0
+  },
+  {
+    "gt_crossings": 113,
+    "pred_crossings": 109,
+    "detection_precision": 0.954,
+    "detection_recall": 0.92,
+    "detection_f1": 0.937,
+    "total_count_error_pct": -3.5,
+    "class_accuracy_on_matched": 0.962,
+    "cell_abs_error": 20,
+    "by_class_pred": {
+      "bus": 12,
+      "car": 81,
+      "motorcycle": 10,
+      "truck": 6
+    },
+    "by_class_gt": {
+      "bus": 13,
+      "car": 83,
+      "motorcycle": 10,
+      "truck": 7
+    },
+    "confusion": {
+      "bus": {
+        "bus": 10,
+        "car": 0,
+        "motorcycle": 0,
+        "truck": 1
+      },
+      "car": {
+        "bus": 0,
+        "car": 76,
+        "motorcycle": 1,
+        "truck": 0
+      },
+      "motorcycle": {
+        "bus": 0,
+        "car": 0,
+        "motorcycle": 9,
+        "truck": 0
+      },
+      "truck": {
+        "bus": 0,
+        "car": 2,
+        "motorcycle": 0,
+        "truck": 5
+      }
+    },
+    "missed": 9,
+    "spurious": 5,
+    "speed_median_rel_error": 0.009,
+    "seed": 1
+  },
+  {
+    "gt_crossings": 123,
+    "pred_crossings": 110,
+    "detection_precision": 0.936,
+    "detection_recall": 0.837,
+    "detection_f1": 0.884,
+    "total_count_error_pct": -10.6,
+    "class_accuracy_on_matched": 0.981,
+    "cell_abs_error": 29,
+    "by_class_pred": {
+      "bus": 21,
+      "car": 59,
+      "motorcycle": 23,
+      "truck": 7
+    },
+    "by_class_gt": {
+      "bus": 19,
+      "car": 66,
+      "motorcycle": 26,
+      "truck": 12
+    },
+    "confusion": {
+      "bus": {
+        "bus": 17,
+        "car": 0,
+        "motorcycle": 0,
+        "truck": 0
+      },
+      "car": {
+        "bus": 1,
+        "car": 56,
+        "motorcycle": 0,
+        "truck": 0
+      },
+      "motorcycle": {
+        "bus": 0,
+        "car": 0,
+        "motorcycle": 22,
+        "truck": 0
+      },
+      "truck": {
+        "bus": 1,
+        "car": 0,
+        "motorcycle": 0,
+        "truck": 6
+      }
+    },
+    "missed": 20,
+    "spurious": 7,
+    "speed_median_rel_error": 0.008,
+    "seed": 2
+  }
+]
