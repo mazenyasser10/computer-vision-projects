@@ -38,7 +38,11 @@ Notes on the choices:
 ```bash
 pip install -r requirements.txt
 
-# 1. Generate synthetic day + night clips with ground truth (no real footage needed)
+# 1a. Download real, MIT-licensed highway dashcam samples (+ simulated-night copies)
+python fetch_samples.py --make-night
+python evaluate.py data/udacity/test_videos/*.mp4 --also-baseline
+
+# 1b. Generate synthetic day + night clips with ground truth
 python -m lanedet.synth --out data/synthetic
 
 # 2. Annotate a clip (add --debug to see the ROI and raw Hough segments)
@@ -59,6 +63,36 @@ lower Canny thresholds. Useful flags for real footage: `--roi-top-y`, `--canny-l
 `evaluate.py` picks the night preset for any clip with `night` in its file name. It reports detection rate,
 availability (including held frames), frame-to-frame jitter and warning rate for every clip, and offset /
 boundary error and warning accuracy when a `<clip>.gt.csv` ground-truth file sits next to the clip.
+
+## Results on real dashcam footage
+
+![Detector on real highway frames (top: still images; bottom: challenge clip, last tile simulated night)](docs/real_demo.jpg)
+
+`fetch_samples.py` downloads 6 still frames and 3 clips of real daytime California highway driving from
+[udacity/CarND-LaneLines-P1](https://github.com/udacity/CarND-LaneLines-P1) (MIT License, © 2016–2019
+Udacity, Inc.; pinned to a fixed commit). They go to `data/udacity/` and are not committed; the frames in
+`docs/real_demo.jpg` are annotated crops of them, used under the same licence. With `--make-night` it also
+writes darkened "simulated night" copies (gamma, headlight vignette, noise).
+
+These clips have no ground truth, so the numbers are detection rate and stability, not accuracy. Every frame
+was checked visually in the still images; the clips were spot-checked.
+
+| config | clip | frames | detection rate % | jitter (px) |
+|---|---|---|---|---|
+| day | solidWhiteRight | 221 | 100.0 | 0.68 |
+| day | solidYellowLeft | 681 | 100.0 | 0.64 |
+| day | challenge (curves, concrete bridge, car hood) | 251 | 95.2 | 2.44 |
+| night preset | solidWhiteRight_simnight | 221 | 100.0 | 0.68 |
+| night preset | solidYellowLeft_simnight | 681 | 100.0 | 0.65 |
+| night preset | challenge_simnight | 251 | 97.2 | 2.70 |
+
+The default config ran on these 1280×720 and 960×540 clips with no tuning. Misses on `challenge` are on the
+pale concrete bridge, where the yellow line has little contrast with the road. No departure warnings fire
+because the driver stays centred (offset 0.1–0.3 m). The vehicle-edge cue sometimes fires on far-away
+clutter near the top of the ROI.
+
+Still missing: real night footage and Egyptian roads. Simulated night is darkened day footage, so it keeps
+the day's sharp paint edges and is easier than real night.
 
 ## Results on synthetic clips
 
@@ -82,6 +116,8 @@ do not show what the night preset buys on real footage. The real day/night compa
 ## Footage to capture (or download)
 
 Datasets and clips are not committed (`data/` and `outputs/` are git-ignored).
+
+**Already covered:** real daytime highway footage via `fetch_samples.py` (above).
 
 **Own footage** (phone on a dashboard mount, landscape, 1080p or 720p, 25–30 fps, lens level and centred):
 
@@ -114,8 +150,9 @@ ring-road-lane-detector/
 │   ├── pipeline.py   # all detection stages + LaneDetector
 │   ├── overlay.py    # drawing the annotated frame
 │   └── synth.py      # synthetic day/night clip generator with ground truth
+├── fetch_samples.py  # download real MIT-licensed dashcam samples (+ simulated night)
 ├── detect.py         # CLI: annotate a video or image
 ├── evaluate.py       # CLI: robustness report across clips
 ├── tests/            # pytest on synthetic frames
-└── docs/demo.jpg
+└── docs/            # demo.jpg (synthetic), real_demo.jpg (Udacity samples, MIT)
 ```
