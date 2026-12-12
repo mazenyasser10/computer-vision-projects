@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [arabic-ocr](arabic-ocr/) | Arabic handwritten character classifier (AHCD/Hijja CNN) with classical segmentation and a right-to-left word reader |
 
 ## Conventions
 
