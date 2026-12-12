@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [panorama-stitcher](panorama-stitcher/) | Project 3: N-image landmark/campus panorama stitching (SIFT/ORB, RANSAC homography, multi-band blending, automatic image ordering) |
 
 ## Conventions
 
