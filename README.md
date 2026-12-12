@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [deepfake-frame-detector](deepfake-frame-detector/) | Real vs. manipulated face frames: face crops → transfer-learned CNN → video-level majority vote, with Grad-CAM |
 
 ## Conventions
 

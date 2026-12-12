@@ -1,0 +1,8 @@
+torch>=2.2
+torchvision>=0.17
+opencv-contrib-python-headless>=4.8  # contrib: OpenCV 5 moved Haar cascades out of the main package
+numpy>=1.24
+scikit-learn>=1.3
+matplotlib>=3.7
+tqdm>=4.66
+pytest>=7.4
