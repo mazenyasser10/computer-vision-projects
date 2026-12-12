@@ -1,0 +1,5 @@
+numpy>=1.24
+# opencv-python >= 4.7 ships the ArUco module in the main package.
+# Use opencv-python-headless on servers / CI without a display.
+opencv-python>=4.8
+pytest>=7.0

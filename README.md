@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [produce-sizer](produce-sizer/) | Project 8: photogrammetric fruit & produce sizer. Measures produce size from one calibrated photo with an ArUco reference, and grades ripeness by colour. |
 
 ## Conventions
 
