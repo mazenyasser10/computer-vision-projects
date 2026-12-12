@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [hdr-desert-fusion](hdr-desert-fusion/) | Project 10: merges 3-5 exposure brackets into an HDR radiance map and tone maps it, recovering detail in both sun and deep shadow. Includes alignment, camera-curve recovery and ghost removal. |
 
 ## Conventions
 
