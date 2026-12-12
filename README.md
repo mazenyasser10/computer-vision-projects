@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [leaf-disease-classifier](leaf-disease-classifier/) | Tomato leaf-disease classifier (project 13): colour/texture + kNN baseline vs. transfer-learned MobileNetV3, tested on PlantVillage and real web photos |
 
 ## Conventions
 
