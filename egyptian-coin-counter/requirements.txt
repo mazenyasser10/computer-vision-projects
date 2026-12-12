@@ -1,0 +1,4 @@
+# Use opencv-python instead if you want the --show window.
+opencv-python-headless>=4.8
+numpy>=1.24
+pytest>=7

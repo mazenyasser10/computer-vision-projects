@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [egyptian-coin-counter](egyptian-coin-counter/) | Count and sort Egyptian coins from one overhead photo (HoughCircles + marker calibration + colour check) and total their value |
 
 ## Conventions
 
