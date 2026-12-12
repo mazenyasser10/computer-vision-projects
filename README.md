@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [court-tactical-view](court-tactical-view/) | Sports court line detector: finds basketball/futsal court lines in a photo, fits a metric court template (homography) and warps it to a top-down tactical board with projected player positions (Project 6) |
 
 ## Conventions
 

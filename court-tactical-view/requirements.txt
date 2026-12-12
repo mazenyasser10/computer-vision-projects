@@ -1,0 +1,5 @@
+numpy>=1.24
+# opencv-python includes the GUI needed for --click / --manual.
+# On a headless server use opencv-python-headless instead.
+opencv-python>=4.8
+pytest>=7  # tests only
