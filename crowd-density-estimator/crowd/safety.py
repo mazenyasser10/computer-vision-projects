@@ -30,7 +30,7 @@ class SafetyConfig:
     overcrowded_ppm2: float = 4.0
     smooth_m: float = 1.5           # smoothing window, in metres, before thresholding
     crowd_min_ppm2: float = 0.3     # below this a pixel is "no crowd"
-    alert_area_frac: float = 0.05   # overall level = worst level covering this share of the crowd
+    alert_area_frac: float = 0.05   # overall level = worst level covering this share of the frame
     calibrated: bool = False
 
 
@@ -40,7 +40,7 @@ class SafetyReport:
     ppm2: np.ndarray            # people per m², same size as the image
     levels: np.ndarray          # 0/1/2 per pixel (-1 where there is no crowd)
     overall: int
-    frac: dict                  # share of the crowd area at each level
+    frac: dict                  # share of the frame at each level
     peak_ppm2: float
 
 
@@ -60,7 +60,7 @@ def analyse(density: np.ndarray, cfg: SafetyConfig = SafetyConfig()) -> SafetyRe
     levels[crowd] = SAFE
     levels[ppm2 >= cfg.caution_ppm2] = CAUTION
     levels[ppm2 >= cfg.overcrowded_ppm2] = OVERCROWDED
-    n = max(int(crowd.sum()), 1)
+    n = h * w  # shares are of the whole frame, so a few dense spots in an empty scene don't dominate
     frac = {LEVEL_NAMES[k]: float((levels == k).sum() / n) for k in (SAFE, CAUTION, OVERCROWDED)}
     overall = SAFE
     if frac["CAUTION"] + frac["OVERCROWDED"] >= cfg.alert_area_frac:

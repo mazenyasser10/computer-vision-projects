@@ -16,6 +16,7 @@ import argparse
 import csv
 import json
 from collections import deque
+from dataclasses import replace
 from pathlib import Path
 
 import cv2
@@ -41,7 +42,7 @@ class RateTracker:
         while self.buf and t - self.buf[0][0] > self.window_s:
             self.buf.popleft()
         rates = {}
-        if len(self.buf) >= 3:
+        if len(self.buf) >= 3 and self.buf[-1][0] - self.buf[0][0] >= 0.5 * self.window_s:
             ts = np.array([b[0] for b in self.buf])
             for k in values:
                 ys = np.array([b[1][k] for b in self.buf])
@@ -49,6 +50,18 @@ class RateTracker:
         else:
             rates = {k: 0.0 for k in values}
         return rates
+
+
+def upscale_for_display(frame, rep, min_width: int = 960):
+    """Small frames get enlarged before drawing so the text stays readable.
+    Estimation already ran on the original frame."""
+    h, w = frame.shape[:2]
+    if w >= min_width:
+        return frame, rep
+    size = (min_width, int(round(h * min_width / w)))
+    return (cv2.resize(frame, size, interpolation=cv2.INTER_CUBIC),
+            replace(rep, ppm2=cv2.resize(rep.ppm2, size, interpolation=cv2.INTER_LINEAR),
+                    levels=cv2.resize(rep.levels.astype(np.int16), size, interpolation=cv2.INTER_NEAREST).astype(np.int8)))
 
 
 def trend_label(pct_per_min: float, rising: float, fast: float) -> str:
@@ -125,13 +138,13 @@ def main():
         pct = 100.0 * rates["count"] / max(cnt, 1.0)
         trend = trend_label(pct, args.rising, args.rising_fast)
         eta = None
-        if rates["p90"] > 0 and p90 < cfg.overcrowded_ppm2:
+        if trend.startswith("RISING") and rates["p90"] > 0 and tracker.smooth["p90"] < cfg.overcrowded_ppm2:
             eta = 60.0 * (cfg.overcrowded_ppm2 - tracker.smooth["p90"]) / rates["p90"]
         lines = [f"t={t:5.1f}s  trend {trend}: {rates['count']:+.0f} people/min ({pct:+.0f}%/min)",
                  f"densest 10%: {p90:.1f} p/m2" + (f"  -> overcrowded in ~{eta:.0f}s at this rate" if eta and eta < 600 else "")]
         if args.simulate_pan:
             lines.append("SIMULATED: camera pan over a still photo")
-        vis = render(frame, rep, cfg, title=f"{est.name}", extra_lines=lines)
+        vis = render(*upscale_for_display(frame, rep), cfg, title=f"{est.name}", extra_lines=lines)
         if trend == "RISING FAST":
             cv2.rectangle(vis, (0, 0), (vis.shape[1] - 1, vis.shape[0] - 1), (40, 40, 230), 12)
         if writer is None:

@@ -24,10 +24,16 @@ CSE381 Computer Vision, catalog project 17 (Tier 3, capstone).
 ShanghaiTech Part A test set (182 images, 501 people per image on average; dense
 crowds, the closest public match to Hajj scenes). Lower is better.
 
-RESULTS_TABLE
+| Method | MAE | RMSE |
+|---|---:|---:|
+| Always predict the training-set mean count | 304.1 | 370.0 |
+| Classical: edge/texture features + ridge regression | 255.7 | 351.5 |
+| Classical: edge/texture features + gradient-boosted trees | 200.6 | 296.4 |
+| Lightweight CNN (0.74M params, from scratch, 40 epochs) | 114.1 | 184.1 |
 
-All numbers were produced on a 4-core CPU with no pretrained weights. For
-reference, published CPU-unfriendly models reach MAE 110 (MCNN, 2016) and 68
+The small CNN lands close to the original MCNN result while training in about
+35 minutes on a 4-core CPU with no pretrained weights. For
+reference, published models reach MAE 110 (MCNN, 2016) and 68.2
 (CSRNet, 2018) on the same split. A GPU and the pretrained `--model mobilenet`
 option should close much of that gap.
 
@@ -114,7 +120,8 @@ about 4 to 5 in a moving crowd. They are starting points, not official limits.
   script falls back to a public GitHub mirror of the same files.
 - **CNN size:** kept small enough to train on a laptop CPU in about half an hour,
   since ImageNet weights could not be downloaded in my build environment.
-- **Overall status:** the worst level covering at least 5% of the crowd area.
+- **Overall status:** the worst level covering at least 5% of the frame.
+- **Rate window:** no trend is reported until 5 s of history exist, to avoid false alarms at start-up.
 - **Rate alerts:** RISING at 10% per minute, RISING FAST at 25% per minute.
 - **Demo images:** three openly licensed Hajj photos from Wikimedia Commons;
   sources and licences are in [assets/demo_inputs/SOURCES.md](assets/demo_inputs/SOURCES.md).
