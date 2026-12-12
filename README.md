@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [ring-road-lane-detector](ring-road-lane-detector/) | Classical lane & vehicle-edge detector for Ring-Road dashcam footage with lane-departure warning (Canny, Hough, temporal smoothing) |
 
 ## Conventions
 
