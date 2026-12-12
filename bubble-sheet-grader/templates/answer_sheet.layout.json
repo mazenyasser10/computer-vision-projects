@@ -1,0 +1,28 @@
+{
+  "num_questions": 60,
+  "num_choices": 5,
+  "id_digits": 7,
+  "questions_per_column": 20,
+  "marker_size_mm": 10.0,
+  "marker_margin_mm": 15.0,
+  "orient_mark_mm": [
+    32.0,
+    15.0
+  ],
+  "orient_mark_size_mm": 5.0,
+  "bubble_radius_mm": 2.4,
+  "choice_pitch_mm": 7.0,
+  "row_pitch_mm": 6.8,
+  "id_origin_mm": [
+    32.0,
+    52.0
+  ],
+  "id_col_pitch_mm": 7.0,
+  "id_row_pitch_mm": 6.0,
+  "q_origin_mm": [
+    32.0,
+    130.0
+  ],
+  "q_column_pitch_mm": 60.0,
+  "px_per_mm": 6.0
+}

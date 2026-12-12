@@ -1,0 +1,22 @@
+{
+  "source": "https://github.com/Udayraj123/OMRChecker",
+  "commit": "cb8e168218fa8e47f0cd7c398e2422171ee55f46",
+  "license": "MIT (repository license). Images were contributed to that repo by its community; see notes per image.",
+  "images": [
+    {"path": "samples/sample2/AdrianSample/adrian_omr.png", "expected_filled": 5, "kind": "phone photo", "note": "originally from the PyImageSearch OMR tutorial; letters printed inside bubbles"},
+    {"path": "samples/sample2/AdrianSample/adrian_omr_2.png", "expected_filled": 5, "kind": "phone photo", "note": "PyImageSearch origin, as above"},
+    {"path": "samples/community/EricSoOSU/RTLSampleBubbleSheet.jpg", "expected_filled": 7, "kind": "scan"},
+    {"path": "samples/community/Shamanth/omr_sheet_01.png", "expected_filled": 8, "kind": "scan", "note": "elliptical bubbles"},
+    {"path": "samples/sample4/IMG_20201116_143512.jpg", "kind": "phone photo"},
+    {"path": "samples/sample4/IMG_20201116_150717658.jpg", "kind": "phone photo, sheet small in frame"},
+    {"path": "samples/sample4/IMG_20201116_150750830.jpg", "kind": "phone photo"},
+    {"path": "samples/community/UmarFarootAPS/scans/scan-type-1.jpg", "kind": "scan, 200 questions"},
+    {"path": "samples/community/UmarFarootAPS/scans/scan-type-2.jpg", "kind": "scan, 200 questions"},
+    {"path": "samples/community/DomBrzezinski/photos/omr_survey_1.jpg", "kind": "phone photo on a desk"},
+    {"path": "samples/community/celin-mampilly/MobileCamera/sheet1.jpg", "kind": "phone photo"},
+    {"path": "samples/community/dxuian/omrcollegesheet.jpg", "kind": "scan, elliptical marks"},
+    {"path": "samples/sample3/colored-thick-sheet/rgb-100-gsm.jpg", "kind": "scan of coloured sheet"},
+    {"path": "samples/sample1/MobileCamera/sheet1.jpg", "kind": "phone photo, square bubbles (not circles)"},
+    {"path": "samples/sample5/ScanBatch1/camscanner-1.jpg", "kind": "app scan, square bubbles (not circles)"}
+  ]
+}

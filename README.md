@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [bubble-sheet-grader](bubble-sheet-grader/) | Grade multiple-choice bubble sheets from phone photos: homography, bubble reading, scoring, item analysis, review queue for unclear marks (Project 5) |
 
 ## Conventions
 
