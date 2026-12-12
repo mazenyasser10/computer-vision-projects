@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [parking-occupancy-counter](parking-occupancy-counter/) | Catalog #7: count free/occupied parking bays from one fixed camera (edge density, MOG2, empty-lot difference, temporal smoothing) and chart occupancy over a day. 93% bay accuracy on held-out real PKLot photos. |
 
 ## Conventions
 
