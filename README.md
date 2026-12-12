@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [crowd-density-estimator](crowd-density-estimator/) | Hajj/Umrah crowd density: classical edge/texture baseline and a lightweight CNN density regressor, heat-map with safe / caution / overcrowded levels, and a rate-of-increase warning for video |
 
 ## Conventions
 
