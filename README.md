@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [pilgrim-id-tag-rectifier](pilgrim-id-tag-rectifier/) | Project 9: rectify and relight phone photos of ID cards and luggage tags taken in harsh sun (homography + ISP-style white balance, shading correction, CLAHE), then OCR them with Tesseract |
 
 ## Conventions
 
