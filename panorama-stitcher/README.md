@@ -26,7 +26,7 @@ pip install -r requirements.txt
 
 ```bash
 # 1. Get sample data (public OpenCV test sets, saved to data/, which git ignores)
-python scripts/download_samples.py            # boat, budapest, newspaper, a
+python scripts/download_samples.py            # boat, budapest, newspaper, a, street, weir
 python scripts/make_synthetic.py              # 5 shuffled synthetic views + ground truth
 
 # 2. Stitch
@@ -43,6 +43,18 @@ Useful flags: `--detector orb`, `--blend feather|none`, `--ratio`, `--ransac-thr
 
 `--cylindrical auto` guesses the focal length as 0.75 × image width, which fits a typical phone main camera (~26 mm equivalent) in landscape. If straight lines bend, pass a focal length in pixels instead.
 
+### Sample data sources
+
+All sets below are real hand-held photo series, fetched by `scripts/download_samples.py` into `data/samples/` (git-ignored, never committed).
+
+| Set | Source | License |
+|-----|--------|---------|
+| boat, budapest, newspaper, a | [opencv/opencv_extra](https://github.com/opencv/opencv_extra/tree/4.x/testdata/stitching) test data | OpenCV test data (Apache-2.0 repo) |
+| street | [kushalvyas/Python-Multiple-Image-Stitching](https://github.com/kushalvyas/Python-Multiple-Image-Stitching) `images/` | no license file found: use for local testing only, don't redistribute |
+| weir | [OpenStitching/stitching_tutorial](https://github.com/OpenStitching/stitching_tutorial) `imgs/` | no license file found: use for local testing only, don't redistribute |
+
+I could not find an openly licensed **Egyptian** photo series reachable from the build environment: Wikimedia Commons has stitched panoramas of Giza and the Cairo Citadel (and a 4-part 19th-century "Panorama von der zweiten Pyramide" series from the NYPL), but its servers rate-limited automated downloads. The `street` set is the closest stand-in for a campus scene; your own MSA/landmark photos (below) remain the real test.
+
 ### Results on public sample data
 
 | Set | Images | Mode | Detected order | Time |
@@ -51,6 +63,8 @@ Useful flags: `--detector orb`, `--blend feather|none`, `--ratio`, `--ransac-thr
 | newspaper | 4 | planar | newspaper4 → 3 → 2 → 1 | ~4 s |
 | a | 3 | planar | a1 → a2 → a3 | ~1 s |
 | budapest | 6 (2×3 grid) | planar | all attached | ~6 s |
+| street | 5 | planar | S1 → S2 → S3 → S5 → S6 (correct) | ~2 s |
+| weir | 3 | cylindrical | weir_1 → weir_2 → weir_3 (correct) | ~2 s |
 | synthetic | 5, shuffled | planar | matches ground truth | ~2 s |
 
 The boat set spans more than 180°, so planar mode refuses it with a clear message (the canvas would be ~23k × 8k px) and suggests `--cylindrical auto`. That is a good point to discuss in the report.
