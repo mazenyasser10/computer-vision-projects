@@ -51,13 +51,22 @@ def _resize(image: np.ndarray, max_dim: int = WORK_DIM):
     return cv2.resize(image, (int(w * scale), int(h * scale)), interpolation=cv2.INTER_AREA), scale
 
 
-def _canny_auto(gray: np.ndarray, sigma: float) -> np.ndarray:
-    v = float(np.median(gray))
-    lo, hi = int(max(0, (1 - sigma) * v)), int(min(255, (1 + sigma) * v))
-    return cv2.Canny(gray, max(lo, 20), max(hi, 60))
+def _canny_auto(gray: np.ndarray, sigma: float, gain: float = 1.0) -> np.ndarray:
+    """Canny with thresholds taken from the image's own gradient statistics.
+
+    Thresholds from the median *intensity* (the usual trick) are far too high
+    for a white page on a light desk, where the border gradient is faint. Here
+    the high threshold is a high percentile of the Sobel gradient magnitude, so
+    the strongest few percent of edges always survive whatever the contrast.
+    """
+    gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
+    mag = cv2.magnitude(gx, gy)
+    hi = float(np.clip(np.percentile(mag, 97) * gain, 15, 400))
+    return cv2.Canny(gray, (1 - sigma) * hi * 0.5, hi, L2gradient=True)
 
 
-def edge_map(image: np.ndarray, sigma: float = 0.33, dilate: bool = True) -> np.ndarray:
+def edge_map(image: np.ndarray, sigma: float = 0.33, dilate: bool = True, gain: float = 1.0) -> np.ndarray:
     """Blur -> Canny (auto thresholds from the median) on luminance AND colour channels.
 
     Running Canny on the Lab a/b channels too catches page or card borders that
@@ -71,7 +80,7 @@ def edge_map(image: np.ndarray, sigma: float = 0.33, dilate: bool = True) -> np.
         ch = cv2.morphologyEx(ch, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
         ch = cv2.GaussianBlur(ch, (5, 5), 0)
         if i == 0:
-            e = _canny_auto(ch, sigma)
+            e = _canny_auto(ch, sigma, gain)
         else:  # a/b: fixed gain + fixed thresholds, so flat chroma doesn't turn into noise
             ch = cv2.convertScaleAbs(ch.astype(np.int16) - 128, alpha=3.0)
             e = cv2.Canny(ch, 40, 100)
@@ -97,6 +106,27 @@ def perimeter_support(edges: np.ndarray, quad: np.ndarray, samples: int = 400,
         hits = edges[pts[inside, 1], pts[inside, 0]] > 0
         fracs.append(float(hits.sum()) / n)
     return np.array(fracs) if per_side else float(np.mean(fracs))
+
+
+def corner_support(edges: np.ndarray, quad: np.ndarray, frac: float = 0.2, samples: int = 40) -> np.ndarray:
+    """Edge support near each corner: the weaker of the two side segments (the
+    `frac` of each side) that meet at it. A quad stretched onto a far-away desk
+    or table edge has well-supported long sides but nothing near its false
+    corners; a thumb over one corner kills only that one corner.
+    """
+    h, w = edges.shape
+    quad = np.asarray(quad, dtype=np.float64)
+    out = np.zeros(4)
+    t = np.linspace(0, frac, samples)[:, None]
+    for i in range(4):
+        c, prev, nxt = quad[i], quad[i - 1], quad[(i + 1) % 4]
+        seg = []
+        for other in (prev, nxt):
+            pts = np.round(c + t * (other - c)).astype(int)
+            inside = (pts[:, 0] >= 0) & (pts[:, 0] < w) & (pts[:, 1] >= 0) & (pts[:, 1] < h)
+            seg.append((edges[pts[inside, 1], pts[inside, 0]] > 0).sum() / len(pts))
+        out[i] = min(seg)
+    return out
 
 
 def quad_score(edges: np.ndarray, quad: np.ndarray, img_area: float) -> tuple[float, float, float]:
@@ -132,9 +162,9 @@ def _valid_quad(quad: np.ndarray, img_area: float, min_area_frac: float) -> bool
 
 # --------------------------------------------------------------------------- contour
 
-def detect_contour(image: np.ndarray, min_area_frac: float = 0.05) -> Detection:
+def detect_contour(image: np.ndarray, min_area_frac: float = 0.05, gain: float = 1.0) -> Detection:
     small, scale = _resize(image)
-    edges = edge_map(small)
+    edges = edge_map(small, gain=gain)
     img_area = small.shape[0] * small.shape[1]
     contours, _ = cv2.findContours(edges, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
     contours = sorted(contours, key=cv2.contourArea, reverse=True)[:15]
@@ -152,11 +182,12 @@ def detect_contour(image: np.ndarray, min_area_frac: float = 0.05) -> Detection:
             continue
         score, support, weakest = quad_score(edges, order_corners(quad), img_area)
         if support > 0.6 and weakest > 0.4 and score > best_score:
-            best, best_score = quad, score
+            best, best_score, best_sides = quad, score, (support, weakest)
     if best is None:
         return Detection(None, "contour", debug={"edges": edges})
     corners = order_corners(_refine(small, best) / scale)
-    return Detection(corners, "contour", best_score, {"edges": edges})
+    return Detection(corners, "contour", best_score,
+                     {"edges": edges, "support": best_sides[0], "weakest": best_sides[1]})
 
 
 # --------------------------------------------------------------------------- hough
@@ -187,12 +218,13 @@ def _merge_lines(lines, rho_tol, theta_tol):
     return kept
 
 
-def detect_hough(image: np.ndarray, min_area_frac: float = 0.05, max_lines: int = 10) -> Detection:
+def detect_hough(image: np.ndarray, min_area_frac: float = 0.05, max_lines: int = 10,
+                 gain: float = 1.0) -> Detection:
     small, scale = _resize(image)
-    edges = edge_map(small)
+    edges = edge_map(small, gain=gain)
     h, w = edges.shape
     img_area = h * w
-    thin = edge_map(small, dilate=False)  # 1-px edges for voting, dilated ones for scoring
+    thin = edge_map(small, dilate=False, gain=gain)  # 1-px edges for voting, dilated ones for scoring
     raw = cv2.HoughLines(thin, 1, np.pi / 180, threshold=int(0.12 * min(h, w)))
     if raw is None or len(raw) < 4:
         return Detection(None, "hough", debug={"edges": edges})
@@ -226,7 +258,8 @@ def detect_hough(image: np.ndarray, min_area_frac: float = 0.05, max_lines: int 
             if not _valid_quad(quad, img_area, min_area_frac):
                 continue
             score, support, weakest = quad_score(edges, quad, img_area)
-            if support > 0.5 and weakest > 0.3 and score > best_score:
+            if support > 0.5 and weakest > 0.5 and score > best_score \
+                    and np.sort(corner_support(edges, quad))[1] > 0.4:  # >= 3 corners backed
                 best, best_score = quad, score
     if best is None:
         return Detection(None, "hough", debug={"edges": edges, "lines": lines})
@@ -253,20 +286,37 @@ def _refine(small: np.ndarray, quad: np.ndarray) -> np.ndarray:
 
 # --------------------------------------------------------------------------- public
 
-def detect_corners(image: np.ndarray, method: str = "auto", min_area_frac: float = 0.05) -> Detection:
-    """Detect the page/card quadrilateral. method: auto | contour | hough."""
+def _detect_once(image, method, min_area_frac, gain) -> Detection:
     if method == "contour":
-        return detect_contour(image, min_area_frac)
+        return detect_contour(image, min_area_frac, gain)
     if method == "hough":
-        return detect_hough(image, min_area_frac)
-    if method != "auto":
-        raise ValueError(f"unknown method {method!r}")
-    # Run both and keep the better-scoring quad (same quad_score for both).
-    # A strong contour result is accepted straight away since it is the cheaper detector.
-    det = detect_contour(image, min_area_frac)
-    if det.ok and det.score > 0.6:
+        return detect_hough(image, min_area_frac, gain=gain)
+    # auto: a contour quad whose 4 sides are all strongly backed by edges is accepted
+    # straight away: it is the more precise detector, and Hough tends to grow quads
+    # onto desk edges. Otherwise run Hough too and keep the better quad_score.
+    det = detect_contour(image, min_area_frac, gain)
+    if det.ok and det.debug["support"] > 0.8 and det.debug["weakest"] > 0.65:
         return det
-    hough = detect_hough(image, min_area_frac)
+    hough = detect_hough(image, min_area_frac, gain=gain)
     if hough.ok and (not det.ok or hough.score > det.score):
         return hough
+    return det
+
+
+def detect_corners(image: np.ndarray, method: str = "auto", min_area_frac: float = 0.05,
+                   gains: tuple[float, ...] = (1.0, 0.4)) -> Detection:
+    """Detect the page/card quadrilateral. method: auto | contour | hough.
+
+    If nothing is found, retry with a more sensitive edge detector (lower Canny
+    thresholds, `gains`): on a cluttered desk the mug, mouse and cables set the
+    gradient statistics and a white page's faint border falls below them.
+    """
+    if method not in ("auto", "contour", "hough"):
+        raise ValueError(f"unknown method {method!r}")
+    det = None
+    for g in gains:
+        det = _detect_once(image, method, min_area_frac, g)
+        if det.ok:
+            det.debug["gain"] = g
+            return det
     return det
