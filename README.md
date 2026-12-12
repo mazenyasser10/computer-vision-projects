@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [document-scanner](document-scanner/) | Project 1: phone photo of a page or ID card → flat, clean scan (Canny/Hough corners, homography, adaptive threshold) and batch export to a searchable PDF |
 
 ## Conventions
 
