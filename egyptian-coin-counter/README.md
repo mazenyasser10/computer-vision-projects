@@ -5,7 +5,8 @@ CSE381 Computer Vision, Project 4 (Tier 1).
 
 ![Synthetic demo: input on the left, result on the right](docs/demo.jpg)
 
-*The demo image is synthetic (see [Data](#data)). Real photos still need to be captured.*
+*The demo image is synthetic. See [Data](#data) for the real photos from the internet and the
+photos still to be captured.*
 
 ## How it works
 
@@ -35,16 +36,24 @@ a colour check for coins of similar size.
    It is only trusted within 10% of the marker scale.
 8. **Total.** Count per denomination and sum the values.
 
+Two clean-up steps came from testing on real photos. On a real coin, the relief (digits, portraits,
+the 1 EGP's inner ring) makes HoughCircles fire inside the coin. So every circle must have a clear
+coin/background edge on at least half of its rays, and a circle that sits mostly on top of a
+larger one is dropped, since coins on a table never overlap like that.
+
+**No marker?** `--auto-scale` takes the scale from gold and bimetal coins alone, whose colour
+names them. It needs at least one such coin. Otherwise coins are detected but left unclassified.
+
 | Coin  | Diameter | Colour class | Value    |
 |-------|----------|--------------|----------|
 | 10 PT | 19 mm    | silver*      | 0.10 EGP |
-| 25 PT | 21 mm    | silver*      | 0.25 EGP |
-| 50 PT | 23 mm    | gold*        | 0.50 EGP |
-| 1 EGP | 25 mm    | bimetal      | 1.00 EGP |
+| 25 PT | 21 mm    | silver       | 0.25 EGP |
+| 50 PT | 23 mm    | gold         | 0.50 EGP |
+| 1 EGP | 25 mm    | bimetal (silver ring, gold centre) | 1.00 EGP |
 
 Diameters are from the current series as listed on Wikipedia's Egyptian pound page.
-\*The colour classes are my best guess for the 2007–2008 coins and need checking against real
-coins. The 5 PT and 20 PT coins are left out because they are rarely seen now. Edit
+The 25 PT, 50 PT and 1 EGP colours match real photos of the 2005–2008 coins. \*The 10 PT colour
+is still a guess. The 5 PT and 20 PT coins are left out because they are rarely seen now. Edit
 `coin_counter/denominations.py` to change any of this. If a colour class turns out not to be
 unique, the rescale step switches itself off.
 
@@ -68,6 +77,36 @@ Each image gets `outputs/<name>_annotated.jpg` and `outputs/<name>_result.json` 
 diameter, colour and denomination, counts and total).
 
 ## Data
+
+### Real photos from the internet (Wikimedia Commons)
+
+`samples/real_manifest.json` lists 12 openly licensed photos of Egyptian coins on Wikimedia Commons
+(CC BY / CC BY-SA / public domain). For each one it records the author, the licence, a link and the
+coins shown. The images themselves are not committed. Download them with:
+
+```bash
+python tools/download_real_samples.py         # -> data/real_web/ + ATTRIBUTION.md
+```
+
+Most of them are close-ups of a single coin with no scale, so they can't test the full pipeline on
+their own. `tools/make_real_composites.py` cuts the labelled coins out and pastes the **real coin
+crops** into overhead scenes, at their true diameters and with a marker, so `evaluate.py` can score
+them:
+
+```bash
+python tools/make_real_composites.py --n 40                    # real coins only
+python tools/make_real_composites.py --n 40 --fill-synthetic --calib-error 0.06
+python evaluate.py data/real_composites
+```
+
+The unlabelled multi-coin photos (`coins: null` in the manifest) are for eyeballing detection,
+e.g. `python count_coins.py data/real_web --auto-scale`.
+
+*Status (2026-12-12): Wikimedia rate-limited the cloud machine this was built on, so only the
+10 PT photo could be downloaded and tested there. The script works from a normal connection.
+Re-run the steps above on your own machine to evaluate all 12 photos.*
+
+### Synthetic scenes
 
 `tools/make_synthetic.py` draws realistic-ish overhead scenes with ground truth:
 
@@ -107,7 +146,7 @@ to the table (overhead), and save each one with a ground-truth JSON next to it (
 
 Keep the photos in `data/real/` (git-ignored). They are not committed.
 
-## Results (synthetic data, 2026-12-12)
+## Results (2026-12-12)
 
 | Set | Method | Detection P / R | Denomination acc. | Exact total |
 |-----|--------|-----------------|-------------------|-------------|
@@ -115,6 +154,10 @@ Keep the photos in `data/real/` (git-ignored). They are not committed.
 | | size + colour | 1.00 / 1.00 | 0.997 | 29/30 |
 | 50 images, marker scale ±6% | size only | 1.00 / 1.00 | 0.806 | 25/50 |
 | | size + colour | 1.00 / 1.00 | **0.984** | **44/50** |
+
+| 20 scenes, real 10 PT photo crops | size + colour | 1.00 / 0.995 | 0.984 | 18/20 |
+| 20 scenes, real 10 PT + drawn others, marker ±6% | size only | 1.00 / 0.989 | 0.878 | 11/20 |
+| | size + colour | 1.00 / 0.989 | **0.989** | **17/20** |
 
 With an accurate marker, size alone almost always works. The colour check pays off when the
 calibration is off by a few percent, which is common with phone photos and home printers.
@@ -146,5 +189,7 @@ coin_counter/
 count_coins.py     # CLI
 evaluate.py        # metrics vs ground truth, size-only vs size+colour
 tools/make_marker.py, tools/make_synthetic.py
+tools/download_real_samples.py, tools/make_real_composites.py
+samples/real_manifest.json  # Wikimedia Commons sources, licences, labels
 tests/
 ```

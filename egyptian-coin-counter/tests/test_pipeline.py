@@ -71,3 +71,25 @@ def test_circle_fit_ignores_outliers():
 def test_denominations_sorted_and_unique():
     ds = [d.diameter_mm for d in EGYPTIAN_COINS]
     assert ds == sorted(ds) and len(set(ds)) == len(ds)
+
+
+def test_relief_circles_inside_a_coin_are_dropped():
+    from coin_counter.pipeline import CoinCounter as C
+    big = (100.0, 100.0, 50.0)
+    inner = (110.0, 95.0, 12.0)       # digit / portrait inside the coin
+    rim = (145.0, 100.0, 10.0)        # sits on the coin edge
+    touching = (175.0, 100.0, 25.0)   # a real neighbour touching the coin
+    kept = C._suppress_nested([inner, big, rim, touching])
+    assert big in kept and touching in kept
+    assert inner not in kept and rim not in kept
+
+
+def test_auto_scale_without_marker():
+    """Without a marker, gold/bimetal coins set the scale."""
+    img, gt = make_image(np.random.default_rng(8), n_coins=10)
+    img[:330, :330] = img[400, 1200]  # paint out the marker
+    gt_coins = [t for t in gt["coins"] if t["x"] > 360 or t["y"] > 360]
+    res = CoinCounter().count(img, auto_scale=True)
+    assert len(res.coins) == len(gt_coins)
+    names = sorted(c.denomination.name for c in res.coins if c.denomination)
+    assert names == sorted(t["denomination"] for t in gt_coins)

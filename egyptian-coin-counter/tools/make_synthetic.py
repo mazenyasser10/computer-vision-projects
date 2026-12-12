@@ -45,13 +45,33 @@ def _metal_disc(canvas, cx, cy, r, color, rng):
     return mask
 
 
-def draw_coin(canvas, cx, cy, r, denom, rng):
+def paste_real_coin(canvas, cx, cy, r, crop, rng):
+    """Paste a square crop of a real coin photo (coin inscribed) at radius r."""
+    size = int(round(2 * r))
+    angle = rng.uniform(0, 360)
+    m = cv2.getRotationMatrix2D((crop.shape[1] / 2, crop.shape[0] / 2), angle, 1.0)
+    rot = cv2.warpAffine(crop, m, (crop.shape[1], crop.shape[0]), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    coin = cv2.resize(rot, (size, size), interpolation=cv2.INTER_AREA).astype(np.float32)
+    coin *= rng.uniform(0.85, 1.1)  # exposure variation
+    alpha = np.zeros((size, size), np.float32)
+    cv2.circle(alpha, (size // 2, size // 2), int(r) - 1, 1.0, -1, cv2.LINE_AA)
+    alpha = cv2.GaussianBlur(alpha, (0, 0), 0.8)[..., None]
+    x0, y0 = int(round(cx - size / 2)), int(round(cy - size / 2))
+    roi = canvas[y0:y0 + size, x0:x0 + size].astype(np.float32)
+    canvas[y0:y0 + size, x0:x0 + size] = np.clip(alpha * coin + (1 - alpha) * roi, 0, 255).astype(np.uint8)
+
+
+def draw_coin(canvas, cx, cy, r, denom, rng, coin_bank=None):
     # Soft shadow offset down-right.
     shadow = np.zeros(canvas.shape[:2], np.float32)
     cv2.circle(shadow, (int(cx + 0.08 * r), int(cy + 0.10 * r)), int(r), 1.0, -1, cv2.LINE_AA)
     shadow = cv2.GaussianBlur(shadow, (0, 0), 0.15 * r)
     canvas[:] = (canvas.astype(np.float32) * (1 - 0.35 * shadow[..., None])).astype(np.uint8)
 
+    if coin_bank and coin_bank.get(denom.name):
+        crops = coin_bank[denom.name]
+        paste_real_coin(canvas, cx, cy, r, crops[int(rng.integers(len(crops)))], rng)
+        return
     if denom.color == "bimetal":
         # 1 EGP: ring and centre in different metals (which is which: GUESS).
         _metal_disc(canvas, cx, cy, r, METAL["silver"], rng)
@@ -69,7 +89,8 @@ def draw_coin(canvas, cx, cy, r, denom, rng):
                 max(1, int(r / 25)), cv2.LINE_AA)
 
 
-def make_image(rng, width=1280, height=960, n_coins=None, marker_mm=40.0, touching_prob=0.3, calib_error=0.0):
+def make_image(rng, width=1280, height=960, n_coins=None, marker_mm=40.0, touching_prob=0.3, calib_error=0.0,
+               coin_bank=None, denominations=EGYPTIAN_COINS):
     px_per_mm = rng.uniform(3.5, 6.0)
     bg_color = np.array(rng.choice([(235, 235, 232), (60, 60, 62), (200, 210, 225), (150, 120, 90)]), np.float32)
     yy, xx = np.mgrid[:height, :width].astype(np.float32)
@@ -91,7 +112,7 @@ def make_image(rng, width=1280, height=960, n_coins=None, marker_mm=40.0, touchi
     attempts = 0
     while len(placed) < n and attempts < 5000:
         attempts += 1
-        denom = EGYPTIAN_COINS[int(rng.integers(len(EGYPTIAN_COINS)))]
+        denom = denominations[int(rng.integers(len(denominations)))]
         r = denom.diameter_mm * px_per_mm / 2
         if placed and rng.random() < touching_prob:
             # Place touching an existing coin.
@@ -108,7 +129,7 @@ def make_image(rng, width=1280, height=960, n_coins=None, marker_mm=40.0, touchi
             continue
         placed.append((cx, cy, r))
         truth.append({"x": float(cx), "y": float(cy), "denomination": denom.name})
-        draw_coin(img, cx, cy, r, denom, rng)
+        draw_coin(img, cx, cy, r, denom, rng, coin_bank)
 
     img = cv2.GaussianBlur(img, (0, 0), 0.8)
     noise = rng.normal(0, 3, img.shape)

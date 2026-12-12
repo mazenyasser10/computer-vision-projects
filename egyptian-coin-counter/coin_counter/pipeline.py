@@ -42,12 +42,12 @@ class CountResult:
             "num_coins": len(self.coins),
             "counts": self.counts,
             "total_egp": round(self.total_egp, 2),
-            "px_per_mm": round(self.px_per_mm, 3),
+            "px_per_mm": None if np.isnan(self.px_per_mm) else round(self.px_per_mm, 3),
             "coins": [
                 {
                     "x": round(c.x, 1),
                     "y": round(c.y, 1),
-                    "diameter_mm": round(c.diameter_mm, 2),
+                    "diameter_mm": None if np.isnan(c.diameter_mm) else round(c.diameter_mm, 2),
                     "color": c.color,
                     "denomination": c.denomination.name if c.denomination else None,
                 }
@@ -68,6 +68,7 @@ class CoinCounter:
         hough_param1: float = 100,
         hough_param2: float = 30,
         rescale_from_color: bool = True,
+        min_edge_support: float = 0.5,
     ):
         self.denominations = sorted(denominations, key=lambda d: d.diameter_mm)
         self.marker_side_mm = marker_side_mm
@@ -78,21 +79,42 @@ class CoinCounter:
         self.hough_param1 = hough_param1
         self.hough_param2 = hough_param2
         self.rescale_from_color = rescale_from_color
+        self.min_edge_support = min_edge_support
 
     # ------------------------------------------------------------------ public
-    def count(self, image_bgr: np.ndarray, px_per_mm: float | None = None) -> CountResult:
+    def count(self, image_bgr: np.ndarray, px_per_mm: float | None = None, auto_scale: bool = False) -> CountResult:
+        """Count coins.
+
+        Scale comes from `px_per_mm` if given, else the ArUco marker. With
+        `auto_scale=True` and no marker in frame, the scale is instead taken
+        from gold / bimetal coins, whose colour alone names them (needs at
+        least one such coin; otherwise coins stay unclassified).
+        """
         if px_per_mm is not None:
             calib = Calibration(px_per_mm=px_per_mm)
         else:
-            calib = calibrate_with_aruco(image_bgr, self.marker_side_mm)
+            try:
+                calib = calibrate_with_aruco(image_bgr, self.marker_side_mm)
+            except ValueError:
+                if not auto_scale:
+                    raise
+                calib = None
 
-        circles = self.detect_circles(image_bgr, calib)
-        balanced = self._white_balance(image_bgr, circles, calib.reference_polygon)
-
-        colors = [self.measure_color(balanced, x, y, r) if self.use_color else "unknown" for x, y, r in circles]
-        px_per_mm = calib.px_per_mm
-        if self.use_color and self.rescale_from_color:
-            px_per_mm = self._color_anchored_scale(circles, colors, px_per_mm)
+        if calib is None:
+            circles = self.detect_circles_unscaled(image_bgr)
+            balanced = self._white_balance(image_bgr, circles)
+            colors = [self.measure_color(balanced, x, y, r) for x, y, r in circles]
+            px_per_mm = self._color_anchored_scale(circles, colors, None, min_anchors=1)
+            if px_per_mm is None:
+                coins = [DetectedCoin(x, y, r, float("nan"), None, c, None) for (x, y, r), c in zip(circles, colors)]
+                return CountResult(coins, float("nan"), {d.name: 0 for d in self.denominations}, 0.0)
+        else:
+            circles = self.detect_circles(image_bgr, calib)
+            balanced = self._white_balance(image_bgr, circles, calib.reference_polygon)
+            colors = [self.measure_color(balanced, x, y, r) if self.use_color else "unknown" for x, y, r in circles]
+            px_per_mm = calib.px_per_mm
+            if self.use_color and self.rescale_from_color:
+                px_per_mm = self._color_anchored_scale(circles, colors, px_per_mm)
 
         coins = []
         for (x, y, r), color in zip(circles, colors):
@@ -108,13 +130,20 @@ class CoinCounter:
 
     # --------------------------------------------------------------- detection
     def detect_circles(self, image_bgr: np.ndarray, calib: Calibration) -> list[tuple[float, float, float]]:
-        contrast = self.contrast_image(image_bgr, calib.reference_polygon)
-        blurred = cv2.GaussianBlur(contrast, (9, 9), 2)
-
         d_min = self.denominations[0].diameter_mm
         d_max = self.denominations[-1].diameter_mm
         r_min = int(0.5 * (d_min - 2 * self.size_tolerance_mm) * calib.px_per_mm)
         r_max = int(np.ceil(0.5 * (d_max + 2 * self.size_tolerance_mm) * calib.px_per_mm))
+        return self._hough(image_bgr, r_min, r_max, calib.reference_polygon)
+
+    def detect_circles_unscaled(self, image_bgr: np.ndarray) -> list[tuple[float, float, float]]:
+        """Detect coins without a known scale (radius 3%-49% of the short side)."""
+        short = min(image_bgr.shape[:2])
+        return self._hough(image_bgr, max(5, int(0.03 * short)), int(0.49 * short), None)
+
+    def _hough(self, image_bgr, r_min, r_max, reference_polygon):
+        contrast = self.contrast_image(image_bgr, reference_polygon)
+        blurred = cv2.GaussianBlur(contrast, (9, 9), 2)
 
         raw = cv2.HoughCircles(
             blurred,
@@ -130,14 +159,16 @@ class CoinCounter:
             return []
 
         circles = [tuple(map(float, c)) for c in raw[0]]
-        if calib.reference_polygon is not None:
-            poly = calib.reference_polygon.astype(np.float32)
+        if reference_polygon is not None:
+            poly = reference_polygon.astype(np.float32)
             circles = [
                 c for c in circles
                 if cv2.pointPolygonTest(poly, (c[0], c[1]), True) < -c[2] * 0.5
             ]
         circles = self._suppress_overlaps(circles)
-        return self._refine_radii(contrast, circles, r_min, r_max)
+        refined = self._refine_radii(contrast, circles, r_min, r_max)
+        refined = [c for c in refined if c[3] >= self.min_edge_support]
+        return self._suppress_nested([c[:3] for c in refined])
 
     @staticmethod
     def contrast_image(image_bgr: np.ndarray, reference_polygon: np.ndarray | None = None) -> np.ndarray:
@@ -170,6 +201,21 @@ class CoinCounter:
         kept = []
         for c in circles:
             if all(np.hypot(c[0] - k[0], c[1] - k[1]) > 0.66 * (c[2] + k[2]) for k in kept):
+                kept.append(c)
+        return kept
+
+    @staticmethod
+    def _suppress_nested(circles):
+        """Drop circles that sit mostly on top of a larger circle.
+
+        Coin relief (digits, portraits, the inner ring of a 1 EGP) produces
+        small circles inside real coins; coins on a table never nest.
+        """
+        kept = []
+        for c in sorted(circles, key=lambda c: -c[2]):
+            # Touching coins have centre distance ~ k_r + c_r; anything much
+            # closer means the smaller circle sits mostly on the larger coin.
+            if all(np.hypot(c[0] - k[0], c[1] - k[1]) > k[2] + 0.3 * c[2] for k in kept):
                 kept.append(c)
         return kept
 
@@ -212,9 +258,13 @@ class CoinCounter:
                 pts.append((x + rr * np.cos(angles[k]), y + rr * np.sin(angles[k])))
             fit = _fit_circle_trimmed(np.array(pts)) if len(pts) >= 12 else None
             if fit is None or np.hypot(fit[0] - x, fit[1] - y) > 0.3 * r:
-                out.append((x, y, r))
-            else:
-                out.append(fit)
+                out.append((x, y, r, 0.0))
+                continue
+            # Edge support: share of all rays whose outer edge lies on the fitted circle.
+            pts = np.array(pts)
+            resid = np.abs(np.hypot(pts[:, 0] - fit[0], pts[:, 1] - fit[1]) - fit[2])
+            support = float((resid <= max(2.0, 0.04 * fit[2])).sum()) / len(angles)
+            out.append((*fit, support))
         return out
 
     # ------------------------------------------------------------------ colour
@@ -269,7 +319,7 @@ class CoinCounter:
         best = min(self.denominations, key=lambda d: abs(d.diameter_mm - d_mm))
         return best if abs(best.diameter_mm - d_mm) <= self.size_tolerance_mm else None
 
-    def _color_anchored_scale(self, circles, colors, px_per_mm: float) -> float:
+    def _color_anchored_scale(self, circles, colors, px_per_mm: float | None, min_anchors: int = 2) -> float | None:
         """Correct the marker scale using coins whose colour alone names them.
 
         If only one denomination is gold and only one is bimetallic, those
@@ -287,9 +337,11 @@ class CoinCounter:
             (2 * r) / unique[col].diameter_mm
             for (x, y, r), col in zip(circles, colors) if col in unique
         ]
-        if len(ratios) < 2:
+        if len(ratios) < min_anchors:
             return px_per_mm
         est = float(np.median(ratios))
+        if px_per_mm is None:
+            return est
         return est if abs(est / px_per_mm - 1) <= 0.10 else px_per_mm
 
     def _classify(self, d_mm: float, color: str) -> Denomination | None:

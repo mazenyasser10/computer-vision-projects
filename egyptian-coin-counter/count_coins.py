@@ -5,6 +5,7 @@ Examples:
     python count_coins.py photo.jpg --marker-mm 50
     python count_coins.py photo.jpg --px-per-mm 4.2      # no marker, known scale
     python count_coins.py photo.jpg --no-color           # size-only (baseline) binning
+    python count_coins.py photo.jpg --auto-scale         # no marker: scale from gold/bimetal coins
     python count_coins.py photos/ --out outputs/         # a whole folder
 """
 
@@ -27,6 +28,8 @@ def main():
     ap.add_argument("--out", default="outputs", help="folder for annotated images and JSON")
     ap.add_argument("--marker-mm", type=float, default=40.0, help="printed ArUco marker side length in mm")
     ap.add_argument("--px-per-mm", type=float, default=None, help="skip the marker and use this scale")
+    ap.add_argument("--auto-scale", action="store_true",
+                    help="if no marker is found, take the scale from gold/bimetal coins instead of failing")
     ap.add_argument("--no-color", action="store_true", help="disable the colour check (size only)")
     ap.add_argument("--show", action="store_true", help="open a window with the result")
     args = ap.parse_args()
@@ -43,7 +46,7 @@ def main():
             print(f"{p}: could not read")
             continue
         try:
-            result = counter.count(img, px_per_mm=args.px_per_mm)
+            result = counter.count(img, px_per_mm=args.px_per_mm, auto_scale=args.auto_scale)
         except ValueError as e:
             print(f"{p}: {e}")
             continue
