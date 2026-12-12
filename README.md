@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [medical-screening-classifier](medical-screening-classifier/) | 18. Medical imaging screening: transfer-learned CNN for pneumonia on chest X-rays, imbalance-aware metrics, occlusion maps |
 
 ## Conventions
 
