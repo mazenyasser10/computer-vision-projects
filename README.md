@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [ar-exhibit-guide](ar-exhibit-guide/) | Project 12: marker-based AR guide for museum and campus exhibits. ArUco and image-target detection, solvePnP pose, and info cards anchored to the marker, tested on real OpenCV sample photos and on synthetic footage with ground truth. |
 
 ## Conventions
 

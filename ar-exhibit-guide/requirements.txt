@@ -1,0 +1,6 @@
+# Contrib build is not required (cv2.aruco ships in the main wheel since 4.7),
+# but it is the safest choice across OpenCV versions.
+opencv-contrib-python>=4.8
+numpy>=1.24
+Pillow>=10.0      # only used to write print-ready 300 DPI PNG/PDF marker sheets
+pytest>=7.0       # tests

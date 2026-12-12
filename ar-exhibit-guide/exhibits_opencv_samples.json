@@ -1,0 +1,17 @@
+{
+  "_comment": "Catalog for the real OpenCV sample photos (download_samples.py). Those photos use DICT_6X6_250. The marker size of the printout is not published; 0.05 m is a GUESS, so absolute distances on these photos are approximate.",
+  "dictionary": "DICT_6X6_250",
+  "marker_length_m": 0.05,
+  "exhibits": {
+    "23":  {"title": "Ancient Pottery", "subtitle": "Gallery A - Case 3", "body": "Placeholder text for a museum label.", "accent_bgr": [0, 140, 255]},
+    "40":  {"title": "Papyrus Fragment", "subtitle": "Gallery A - Case 5", "body": "Placeholder text for a museum label.", "accent_bgr": [200, 120, 40]},
+    "62":  {"title": "Bronze Statuette", "subtitle": "Gallery B", "body": "Placeholder text for a museum label.", "accent_bgr": [90, 180, 60]},
+    "98":  {"title": "Coin Collection", "subtitle": "Gallery B", "body": "Placeholder text.", "accent_bgr": [180, 60, 200]},
+    "124": {"title": "Scarab Amulet", "subtitle": "Gallery C", "body": "Placeholder text.", "accent_bgr": [60, 200, 220]},
+    "203": {"title": "Campus Map", "subtitle": "You are here", "body": "Placeholder text.", "accent_bgr": [80, 80, 230]},
+    "box": {"title": "Product box (image target)", "subtitle": "Matched by ORB + RANSAC homography", "body": "No ArUco code: the printed box art itself is the marker.", "accent_bgr": [40, 200, 120]}
+  },
+  "image_targets": [
+    {"name": "box", "image": "data/samples/box.png", "width_m": 0.10}
+  ]
+}
