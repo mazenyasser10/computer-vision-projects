@@ -100,8 +100,43 @@ Some notes on these numbers:
 - Mertens has no radiance map, so it can't give a physically meaningful HDR
   file. It also leaves a dark halo along the rock edge, which is visible in the
   figure above.
-- These are synthetic numbers. They show the code works; they don't show how
-  well it does on real photos.
+- These are synthetic numbers. They show the code works; the real-photo
+  results are in the next section.
+
+## Results on real photos
+
+`scripts/download_samples.py` fetches real, published exposure brackets into
+`data/` (git-ignored) and writes an `exposures.csv` and a `SOURCE.txt` with
+the license for each set. No downloaded photos are committed.
+
+| Set | What | Author and license | Status |
+|-----|------|--------------------|--------|
+| `memorial` | Stanford Memorial Church: bright skylight and stained glass, dark nave. 8 exposures, 2 EV apart, 1/512 s to 32 s | Paul Debevec, from the 1997 HDR paper, fetched from OpenCV's `opencv_extra` test data. For research and teaching only, not an open license, so do not redistribute | Run here, results below |
+| `horse-stable` | Horse stable, 3 handheld frames 1 EV apart (1/160, 1/80 and 1/40 s) | Nevit Dilmen, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stable_P1000984.JPG), CC BY-SA 3.0 | Not run yet: Wikimedia's image server rate-limited the cloud machine. Run the script locally |
+
+```bash
+python scripts/download_samples.py            # all sets
+python run_hdr.py --input data/memorial --out outputs/memorial
+python run_hdr.py --input data/horse-stable --deghost --out outputs/horse-stable
+```
+
+Memorial Church, all 8 exposures merged with the recovered Debevec curve. MTB
+found no shift, which is correct because the set was shot on a tripod:
+
+| Image | Clipped white | Shadow detail | Highlight detail |
+|-------|---------------|---------------|------------------|
+| Middle exposure (0.5 s) | 1.2% | 6.4 | 113.2 |
+| Reinhard global | 0.0% | 29.3 | 84.4 |
+| Local (bilateral base/detail) | 0.1% | 46.3 | 102.2 |
+| Drago (OpenCV) | 0.0% | 15.8 | 42.7 |
+| Mertens exposure fusion | 0.0% | 64.6 | 139.4 |
+
+On a real scene, the merge brings the dark nave from 6 to between 29 and 65
+gradient units of detail without blowing the skylight. The local operator and
+Mertens keep the most texture. Reinhard and Drago flatten the bright windows a
+little: their highlight detail is lower than the single middle frame's. This is
+an indoor scene, so it is only a stand-in until the desert brackets below are
+shot.
 
 ## Usage
 
