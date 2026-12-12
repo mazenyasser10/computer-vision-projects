@@ -137,6 +137,32 @@ def aruco_reference(gray_undist: np.ndarray, marker_mm: float, camera: CameraMod
     return build_reference(corners, marker_mm, marker_mm, camera, kind="aruco")
 
 
+def scale_line_reference(p1, p2, length_mm: float,
+                         band_mm: tuple[float, float] = (-5.0, 25.0)) -> PlaneReference:
+    """Scale-only reference from two points a known distance apart, e.g. the
+    0 and 170 mm ticks of a ruler lying in the photo.
+
+    This is a *similarity* (scale + rotation), so it is only valid for a
+    straight-down photo with negligible lens distortion; perspective is not
+    corrected. Plane frame: origin at p1, X along p1->p2.
+    The ruler is masked out as the band band_mm=(lo, hi) mm across the line;
+    positive = to the right of p1->p2 in the image (below, if p1 is the
+    left tick), i.e. put the line on the tick edge and the ruler body on +.
+    """
+    p1, p2 = np.asarray(p1, np.float64), np.asarray(p2, np.float64)
+    u = (p2 - p1) / np.linalg.norm(p2 - p1)
+    n = np.array([-u[1], u[0]])
+    L_px = np.linalg.norm(p2 - p1)
+    img = np.array([p1, p2, p2 + n * L_px, p1 + n * L_px])
+    plane = _rect_plane_pts(length_mm, length_mm)
+    H = cv2.getPerspectiveTransform(img.astype(np.float32), plane.astype(np.float32))
+    ref = PlaneReference(H=H, image_pts=img, plane_pts=plane, kind="scale-line")
+    ref.extra["exclude_plane_poly"] = np.array(
+        [[-15, band_mm[0]], [length_mm + 15, band_mm[0]], [length_mm + 15, band_mm[1]], [-15, band_mm[1]]], np.float64)
+    ref.extra["anchor_plane_pts"] = np.array([[0, 0], [length_mm, 0]], np.float64)
+    return ref
+
+
 def click_corners(image: np.ndarray, window: str = "click 4 reference corners") -> np.ndarray:
     """Interactive: click the 4 corners of the reference rectangle (any order)."""
     pts: list[tuple[int, int]] = []

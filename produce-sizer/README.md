@@ -34,7 +34,7 @@ photo ──► undistort ──► detect reference (ArUco marker / card) ─�
 
 1. **Calibration (Zhang).** `cv2.calibrateCamera` on 10–20 chessboard views gives the intrinsics `K` and lens distortion. Distortion is removed before anything is measured.
 2. **Back-projection to the plane.** The reference object has known size, so its 4 corners fix the pose of the table plane (`solvePnP`, IPPE). For points on the table (Z = 0) the image→plane mapping is the homography `H = (K [r1 r2 t])⁻¹`. The photo is warped into a top-down image with a fixed number of pixels per millimetre, so pixel distances become millimetres directly.
-3. **Segmentation.** Otsu threshold on the channel that best separates produce from the background. In `auto` mode the code tries Lab chroma, HSV saturation and grey in both polarities, and picks the one with the highest Otsu separability η = σ²_between / σ²_total. Morphological open/close and hole filling clean up the mask. `--split` separates touching items with a distance-transform watershed, and `--grabcut` refines each outline with GrabCut seeded from the Otsu mask.
+3. **Segmentation.** Otsu threshold on the channel that best separates produce from the background. In `auto` mode the code tries Lab chroma, HSV saturation and grey in both polarities, and picks the one with the highest Otsu separability η = σ²_between / σ²_total. Morphological open/close and hole filling clean up the mask. `--split` separates touching items with a watershed. Its seeds come from cutting the mask along the dark creases between fruit (a black-hat filter), or from distance-transform peaks if that finds more. Neighbouring pieces whose union is still convex are merged back together. `--grabcut` refines each outline with GrabCut seeded from the Otsu mask.
 4. **Measurements.** These are the max Feret diameter (length) and min Feret diameter (width) from rotating calipers on the convex hull, plus area, equivalent diameter, fitted ellipse, circularity, and an ellipsoid volume estimate `π/6 · L · W²`.
 5. **Height (parallax) correction.** A fruit is 3-D. Its outline is at height *h* above the table, so the homography (which assumes Z = 0) magnifies it by `D / (D − h)` about the camera's foot point. Calibration gives the camera height *D* from the marker pose. Assuming a round cross-section (h ≈ W/2) gives the closed form `h = W_meas·D / (2D + W_meas)`, and all lengths are scaled by `(D − h)/D`. On the synthetic set this cuts the error by about 3× (see below).
 6. **Stretch goal: ripeness and grade by colour.** CIELAB statistics are computed inside each item (eroded mask, specular highlights dropped). These are mean L\*, a\*, b\*, chroma, hue angle `h_ab = atan2(b*, a*)`, and the fractions of red, green and dark pixels. Two graders are available:
@@ -73,6 +73,30 @@ python -m pytest -q tests                                 # 6 tests, ~20 s
 
 Calibration RMS is 0.10 px and the focal length is recovered to 0.15 %. The remaining length bias (+1.7 mm) comes mostly from items far from the image centre. There the camera sees part of the fruit's side, so the silhouette is stretched radially. Each item reports `view_angle_deg` and gets `off_axis_warning` when it is more than 20° off-axis. **These numbers are on synthetic data and need to be re-measured on real photos for the report.**
 
+## Real photos from the internet
+
+There are no public photos of produce next to an ArUco marker. The closest openly licensed match is a series on Wikimedia Commons of tomatoes on a plate with a centimetre ruler, by Frank C. Müller (CC BY-SA 4.0).
+
+* `samples/roma_tomatoes_ruler.jpg` is a reduced copy of [Tomatensorte Roma 02 (fcm).jpg](https://commons.wikimedia.org/wiki/File:Tomatensorte_Roma_02_(fcm).jpg), © Frank C. Müller, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). This copy and `docs/real_roma_tomatoes.jpg`, which is made from it, are under the same licence.
+* `python scripts/download_commons_samples.py` fetches 5 photos from that series into `data/real/commons/` (git-ignored) and writes their credits to `CREDITS.json`. Run it on your own machine.
+
+These photos have no marker and no calibration, and they were shot at an angle. So they use the **scale-only ruler reference** (`--scale-line x1,y1,x2,y2,mm`, the pixel positions of two ruler ticks a known distance apart):
+
+```bash
+python -m produce_sizer measure samples/roma_tomatoes_ruler.jpg \
+    --scale-line 42,670,932.5,670,170 --split --min-item-mm 40 --profile tomato -o outputs/real
+```
+
+![real photo: three Roma tomatoes measured against a ruler](docs/real_roma_tomatoes.jpg)
+
+| Item | Length × width | Ripeness |
+|---|---|---|
+| back tomato | 74 × 45 mm | red |
+| left tomato | 73 × 56 mm | red |
+| front tomato | 81 × 55 mm | red |
+
+This is a **qualitative check, not an accuracy test**. There is no caliper ground truth for these tomatoes. Roma tomatoes are typically about 5–8 cm long, so the numbers are plausible but probably high. The photo is tilted (about 40°), the fruit sits on a raised plate further back than the ruler, and a scale-only reference cannot correct perspective. What the photo does test is that the segmentation works on a real photo: Otsu on saturation, three touching tomatoes separated by crease-seeded watershed, and the colour grader calling them all "red". The left/front boundary still leaks a few millimetres. Accuracy numbers have to come from your own straight-down photos with the marker and caliper measurements (see the checklist below).
+
 ## Using it on real photos
 
 ```bash
@@ -87,6 +111,10 @@ python -m produce_sizer measure photos/ --camera camera.json --marker-mm 49.8 --
 
 #    ...or use a bank/ID card as the reference (click its 4 corners)
 python -m produce_sizer measure photo.jpg --camera camera.json --card --click -o outputs/
+
+#    ...or a ruler: pixel positions of two ticks and the distance between them in mm
+#    (scale only, so straight-down photos only)
+python -m produce_sizer measure photo.jpg --scale-line 120,900,1480,905,170 -o outputs/
 
 # 4) (stretch) label outputs/measurements.csv's `label` column by hand, then
 python -m produce_sizer train-grader outputs/measurements.csv -o grader.json
@@ -138,13 +166,15 @@ produce-sizer/
 ├── produce_sizer/
 │   ├── calibration.py   # chessboard calibration, CameraModel (JSON)
 │   ├── reference.py     # ArUco / card detection, PnP pose, image→plane homography
-│   ├── segmentation.py  # Otsu (auto channel), morphology, watershed split, GrabCut
+│   ├── segmentation.py  # Otsu (auto channel), morphology, crease/distance watershed split, GrabCut
 │   ├── measure.py       # Feret, area, ellipse, volume, parallax correction
 │   ├── grading.py       # colour features, ripeness/size rules, nearest-centroid grader
 │   ├── pipeline.py      # end-to-end measure_photo() + drawing
 │   ├── synthetic.py     # ray-traced synthetic dataset with ground truth
 │   └── cli.py           # marker | calibrate | measure | synth | evaluate | train-grader
+├── scripts/download_commons_samples.py  # real CC BY-SA photos from Wikimedia Commons
+├── samples/roma_tomatoes_ruler.jpg      # one real sample (CC BY-SA 4.0, see above)
 ├── tests/test_sizer.py
-├── docs/example.jpg
+├── docs/
 └── requirements.txt
 ```

@@ -10,7 +10,8 @@ import numpy as np
 from . import grading
 from .calibration import CameraModel
 from .measure import measure_mask
-from .reference import PlaneReference, aruco_reference, build_reference, order_corners
+from .reference import (PlaneReference, aruco_reference, build_reference, order_corners,
+                        scale_line_reference)
 from .segmentation import segment
 
 
@@ -20,6 +21,7 @@ class SizerConfig:
     marker_id: int | None = None       # None = largest detected marker
     ref_corners: np.ndarray | None = None   # 4x2 image px (original photo) for a card/rectangle
     ref_size_mm: tuple[float, float] | None = None  # (w, h) of that rectangle
+    scale_line: tuple[float, float, float, float, float] | None = None  # x1,y1,x2,y2,mm (ruler)
     px_per_mm: float | None = None     # rectified resolution; None = auto
     max_extent_mm: float = 400.0       # half-size of the measured area around the reference
     channel: str = "auto"
@@ -59,7 +61,7 @@ def _rectify_frame(ref: PlaneReference, img_shape, cfg: SizerConfig):
     hom = np.hstack([border, np.ones((len(border), 1))]) @ ref.H.T
     ok = hom[:, 2] > 1e-9
     pts = hom[ok, :2] / hom[ok, 2:3]
-    c = ref.plane_pts.mean(0)
+    c = ref.extra.get("anchor_plane_pts", ref.plane_pts).mean(0)
     lo = np.maximum(pts.min(0), c - cfg.max_extent_mm)
     hi = np.minimum(pts.max(0), c + cfg.max_extent_mm)
 
@@ -68,6 +70,7 @@ def _rectify_frame(ref: PlaneReference, img_shape, cfg: SizerConfig):
     else:
         # keep roughly the native resolution at the reference
         side_px = np.mean(np.linalg.norm(np.roll(ref.image_pts, -1, 0) - ref.image_pts, axis=1))
+        # (for a scale-line reference image_pts is an L x L square, same formula)
         side_mm = np.mean(np.linalg.norm(np.roll(ref.plane_pts, -1, 0) - ref.plane_pts, axis=1))
         ppm = float(np.clip(side_px / side_mm, 2.0, 20.0))
     span = hi - lo
@@ -115,7 +118,16 @@ def measure_photo(img: np.ndarray, camera: CameraModel | None, cfg: SizerConfig)
                            "no height correction is possible (sizes biased high).")
 
     # --- reference ----------------------------------------------------------
-    if cfg.ref_corners is not None:
+    if cfg.scale_line is not None:
+        x1, y1, x2, y2, mm = cfg.scale_line
+        pts = np.array([[x1, y1], [x2, y2]], np.float64).reshape(-1, 1, 2)
+        if cam is not None:
+            pts = cv2.undistortPoints(pts, cam.K, cam.dist, P=cam.K)
+        pts = pts.reshape(2, 2)
+        ref = scale_line_reference(pts[0], pts[1], mm)
+        info["scale_warning"] = ("Scale-only (ruler) reference: perspective is not corrected, "
+                                 "so the photo must be taken straight down.")
+    elif cfg.ref_corners is not None:
         corners = np.asarray(cfg.ref_corners, np.float64).reshape(-1, 1, 2)
         if cam is not None:
             corners = cv2.undistortPoints(corners, cam.K, cam.dist, P=cam.K)
@@ -148,7 +160,10 @@ def measure_photo(img: np.ndarray, camera: CameraModel | None, cfg: SizerConfig)
     # mask out the reference object and its white quiet zone
     pp = ref.plane_pts
     c = pp.mean(0)
-    excl = ((pp - c) * 1.6 + c - np.array(origin)) * ppm
+    if "exclude_plane_poly" in ref.extra:
+        excl = (ref.extra["exclude_plane_poly"] - np.array(origin)) * ppm
+    else:
+        excl = ((pp - c) * 1.6 + c - np.array(origin)) * ppm
     valid_items = valid.copy()
     cv2.fillConvexPoly(valid_items, excl.astype(np.int32), 0)
 
@@ -205,7 +220,11 @@ def _put(img, text, org, scale):
 def _annotate_photo(img, ref, items, outlines, ppm, origin):
     vis = img.copy()
     scale = max(0.5, img.shape[1] / 1600)
-    cv2.polylines(vis, [ref.image_pts.astype(np.int32)], True, (255, 0, 255), max(2, int(2 * scale)))
+    if ref.kind == "scale-line":
+        a = ref.image_pts[:2].astype(np.int32)
+        cv2.line(vis, tuple(a[0]), tuple(a[1]), (255, 0, 255), max(2, int(2 * scale)))
+    else:
+        cv2.polylines(vis, [ref.image_pts.astype(np.int32)], True, (255, 0, 255), max(2, int(2 * scale)))
     for d, (m, _) in zip(items, outlines):
         # outline as segmented on the plane (before height correction) maps
         # exactly back onto the photo silhouette

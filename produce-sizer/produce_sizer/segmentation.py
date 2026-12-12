@@ -73,24 +73,101 @@ def fill_holes(mask: np.ndarray) -> np.ndarray:
     return out
 
 
-def watershed_split(bgr: np.ndarray, mask: np.ndarray, min_sep_px: float) -> np.ndarray:
-    """Split touching blobs. Returns an int32 label image (0 = background)."""
+def _crease_seeds(bgr: np.ndarray, mask: np.ndarray, px_per_mm: float, min_seed_px: float):
+    """Seeds from cutting the mask along dark creases (black-hat of grey).
+
+    Touching fruit are separated by a thin shadowed seam; removing pixels with
+    a strong black-hat response splits the blob into one core per item. The
+    black-hat threshold is swept and the one giving the most cores is kept.
+    """
+    g = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+    k = int(8 * px_per_mm) | 1
+    bh = cv2.morphologyEx(g, cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    se = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(3 * px_per_mm) | 1,) * 2)
+    best = (0, None)
+    for t in (40, 30, 20, 15, 10):
+        cut = mask.copy()
+        cut[bh > t] = 0
+        cut = cv2.morphologyEx(cut, cv2.MORPH_OPEN, se)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(cut)
+        keep = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= min_seed_px]
+        if len(keep) > best[0]:
+            seeds = np.zeros(mask.shape, np.int32)
+            for j, i in enumerate(keep, start=1):
+                seeds[lab == i] = j
+            best = (len(keep), seeds)
+    return best
+
+
+def _distance_seeds(mask: np.ndarray, min_sep_px: float):
     dist = cv2.distanceTransform(mask, cv2.DIST_L2, 5)
-    # local maxima of the distance transform = one seed per item
     k = max(3, int(min_sep_px) | 1)
     dil = cv2.dilate(dist, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
     peaks = ((dist >= dil - 1e-3) & (dist > 0.35 * min_sep_px)).astype(np.uint8)
-    n, markers = cv2.connectedComponents(peaks)
-    markers = markers + 1
-    markers[mask == 0] = 0
-    unknown = (mask > 0) & (peaks == 0)
-    markers[unknown] = 0
-    # background label = 1 outside the (slightly dilated) mask
+    n, seeds = cv2.connectedComponents(peaks)
+    return n - 1, seeds.astype(np.int32)
+
+
+def watershed_split(bgr: np.ndarray, mask: np.ndarray, min_sep_px: float,
+                    px_per_mm: float | None = None) -> np.ndarray:
+    """Split touching blobs. Returns an int32 label image (0 = background).
+
+    Seeds come from dark creases between items when that finds >= 2 per blob
+    (works for elongated fruit), else from distance-transform maxima.
+    """
+    n, seeds = 0, None
+    if px_per_mm:
+        min_seed_px = np.pi * (0.5 * min_sep_px) ** 2  # core radius >= min_item/4
+        n, seeds = _crease_seeds(bgr, mask, px_per_mm, min_seed_px)
+    nd, dseeds = _distance_seeds(mask, min_sep_px)
+    if n < max(2, nd):
+        n, seeds = nd, dseeds
+    if n == 0:
+        n, seeds = cv2.connectedComponents(mask)
+        n -= 1
+    markers = np.where(seeds > 0, seeds + 1, 0).astype(np.int32)
     bg = cv2.dilate(mask, np.ones((3, 3), np.uint8)) == 0
     markers[bg] = 1
-    markers = cv2.watershed(bgr, markers.astype(np.int32))
+    markers = cv2.watershed(bgr, markers)
     labels = np.where(markers > 1, markers - 1, 0).astype(np.int32)
     labels[mask == 0] = 0
+    return merge_convex(labels)
+
+
+def _solidity(m: np.ndarray) -> float:
+    cnts, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not cnts:
+        return 0.0
+    c = max(cnts, key=cv2.contourArea)
+    hull = cv2.contourArea(cv2.convexHull(c))
+    return float((m > 0).sum() / hull) if hull > 0 else 0.0
+
+
+def merge_convex(labels: np.ndarray, min_solidity: float = 0.95) -> np.ndarray:
+    """Undo over-splitting: merge touching regions whose union is still convex
+    (one fruit cut by a highlight/crease). Two different fruit side by side
+    leave a concave notch, so their union stays below the threshold."""
+    k = np.ones((5, 5), np.uint8)
+    changed = True
+    while changed:
+        changed = False
+        ids = [i for i in np.unique(labels) if i > 0]
+        best = None
+        for i in ids:
+            mi = (labels == i).astype(np.uint8) * 255
+            near = np.unique(labels[(cv2.dilate(mi, k) > 0) & (mi == 0)])
+            for j in near:
+                if j <= i:
+                    continue
+                u = ((labels == i) | (labels == j)).astype(np.uint8) * 255
+                # watershed leaves a 1-px seam; close it before measuring
+                u = cv2.morphologyEx(u, cv2.MORPH_CLOSE, k)
+                sol = _solidity(u)
+                if sol >= min_solidity and (best is None or sol > best[0]):
+                    best = (sol, i, j)
+        if best:
+            labels[labels == best[2]] = best[1]
+            changed = True
     return labels
 
 
@@ -160,7 +237,7 @@ def segment(
     mask = fill_holes(mask)
 
     if split_touching:
-        labels = watershed_split(bgr, mask, min_item_mm * px_per_mm / 2.0)
+        labels = watershed_split(bgr, mask, min_item_mm * px_per_mm / 2.0, px_per_mm)
         items = [np.where(labels == i, 255, 0).astype(np.uint8) for i in range(1, labels.max() + 1)]
     else:
         n, lab = cv2.connectedComponents(mask)

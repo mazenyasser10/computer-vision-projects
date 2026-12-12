@@ -68,6 +68,11 @@ def _config_from_args(a) -> SizerConfig:
     if a.ref_corners:
         v = [float(x) for x in a.ref_corners.split(",")]
         cfg.ref_corners = np.array(v, np.float64).reshape(4, 2)
+    if a.scale_line:
+        v = [float(x) for x in a.scale_line.split(",")]
+        if len(v) != 5:
+            raise SystemExit("--scale-line needs x1,y1,x2,y2,mm")
+        cfg.scale_line = tuple(v)
     if a.grader:
         cfg.grader = grading.load_model(a.grader)
     return cfg
@@ -110,7 +115,7 @@ def cmd_measure(a) -> int:
         if ref.get("camera_height_mm"):
             hdr += f", camera {ref['camera_height_mm']:.0f} mm above table, tilt {ref['tilt_deg']:.1f} deg"
         print(hdr)
-        for w in ("warning", "tilt_warning"):
+        for w in ("warning", "tilt_warning", "scale_warning"):
             if w in res.info:
                 print("  !", res.info[w])
         for it in res.items:
@@ -215,6 +220,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--card", action="store_true", help="reference is an ID-1 card (85.60 x 53.98 mm)")
     p.add_argument("--ref-size", help="reference rectangle size WxH in mm, e.g. 210x297 for A4")
     p.add_argument("--ref-corners", help="x1,y1,...,x4,y4 of the reference rectangle in the photo")
+    p.add_argument("--scale-line", help="ruler reference x1,y1,x2,y2,mm: two tick marks a known distance apart "
+                   "(scale only; straight-down photos)")
     p.add_argument("--click", action="store_true", help="click the 4 reference corners in a window")
     p.add_argument("--profile", choices=sorted(grading.PROFILES), default="generic")
     p.add_argument("--grader", help="learned grader JSON from `train-grader`")

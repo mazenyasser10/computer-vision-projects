@@ -69,3 +69,22 @@ def test_centroid_grader(tmp_path):
     assert model["loo_accuracy"] == 1.0
     assert grading.predict_centroids(model, {"hue_ab_deg": 40.0})[0] == "red"
     json.dumps(model)
+
+
+def test_real_sample_ruler():
+    """Real CC BY-SA photo (Wikimedia Commons): 3 touching Roma tomatoes."""
+    from pathlib import Path
+
+    import cv2
+
+    from produce_sizer.pipeline import SizerConfig, measure_photo
+
+    img = cv2.imread(str(Path(__file__).parents[1] / "samples" / "roma_tomatoes_ruler.jpg"))
+    cfg = SizerConfig(scale_line=(42, 670, 932.5, 670, 170), split_touching=True,
+                      min_item_mm=40, profile="tomato")
+    res = measure_photo(img, None, cfg)
+    assert len(res.items) == 3
+    for it in res.items:
+        assert 60 < it["length_mm"] < 95
+        assert 38 < it["width_mm"] < 65
+        assert it["ripeness"] == "red"
