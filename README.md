@@ -17,7 +17,7 @@ computer-vision-projects/
 
 | Project | Description |
 |---------|-------------|
-| _none yet_ | |
+| [isp-demo](isp-demo/) | Build-Your-Own ISP: step through black level, demosaic, white balance, colour correction and gamma on simulated and real Bayer RAW in Streamlit, compared with the camera's JPEG |
 
 ## Conventions
 

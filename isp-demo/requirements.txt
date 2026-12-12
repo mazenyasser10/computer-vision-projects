@@ -1,0 +1,8 @@
+numpy>=1.26
+opencv-python-headless>=4.9
+Pillow>=10.0
+scikit-image>=0.22
+streamlit>=1.40
+pytest>=8.0
+# only needed to rebuild samples/ from the original NEF (scripts/make_samples.py)
+rawpy>=0.21
