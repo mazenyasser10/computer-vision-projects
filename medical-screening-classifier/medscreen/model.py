@@ -12,10 +12,32 @@ BACKBONES = {
 }
 
 
-def build_model(backbone: str = "resnet18", pretrained: bool = True,
+# ImageNet weights for the same ResNet-18 architecture, trained by timm
+# ("ResNet strikes back" A1 recipe, Apache-2.0) and hosted on GitHub releases.
+# Used when download.pytorch.org is unreachable; the state-dict keys match
+# torchvision's resnet18 exactly.
+TIMM_GITHUB_WEIGHTS = {
+    "resnet18": "https://github.com/huggingface/pytorch-image-models/releases/download/"
+                "v0.1-rsb-weights/resnet18_a1_0-d63eafa0.pth",
+}
+
+
+def build_model(backbone: str = "resnet18", pretrained: bool | str = True,
                 unfreeze_last: bool = False, dropout: float = 0.3) -> nn.Module:
+    """pretrained: True / "torchvision" for torchvision's ImageNet weights,
+    "timm-github" for the timm weights above, a file path, or False."""
     ctor, weights = BACKBONES[backbone]
-    net = ctor(weights=weights if pretrained else None)
+    if pretrained is True or pretrained == "torchvision":
+        net = ctor(weights=weights)
+    else:
+        net = ctor(weights=None)
+        if pretrained == "timm-github":
+            if backbone not in TIMM_GITHUB_WEIGHTS:
+                raise ValueError(f"no GitHub-hosted weights for {backbone}")
+            sd = torch.hub.load_state_dict_from_url(TIMM_GITHUB_WEIGHTS[backbone], map_location="cpu")
+            net.load_state_dict(sd)
+        elif pretrained:
+            net.load_state_dict(torch.load(pretrained, map_location="cpu"))
 
     # 1) Freeze the whole pretrained feature extractor.
     for p in net.parameters():

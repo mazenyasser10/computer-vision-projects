@@ -1,0 +1,71 @@
+{
+  "split": "test",
+  "at_chosen_threshold": {
+    "threshold": 0.4765779972076416,
+    "n": 624,
+    "prevalence": 0.625,
+    "confusion_matrix": [
+      [
+        133,
+        101
+      ],
+      [
+        10,
+        380
+      ]
+    ],
+    "accuracy": 0.8221153846153846,
+    "balanced_accuracy": 0.7713675213675213,
+    "precision": 0.7900207900207901,
+    "recall_sensitivity": 0.9743589743589743,
+    "specificity": 0.5683760683760684,
+    "f1": 0.8725602755453503,
+    "npv": 0.9300699300699301,
+    "roc_auc": 0.920830593907517,
+    "pr_auc": 0.9432710776710794
+  },
+  "at_0.5": {
+    "threshold": 0.5,
+    "n": 624,
+    "prevalence": 0.625,
+    "confusion_matrix": [
+      [
+        135,
+        99
+      ],
+      [
+        12,
+        378
+      ]
+    ],
+    "accuracy": 0.8221153846153846,
+    "balanced_accuracy": 0.773076923076923,
+    "precision": 0.7924528301886793,
+    "recall_sensitivity": 0.9692307692307692,
+    "specificity": 0.5769230769230769,
+    "f1": 0.8719723183391004,
+    "npv": 0.9183673469387755,
+    "roc_auc": 0.920830593907517,
+    "pr_auc": 0.9432710776710794
+  },
+  "stratified_by_subtype": {
+    "bacterial": {
+      "n": 242,
+      "metric": "recall",
+      "value": 0.9710743801652892,
+      "mean_prob_pneumonia": 0.9430465335565165
+    },
+    "normal": {
+      "n": 234,
+      "metric": "specificity",
+      "value": 0.5683760683760684,
+      "mean_prob_pneumonia": 0.4491635213919983
+    },
+    "viral": {
+      "n": 148,
+      "metric": "recall",
+      "value": 0.9797297297297297,
+      "mean_prob_pneumonia": 0.9482865718168181
+    }
+  }
+}

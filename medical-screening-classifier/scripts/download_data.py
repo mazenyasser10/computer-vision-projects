@@ -4,12 +4,16 @@ Source:  https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia
 Origin:  https://data.mendeley.com/datasets/rscbjbr9sj/2  (CC BY 4.0)
 Size:    ~1.2 GB zipped, 5,856 JPEG images.
 
-Option A (Kaggle API):
+Option A (GitHub mirror, no account needed, used for the results in the README):
+    python scripts/download_data.py --source github --out data
+    # git clone of probml/chest_xray_kaggle at a pinned commit; same files and splits as Kaggle
+
+Option B (Kaggle API):
     pip install kaggle
     # put your API token in ~/.kaggle/kaggle.json (Kaggle > Settings > Create New Token)
     python scripts/download_data.py --out data
 
-Option B (manual): download the zip from either link above, then
+Option C (manual): download the zip from either link above, then
     python scripts/download_data.py --zip ~/Downloads/archive.zip --out data
 
 Both end with:  data/chest_xray/{train,val,test}/{NORMAL,PNEUMONIA}/
@@ -24,6 +28,22 @@ import zipfile
 from pathlib import Path
 
 KAGGLE_SLUG = "paultimothymooney/chest-xray-pneumonia"
+GITHUB_MIRROR = "https://github.com/probml/chest_xray_kaggle.git"
+GITHUB_COMMIT = "551b993d5dcaec27a1f1bbbcbca2ff4968a28e07"
+
+
+def from_github(target: Path):
+    """Blobless clone of the mirror at a pinned commit, then move the splits into place."""
+    tmp = target.parent / "_mirror"
+    if not tmp.exists():
+        subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", GITHUB_MIRROR, str(tmp)], check=True)
+    subprocess.run(["git", "-C", str(tmp), "checkout", GITHUB_COMMIT, "--", "train", "val", "test"], check=True)
+    target.mkdir(parents=True, exist_ok=True)
+    for split in ("train", "val", "test"):
+        if (target / split).exists():
+            shutil.rmtree(target / split)
+        shutil.move(str(tmp / split), str(target / split))
+    shutil.rmtree(tmp, ignore_errors=True)
 
 
 def find_root(base: Path) -> Path | None:
@@ -40,11 +60,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=Path("data"))
     ap.add_argument("--zip", type=Path, help="already downloaded archive")
+    ap.add_argument("--source", choices=["github", "kaggle"], default="kaggle")
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     target = args.out / "chest_xray"
     if find_root(target) == target:
         print(f"already present: {target}")
+        return
+
+    if args.source == "github" and args.zip is None:
+        from_github(target)
+        report(target)
         return
 
     zip_path = args.zip
@@ -67,8 +93,12 @@ def main():
     shutil.move(str(root), str(target))
     shutil.rmtree(tmp, ignore_errors=True)
 
+    report(target)
+
+
+def report(target: Path):
     for split in ("train", "val", "test"):
-        n = {c: len(list((target / split / c).glob("*"))) for c in ("NORMAL", "PNEUMONIA")}
+        n = {c: len(list((target / split / c).glob("*.jpeg"))) for c in ("NORMAL", "PNEUMONIA")}
         print(f"{split:5s} {n}")
     print(f"done: {target}")
 

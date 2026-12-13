@@ -80,6 +80,8 @@ def main(argv=None):
     ap.add_argument("--data", required=True, type=Path, help="root with train/ and test/ folders")
     ap.add_argument("--out", default=Path("runs/resnet18"), type=Path)
     ap.add_argument("--backbone", default="resnet18", choices=list(BACKBONES))
+    ap.add_argument("--weights", default="torchvision",
+                    help="ImageNet weights: torchvision | timm-github (resnet18 only, from GitHub releases) | path to a .pth")
     ap.add_argument("--no-pretrained", action="store_true", help="random init (only for offline smoke tests)")
     ap.add_argument("--img-size", type=int, default=224)
     ap.add_argument("--epochs", type=int, default=8, help="head-only epochs on the frozen backbone")
@@ -127,7 +129,7 @@ def main(argv=None):
                             num_workers=args.workers, pin_memory=pin)
 
     log: list[dict] = []
-    net = build_model(args.backbone, pretrained=not args.no_pretrained).to(device)
+    net = build_model(args.backbone, pretrained=False if args.no_pretrained else args.weights).to(device)
     net = run_epochs(net, train_loader, val_loader, device, args.epochs, args.lr, loss_fn, log, "head")
 
     if args.finetune_epochs > 0:
@@ -145,7 +147,8 @@ def main(argv=None):
     print("validation @ chosen threshold:", json.dumps(val_rep, indent=2))
 
     save_checkpoint(args.out / "model.pt", net, args.backbone, args.img_size, thr,
-                    {"threshold_mode": args.threshold_mode, "train_counts": counts})
+                    {"threshold_mode": args.threshold_mode, "train_counts": counts,
+                     "weights": None if args.no_pretrained else args.weights})
     (args.out / "train_log.json").write_text(json.dumps(log, indent=2))
     (args.out / "val_report.json").write_text(json.dumps(val_rep, indent=2))
     print(f"saved {args.out/'model.pt'} (threshold={thr:.3f})")
