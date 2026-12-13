@@ -26,6 +26,7 @@ import random
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -43,16 +44,30 @@ API = "https://commons.wikimedia.org/w/api.php"
 UA = "cse381-deepfake-frame-detector/0.1 (educational sample fetcher; {})"
 OK_LICENSES = re.compile(r"^(public domain|pd\b|pd-|cc0|cc by(-sa)? [0-9.]+)", re.I)
 DEFAULT_QUERIES = [
-    'official portrait filetype:bitmap',
-    'headshot portrait filetype:bitmap',
+    'official portrait photograph filetype:bitmap',
+    'headshot photograph filetype:bitmap',
 ]
+
+
+def _get(url: str, ua: str, tries: int = 6) -> bytes:
+    """GET with backoff: Wikimedia answers 429 with a Retry-After header when busy."""
+    for attempt in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": ua})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503) or attempt == tries - 1:
+                raise
+            wait = int(e.headers.get("Retry-After") or 0) or 5 * 2 ** attempt
+            print(f"rate limited, waiting {wait}s")
+            time.sleep(min(wait, 600))
+    raise RuntimeError("unreachable")
 
 
 def api(params: dict, ua: str) -> dict:
     q = urllib.parse.urlencode({**params, "format": "json", "formatversion": 2})
-    req = urllib.request.Request(f"{API}?{q}", headers={"User-Agent": ua})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read())
+    return json.loads(_get(f"{API}?{q}", ua))
 
 
 def search_files(query: str, limit: int, ua: str) -> list[dict]:
@@ -71,18 +86,19 @@ def search_files(query: str, limit: int, ua: str) -> list[dict]:
             continue
         artist = re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip()
         out.append({
-            "title": page["title"], "url": ii.get("thumburl") or ii["url"],
+            "title": page["title"], "url": ii.get("thumburl") or ii["url"], "original": ii["url"],
             "page": ii.get("descriptionurl", ""), "license": lic,
             "license_url": meta.get("LicenseUrl", {}).get("value", ""), "author": artist,
         })
     return out
 
 
-def download(url: str, ua: str) -> np.ndarray | None:
-    req = urllib.request.Request(url, headers={"User-Agent": ua})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        buf = np.frombuffer(r.read(), np.uint8)
-    return cv2.imdecode(buf, cv2.IMREAD_COLOR)
+def download(url: str, ua: str, max_side: int = 1024) -> np.ndarray | None:
+    img = cv2.imdecode(np.frombuffer(_get(url, ua), np.uint8), cv2.IMREAD_COLOR)
+    if img is not None and max(img.shape[:2]) > max_side:
+        s = max_side / max(img.shape[:2])
+        img = cv2.resize(img, None, fx=s, fy=s, interpolation=cv2.INTER_AREA)
+    return img
 
 
 def main(argv=None):
@@ -111,11 +127,13 @@ def main(argv=None):
         if len(kept) >= args.count or c["title"] in seen:
             continue
         seen.add(c["title"])
-        try:
-            img = download(c["url"], ua)
-        except Exception as e:  # noqa: BLE001 - skip any broken file
-            print(f"skip {c['title']}: {e}")
-            continue
+        img = None
+        for url in dict.fromkeys([c["url"], c.get("original", c["url"])]):  # thumbnail, then original
+            try:
+                img = download(url, ua)
+                break
+            except Exception as e:  # noqa: BLE001 - skip any broken file
+                print(f"skip {url}: {e}")
         if img is None:
             continue
         boxes = det.detect(img)

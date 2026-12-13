@@ -11,9 +11,9 @@ video ─► sample N frames ─► detect + crop largest face ─► CNN (Image
                                                      + Grad-CAM / occlusion maps: where is the evidence?
 ```
 
-Status: **first version**. The code runs end to end and is covered by offline smoke tests on
-synthetic data. It has **not yet been trained on a real deepfake dataset**; the results table
-below is empty until that happens.
+Status: **trained and evaluated on OpenForensics** (open, CC BY 4.0) on a 4-core CPU:
+**98.4% accuracy, 0.999 AUC** on 5,263 held-out test faces. FaceForensics++ is fully supported
+but needs an access request, so it has not been run yet. See [Results](#results).
 
 ## Pipeline
 
@@ -35,12 +35,66 @@ below is empty until that happens.
 
 ## Results
 
-| Train → test | Backbone | Frame AUC | Video acc (vote) | Notes |
-|---|---|---|---|---|
-| _not run yet_ | | | | |
+EfficientNet-B0 (ImageNet weights), 224 px crops, 4 epochs (1 with the backbone frozen), batch 32,
+trained on a 4-core CPU in about 40 minutes. Data: a subset of OpenForensics.
 
-Things worth reporting once trained: per-method AUC on FF++, c23 vs c40, OpenForensics → FF++
-cross-dataset AUC, and a few Grad-CAM panels.
+| Split | OpenForensics source | Images | Face crops (real / fake) |
+|---|---|---|---|
+| train | `Train_part_5.zip` | 4,356 | 7,956 / 6,077 |
+| val | `Val.zip` (random 1,200 images) | 1,200 | 758 / 1,719 |
+| test | `Test-Dev_part_2.zip` (random 2,000 images) | 2,000 | 2,229 / 3,034 |
+
+The test images come from OpenForensics' separate Test-Dev set and were never seen in training
+or model selection.
+
+| Test set | Faces | Accuracy | AUC | Confusion (rows real, fake) |
+|---|---|---|---|---|
+| OpenForensics Test-Dev, as released | 5,263 | **98.4%** | **0.999** | [[2168, 61], [22, 3012]] |
+| Same faces, downscaled ×0.5 + JPEG quality 40 | 5,263 | 70.5% | 0.946 | [[2211, 18], [1536, 1498]] |
+
+Validation AUC by epoch: 0.883 (head only), 0.995, 0.997, 0.997.
+
+![ROC on the OpenForensics test set](docs/roc_openforensics_test.png)
+
+What the numbers say:
+
+- **In-distribution it is nearly perfect.** OpenForensics fakes come from one family of GAN
+  face-synthesis methods, and a fine-tuned CNN picks up their fingerprint easily.
+- **Compression breaks the threshold, not the ranking.** After downscaling and heavy JPEG, AUC is
+  still 0.946, but half of the fakes fall below 0.5 and are called real. The compression wipes the
+  high-frequency traces the model relies on. Re-picking the threshold on compressed validation
+  data, or training with stronger compression augmentation, would recover much of this.
+- **Image "video" scores:** OpenForensics is still images, so the video-level vote in
+  `evaluate.py` groups the faces of one image with the same label (3,328 groups, 98.5% vote
+  accuracy). It only means something on real video data such as FF++.
+- **Not yet measured:** cross-dataset transfer (OpenForensics → FF++ or Celeb-DF), which is
+  where published detectors drop the most. This is the next experiment once FF++ access arrives.
+
+### Where the model looks (Grad-CAM)
+
+![Grad-CAM on test faces](docs/gradcam_examples.png)
+
+Top row: random test faces (4 real, 4 fake) with the fake probability. Bottom row: Grad-CAM for
+the "fake" output. On fakes the evidence sits in the inner face (eyes, nose, mouth), which is the
+region the GAN re-synthesised, rather than in the hair or background. On real faces the map is weak
+and scattered; it is normalised per image, so the hot spots there carry little meaning. Images:
+OpenForensics, CC BY 4.0 (Le et al., 2021).
+
+### Reproduce
+
+```bash
+mkdir -p datasets/OpenForensics   # about 9 GB; unzip the three .zip files there afterwards
+for f in Train_poly.json Train_part_5.zip Val_poly.json Val.zip Test-Dev_poly.json Test-Dev_part_2.zip; do
+  wget -O datasets/OpenForensics/$f "https://zenodo.org/records/5528418/files/$f?download=1"
+done
+python scripts/prepare_data.py openforensics --root datasets/OpenForensics --out data/openforensics
+python train.py --manifest data/openforensics/manifest.csv --out runs/of_b0 --epochs 4 --warmup 1
+python evaluate.py --ckpt runs/of_b0/best.pt --manifest data/openforensics/manifest.csv --split test
+python scripts/gradcam_panel.py --ckpt runs/of_b0/best.pt --manifest data/openforensics/manifest.csv --out docs/gradcam_examples.png
+```
+
+The run above capped Val at 1,200 and Test-Dev at 2,000 images (`--max-images`, run per split);
+with everything above the numbers will differ slightly.
 
 ## How to run
 
@@ -66,11 +120,11 @@ python scripts/prepare_data.py openforensics --root datasets/OpenForensics --out
 
 With only `Val` downloaded every crop lands in the `val` split. For a real experiment also
 fetch `Train_part_*.zip` + `Train_poly.json` and `Test-Dev_*` (about 37 GB more), or use
-`--max-images` to cap each split.
+`--max-images` to cap each split. The exact subset used for the results is listed in
+[Reproduce](#reproduce).
 
-> **Guess to check:** I assumed `*_poly.json` is COCO-style with categories named "Real" and
-> "Fake" (that's what the paper describes). Run `head -c 2000 datasets/OpenForensics/Val_poly.json`
-> after downloading; if the names differ, adjust `category_to_label` in `scripts/prepare_data.py`.
+The `*_poly.json` files are COCO-style with categories `Real` (0) and `Fake` (1), and the
+script only uses images that are actually on disk, so you can download just some parts.
 
 Caveat: OpenForensics fakes are still images made with GAN face synthesis, not video face
 swaps, so a model trained only on it will transfer imperfectly to FF++-style videos. That is
@@ -128,9 +182,10 @@ person's face onto it with a classical landmark-aligned, colour-matched Poisson 
 The swaps are crude compared with modern deepfakes, so treat a good score on them as a floor,
 not a result. Nothing is downloaded into git: everything lands in `data/` (ignored).
 
-> Untested here: Wikimedia was not reachable when this was built, so `fetch_samples.py` is
-> covered only by a unit test with a mocked API response. Wikimedia asks API clients to identify
-> themselves; pass `--contact <your URL or e-mail>`.
+> Not yet run end to end: from the cloud machine used for training, Wikimedia answered every
+> request with "429 Too Many Requests", so `fetch_samples.py` is covered only by a unit test with a
+> mocked API response. Run it from your own connection. It backs off when rate-limited, and
+> Wikimedia asks API clients to identify themselves, so pass `--contact <your URL or e-mail>`.
 
 ## Data and licences
 
@@ -158,6 +213,14 @@ The brief uses public datasets only, so nothing has to be captured. Two optional
 
 ## Limitations and next steps
 
+- Trained and tested on one dataset only. Expect a large drop on other generators (FF++,
+  Celeb-DF, modern diffusion face swaps) until it is trained on them.
+- Sensitive to heavy compression (see the second results row). Next: stronger JPEG/resize
+  augmentation and a threshold tuned on compressed validation data.
+- Trained on about 10% of OpenForensics' training set for 4 epochs on CPU. More data and a GPU
+  run with EfficientNet-B4 are the cheapest gains.
+- The video-level vote is untested on real video until FF++ or Celeb-DF is available.
+
 ### Responsible use
 
 A detector like this gives a probability, not proof. It is easy to fool with a new generation
@@ -172,7 +235,9 @@ deepfake-frame-detector/
 │                        model.py, metrics.py, infer.py, explain.py (Grad-CAM, occlusion), swap.py
 ├── scripts/
 │   ├── prepare_data.py  raw dataset → face crops + manifest.csv (ff++ / videos / openforensics)
-│   └── fetch_samples.py Wikimedia Commons photos + classical swaps, with SOURCES.csv
+│   ├── fetch_samples.py Wikimedia Commons photos + classical swaps, with SOURCES.csv
+│   └── gradcam_panel.py Grad-CAM figure of random test faces
+├── docs/                result figures (ROC, Grad-CAM)
 ├── train.py  evaluate.py  predict.py
 └── tests/test_pipeline.py   offline smoke tests on synthetic data
 ```

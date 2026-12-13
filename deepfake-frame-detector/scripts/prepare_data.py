@@ -153,7 +153,9 @@ def prep_openforensics(args, _detector) -> list[Row]:
         by_img = defaultdict(list)
         for a in coco["annotations"]:
             by_img[a["image_id"]].append(a)
-        img_ids = list(by_img)
+        # keep only images that were actually downloaded/unzipped (you may have only some parts)
+        img_ids = [i for i in by_img if _find_image(root, folder, images[i]["file_name"])]
+        print(f"{folder}: {len(img_ids)} of {len(by_img)} annotated images found on disk")
         if args.max_images:
             random.Random(args.seed).shuffle(img_ids)
             img_ids = img_ids[:args.max_images]
