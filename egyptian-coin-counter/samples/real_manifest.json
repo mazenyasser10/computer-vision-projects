@@ -1,0 +1,137 @@
+[
+  {
+    "file": "00_10_Egyptian_piasters.png",
+    "title": "File:10 Egyptian piasters.png",
+    "page": "https://commons.wikimedia.org/wiki/File:10_Egyptian_piasters.png",
+    "author": "Nicholas Gemini",
+    "license": "CC BY-SA 3.0",
+    "coins": [
+      "10 PT",
+      "10 PT"
+    ],
+    "labels_checked": true,
+    "note": "1984 10 PT, obverse and reverse; older, larger mint than the 19 mm coin, used only for its silver look"
+  },
+  {
+    "file": "01_1EGP.jpg",
+    "title": "File:1EGP.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:1EGP.jpg",
+    "author": "Alialaa",
+    "license": "CC BY-SA 3.0",
+    "coins": [
+      "1 EGP"
+    ],
+    "labels_checked": false,
+    "note": "1 EGP (2005+ bimetallic)"
+  },
+  {
+    "file": "02_1PoundEgyptReverse.png",
+    "title": "File:1PoundEgyptReverse.png",
+    "page": "https://commons.wikimedia.org/wiki/File:1PoundEgyptReverse.png",
+    "author": "Banana Van Mod",
+    "license": "CC BY-SA 3.0",
+    "coins": [
+      "1 EGP"
+    ],
+    "labels_checked": false,
+    "note": "1 EGP reverse"
+  },
+  {
+    "file": "03_50_Egyptian_piastres_obverse.jpg",
+    "title": "File:50 Egyptian piastres obverse.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:50_Egyptian_piastres_obverse.JPG",
+    "author": "Aleksasfi",
+    "license": "CC BY-SA 3.0",
+    "coins": [
+      "50 PT"
+    ],
+    "labels_checked": false,
+    "note": "50 PT obverse"
+  },
+  {
+    "file": "04_Egipto.jpg",
+    "title": "File:Egipto.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Egipto.jpg",
+    "author": "Hayko",
+    "license": "CC BY-SA 4.0",
+    "coins": null,
+    "labels_checked": false,
+    "note": "multi-coin or unlabelled photo, used for detection checks only"
+  },
+  {
+    "file": "05_Egypt_25_piastres_2011.jpg",
+    "title": "File:Egypt-25-piastres-2011.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Egypt-25-piastres-2011.jpg",
+    "author": "بافلي مجدي",
+    "license": "CC BY-SA 4.0",
+    "coins": [
+      "25 PT"
+    ],
+    "labels_checked": false,
+    "note": "25 PT, 2011"
+  },
+  {
+    "file": "06_Egypt_50_piastres_2005.jpg",
+    "title": "File:Egypt-50-piastres-2005.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Egypt-50-piastres-2005.jpg",
+    "author": "بافلي مجدي",
+    "license": "CC BY-SA 4.0",
+    "coins": [
+      "50 PT"
+    ],
+    "labels_checked": false,
+    "note": "50 PT, 2005"
+  },
+  {
+    "file": "07_Egypt_50_piastres_2010.jpg",
+    "title": "File:Egypt-50-piastres-2010.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Egypt-50-piastres-2010.jpg",
+    "author": "بافلي مجدي",
+    "license": "CC BY-SA 4.0",
+    "coins": [
+      "50 PT"
+    ],
+    "labels_checked": false,
+    "note": "50 PT, 2010"
+  },
+  {
+    "file": "08_Egyptian_coin_panoramio.jpg",
+    "title": "File:Egyptian coin - panoramio.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Egyptian_coin_-_panoramio.jpg",
+    "author": "Hassan Gaafar",
+    "license": "CC BY 3.0",
+    "coins": null,
+    "labels_checked": false,
+    "note": "multi-coin or unlabelled photo, used for detection checks only"
+  },
+  {
+    "file": "09_Egyptian_coins.jpg",
+    "title": "File:Egyptian coins.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Egyptian_coins.jpg",
+    "author": "Egyptian monetary authority",
+    "license": "Public domain",
+    "coins": null,
+    "labels_checked": false,
+    "note": "multi-coin or unlabelled photo, used for detection checks only"
+  },
+  {
+    "file": "10_Egyptian_pound_001.jpg",
+    "title": "File:Egyptian pound 001.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Egyptian_pound_001.JPG",
+    "author": "لا روسا",
+    "license": "CC BY-SA 4.0",
+    "coins": null,
+    "labels_checked": false,
+    "note": "multi-coin or unlabelled photo, used for detection checks only"
+  },
+  {
+    "file": "11_34.jpg",
+    "title": "File:عملات مصرية 34.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:%D8%B9%D9%85%D9%84%D8%A7%D8%AA_%D9%85%D8%B5%D8%B1%D9%8A%D8%A9_34.jpg",
+    "author": "Sara Adel Sayed",
+    "license": "CC BY-SA 4.0",
+    "coins": null,
+    "labels_checked": false,
+    "note": "multi-coin or unlabelled photo, used for detection checks only"
+  }
+]
