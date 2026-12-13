@@ -7,23 +7,6 @@ Catalog project 18 (CSE381 Computer Vision). This project screens chest X-rays a
 ![Sample chest X-rays: four normal, three bacterial pneumonia, two viral pneumonia](samples/contact_sheet.png)
 *Demo images (left to right): 4 normal, 3 bacterial pneumonia, 2 viral pneumonia. Sources and licenses are in [samples/SOURCES.md](samples/SOURCES.md).*
 
-## Why this dataset
-
-The brief allows APTOS 2019 retinopathy or a chest X-ray pneumonia dataset. **I picked the chest X-ray pneumonia dataset** (Kermany et al., 2018) for three reasons:
-
-- It is binary normal/abnormal, which matches the brief directly.
-- It is imbalanced (about 3:1 pneumonia to normal in train), so the precision/recall work matters.
-- File names record **bacterial vs viral** pneumonia. That gives the stretch goal a second variable to stratify by, with no extra labelling.
-
-APTOS would need its 0–4 grades collapsed to binary. Swapping datasets only needs the same `NORMAL/` and `ABNORMAL/` folder layout plus a new `subtype_from_name` in `medscreen/data.py`.
-
-| | |
-|---|---|
-| Dataset | [Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia), originally [Mendeley Data rscbjbr9sj v2](https://data.mendeley.com/datasets/rscbjbr9sj/2) |
-| License | CC BY 4.0 |
-| Size | 5,856 pediatric (age 1–5) anterior-posterior chest X-rays, about 1.2 GB |
-| Citation | D. Kermany et al., *Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning*, Cell 172(5), 2018 |
-
 ## Pipeline
 
 1. **Data**: `train/` plus the official 16-image `val/` are pooled, then a stratified 15% is held out as our validation set. `test/` (624 images) is used only for the final report.
@@ -40,7 +23,20 @@ APTOS would need its 0–4 grades collapsed to binary. Swapping datasets only ne
 6. **Stretch goal**: test results are **stratified by pneumonia subtype**. This gives recall on bacterial and viral cases separately, and specificity on normal cases.
 7. **Interpretability** (Week 12): **occlusion-sensitivity maps**. A grey patch slides over the image, and the map records how much P(pneumonia) drops at each position. Red regions support the pneumonia call.
 
-## Quick start
+## Results
+
+_To be filled in after the first full training run. Record `test_report.json` here, plus the confusion matrix, the ROC/PR curves and 2–3 occlusion maps._
+
+| Metric (test, chosen threshold) | ResNet-18 head only | + fine-tune layer4 |
+|---|---|---|
+| Sensitivity (recall) | | |
+| Specificity | | |
+| Precision | | |
+| F1 | | |
+| ROC-AUC / PR-AUC | | |
+| Recall: bacterial / viral | | |
+
+## How to run
 
 ```bash
 cd medical-screening-classifier
@@ -70,26 +66,36 @@ No download needed. This builds a tiny synthetic dataset and runs train, evaluat
 python -m pytest tests -q
 ```
 
-## Results
+## Data and licences
 
-_To be filled in after the first full training run. Record `test_report.json` here, plus the confusion matrix, the ROC/PR curves and 2–3 occlusion maps._
+### Why this dataset
 
-| Metric (test, chosen threshold) | ResNet-18 head only | + fine-tune layer4 |
-|---|---|---|
-| Sensitivity (recall) | | |
-| Specificity | | |
-| Precision | | |
-| F1 | | |
-| ROC-AUC / PR-AUC | | |
-| Recall: bacterial / viral | | |
+The brief allows APTOS 2019 retinopathy or a chest X-ray pneumonia dataset. **I picked the chest X-ray pneumonia dataset** (Kermany et al., 2018) for three reasons:
 
-## Known caveats (worth discussing in the report)
+- It is binary normal/abnormal, which matches the brief directly.
+- It is imbalanced (about 3:1 pneumonia to normal in train), so the precision/recall work matters.
+- File names record **bacterial vs viral** pneumonia. That gives the stretch goal a second variable to stratify by, with no extra labelling.
+
+APTOS would need its 0–4 grades collapsed to binary. Swapping datasets only needs the same `NORMAL/` and `ABNORMAL/` folder layout plus a new `subtype_from_name` in `medscreen/data.py`.
+
+| | |
+|---|---|
+| Dataset | [Chest X-Ray Images (Pneumonia)](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia), originally [Mendeley Data rscbjbr9sj v2](https://data.mendeley.com/datasets/rscbjbr9sj/2) |
+| License | CC BY 4.0 |
+| Size | 5,856 pediatric (age 1–5) anterior-posterior chest X-rays, about 1.2 GB |
+| Citation | D. Kermany et al., *Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning*, Cell 172(5), 2018 |
+
+## What to capture yourself
+
+Nothing: this project must use public, de-identified datasets only. Do not photograph or upload real patient images, even with permission, unless it goes through an ethics approval process.
+
+## Limitations and next steps
 
 - **Domain shift.** The training images are pediatric. The demo images in `samples/` are mostly adult X-rays from other hospitals, so predictions on them show how the model behaves out of distribution, not its accuracy.
 - **Shortcut learning.** Occlusion maps on this dataset sometimes light up text markers, borders or devices rather than lung fields. Point it out when you see it, because that is the purpose of the maps.
 - **Patient leakage.** The Kaggle split is not patient-grouped in every case. Treat the test score as optimistic.
 
-## Layout
+## Project layout
 
 ```
 medical-screening-classifier/

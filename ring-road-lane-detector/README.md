@@ -33,7 +33,58 @@ Notes on the choices:
   the first row with a horizontal edge run covering ≥25% of the lane width is marked. It is a cue, not a
   vehicle detector.
 
-## Quick start
+## Results
+
+### Real dashcam footage
+
+![Detector on real highway frames (top: still images; bottom: challenge clip, last tile simulated night)](docs/real_demo.jpg)
+
+`fetch_samples.py` downloads 6 still frames and 3 clips of real daytime California highway driving from
+[udacity/CarND-LaneLines-P1](https://github.com/udacity/CarND-LaneLines-P1) (MIT License, © 2016–2019
+Udacity, Inc.; pinned to a fixed commit). They go to `data/udacity/` and are not committed; the frames in
+`docs/real_demo.jpg` are annotated crops of them, used under the same licence. With `--make-night` it also
+writes darkened "simulated night" copies (gamma, headlight vignette, noise).
+
+These clips have no ground truth, so the numbers are detection rate and stability, not accuracy. Every frame
+was checked visually in the still images; the clips were spot-checked.
+
+| config | clip | frames | detection rate % | jitter (px) |
+|---|---|---|---|---|
+| day | solidWhiteRight | 221 | 100.0 | 0.68 |
+| day | solidYellowLeft | 681 | 100.0 | 0.64 |
+| day | challenge (curves, concrete bridge, car hood) | 251 | 95.2 | 2.44 |
+| night preset | solidWhiteRight_simnight | 221 | 100.0 | 0.68 |
+| night preset | solidYellowLeft_simnight | 681 | 100.0 | 0.65 |
+| night preset | challenge_simnight | 251 | 97.2 | 2.70 |
+
+The default config ran on these 1280×720 and 960×540 clips with no tuning. Misses on `challenge` are on the
+pale concrete bridge, where the yellow line has little contrast with the road. No departure warnings fire
+because the driver stays centred (offset 0.1–0.3 m). The vehicle-edge cue sometimes fires on far-away
+clutter near the top of the ROI.
+
+Still missing: real night footage and Egyptian roads. Simulated night is darkened day footage, so it keeps
+the day's sharp paint edges and is easier than real night.
+
+### Synthetic clips
+
+`lanedet/synth.py` renders a flat 4-lane road through a pinhole camera model (so lane lines converge to a
+true vanishing point), with dashed markings moving at ~80 km/h, the ego car weaving ±0.9 m, a lead car, and a
+night mode with headlight falloff, oncoming glare and sensor noise. It writes the exact lane boundaries and
+offset for every frame.
+
+| config | clip | detection rate % | offset MAE (m) | boundary MAE (px) | warning accuracy % | jitter (px) |
+|---|---|---|---|---|---|---|
+| day | synthetic_day | 100.0 | 0.07 | 13.5 | 92.0 | 4.2 |
+| day config (baseline) | synthetic_night | 100.0 | 0.07 | 13.4 | 92.5 | 4.1 |
+| night preset | synthetic_night | 96.0 | 0.08 | 15.7 | 91.5 | 4.6 |
+
+Most of the boundary error is lag from temporal smoothing while the car weaves. Warning errors happen right at
+the 0.5 m threshold crossing, for the same reason.
+
+**Honest caveat:** synthetic night is still too clean. The plain day config handles it fine, so these numbers
+do not show what the night preset buys on real footage. The real day/night comparison needs the clips below.
+
+## How to run
 
 ```bash
 pip install -r requirements.txt
@@ -64,60 +115,15 @@ lower Canny thresholds. Useful flags for real footage: `--roi-top-y`, `--canny-l
 availability (including held frames), frame-to-frame jitter and warning rate for every clip, and offset /
 boundary error and warning accuracy when a `<clip>.gt.csv` ground-truth file sits next to the clip.
 
-## Results on real dashcam footage
+## Data and licences
 
-![Detector on real highway frames (top: still images; bottom: challenge clip, last tile simulated night)](docs/real_demo.jpg)
-
-`fetch_samples.py` downloads 6 still frames and 3 clips of real daytime California highway driving from
-[udacity/CarND-LaneLines-P1](https://github.com/udacity/CarND-LaneLines-P1) (MIT License, © 2016–2019
-Udacity, Inc.; pinned to a fixed commit). They go to `data/udacity/` and are not committed; the frames in
-`docs/real_demo.jpg` are annotated crops of them, used under the same licence. With `--make-night` it also
-writes darkened "simulated night" copies (gamma, headlight vignette, noise).
-
-These clips have no ground truth, so the numbers are detection rate and stability, not accuracy. Every frame
-was checked visually in the still images; the clips were spot-checked.
-
-| config | clip | frames | detection rate % | jitter (px) |
-|---|---|---|---|---|
-| day | solidWhiteRight | 221 | 100.0 | 0.68 |
-| day | solidYellowLeft | 681 | 100.0 | 0.64 |
-| day | challenge (curves, concrete bridge, car hood) | 251 | 95.2 | 2.44 |
-| night preset | solidWhiteRight_simnight | 221 | 100.0 | 0.68 |
-| night preset | solidYellowLeft_simnight | 681 | 100.0 | 0.65 |
-| night preset | challenge_simnight | 251 | 97.2 | 2.70 |
-
-The default config ran on these 1280×720 and 960×540 clips with no tuning. Misses on `challenge` are on the
-pale concrete bridge, where the yellow line has little contrast with the road. No departure warnings fire
-because the driver stays centred (offset 0.1–0.3 m). The vehicle-edge cue sometimes fires on far-away
-clutter near the top of the ROI.
-
-Still missing: real night footage and Egyptian roads. Simulated night is darkened day footage, so it keeps
-the day's sharp paint edges and is easier than real night.
-
-## Results on synthetic clips
-
-`lanedet/synth.py` renders a flat 4-lane road through a pinhole camera model (so lane lines converge to a
-true vanishing point), with dashed markings moving at ~80 km/h, the ego car weaving ±0.9 m, a lead car, and a
-night mode with headlight falloff, oncoming glare and sensor noise. It writes the exact lane boundaries and
-offset for every frame.
-
-| config | clip | detection rate % | offset MAE (m) | boundary MAE (px) | warning accuracy % | jitter (px) |
-|---|---|---|---|---|---|---|
-| day | synthetic_day | 100.0 | 0.07 | 13.5 | 92.0 | 4.2 |
-| day config (baseline) | synthetic_night | 100.0 | 0.07 | 13.4 | 92.5 | 4.1 |
-| night preset | synthetic_night | 96.0 | 0.08 | 15.7 | 91.5 | 4.6 |
-
-Most of the boundary error is lag from temporal smoothing while the car weaves. Warning errors happen right at
-the 0.5 m threshold crossing, for the same reason.
-
-**Honest caveat:** synthetic night is still too clean. The plain day config handles it fine, so these numbers
-do not show what the night preset buys on real footage. The real day/night comparison needs the clips below.
-
-## Footage to capture (or download)
+- **Real dashcam samples:** 6 still frames and 3 clips of daytime California highway driving from [udacity/CarND-LaneLines-P1](https://github.com/udacity/CarND-LaneLines-P1) (MIT License, © 2016–2019 Udacity, Inc.), pinned to a fixed commit and downloaded by `fetch_samples.py` into `data/udacity/`. `docs/real_demo.jpg` holds annotated crops of them under the same licence.
+- **Synthetic clips:** day and night clips with exact ground truth, generated by `lanedet/synth.py`.
+- **Public datasets** if you need more (all need a manual download and their own licence terms): TuSimple lane benchmark, CULane (has a night split), BDD100K (has day/night labels). Search "lane detection dataset" on Kaggle for mirrors.
 
 Datasets and clips are not committed (`data/` and `outputs/` are git-ignored).
 
-**Already covered:** real daytime highway footage via `fetch_samples.py` (above).
+## What to capture yourself
 
 **Own footage** (phone on a dashboard mount, landscape, 1080p or 720p, 25–30 fps, lens level and centred):
 
@@ -130,11 +136,7 @@ Cut each into ~30 s clips and name them with `day` / `night` in the file name so
 config. After mounting, check one frame with `--debug` and adjust `--roi-top-y` so the ROI top sits just below
 the horizon.
 
-**Public datasets** if you need more (all need a manual download and their own licence terms):
-TuSimple lane benchmark, CULane (has a night split), BDD100K (has day/night labels). Search "lane detection
-dataset" on Kaggle for mirrors.
-
-## Limitations
+## Limitations and next steps
 
 * Straight-line model: sharp curves are approximated by the chord through the ROI.
 * Assumes a fixed, centred camera; set `camera_center_x` if the phone is mounted off-centre.
@@ -142,7 +144,7 @@ dataset" on Kaggle for mirrors.
 * The vehicle-edge cue only fires when the lead vehicle's base is inside the ROI, and cannot tell a car from a
   shadow or a road patch.
 
-## Layout
+## Project layout
 
 ```
 ring-road-lane-detector/

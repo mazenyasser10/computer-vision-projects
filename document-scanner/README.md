@@ -30,38 +30,6 @@ enhanced). Bottom: a real phone photo from the SmartDoc 2015 dataset
 | 6. Enhance | `bw`: divide by an estimated background (removes shadows and lighting gradients), then **adaptive Gaussian threshold** + median filter. `gray`: same without thresholding. `color`: white balance + CLAHE on lightness (for ID cards and pages with figures). | `docscan/enhance.py` |
 | 7. PDF (stretch) | Each page goes through Tesseract → one-page PDF with invisible text layer; pages are merged with `pypdf`. Without Tesseract it writes an image-only PDF. | `docscan/pdf_export.py` |
 
-## Setup
-
-```bash
-cd document-scanner
-pip install -r requirements.txt
-# for the searchable PDF, install the Tesseract binary too (see requirements.txt)
-```
-
-## Usage
-
-```bash
-python scan.py photo.jpg                                # -> outputs/photo_scan.png
-python scan.py photos/ --pdf outputs/notes.pdf --lang eng+ara   # batch -> searchable PDF
-python scan.py card.jpg --mode color --aspect id        # ID card: keep colours, force 85.6x54 mm
-python scan.py photo.jpg --method hough --debug         # save edges / quad / warp in outputs/debug/
-python scan.py photo.jpg --manual                       # click 4 corners if detection fails
-python scan.py photo.jpg --corners "112,80 900,95 940,1210 70,1180"
-```
-
-Try it without any photos:
-
-```bash
-python scan.py examples/sample_page.jpg --debug
-python scan.py examples/sample_id.jpg --mode color --aspect id
-python data_tools/get_smartdoc.py          # real photos, ~1 GB streamed, ~50 MB kept
-python evaluate.py data/smartdoc
-python make_synthetic.py --n 50 --out data/synthetic
-python scan.py data/synthetic/images --pdf outputs/synthetic.pdf --debug
-python evaluate.py data/synthetic
-pytest -q tests
-```
-
 ## Results
 
 *Success* = every corner within 2 % of the image diagonal (~44 px at
@@ -119,7 +87,41 @@ side lengths, so it is clamped to ±35 % of the measured ratio as a safety net.
   header edge is invisible, so the detector returns the card minus its header.
 - Pages that are curled or folded: a homography only flattens planar surfaces.
 
-## Data
+## How to run
+
+### Setup
+
+```bash
+cd document-scanner
+pip install -r requirements.txt
+# for the searchable PDF, install the Tesseract binary too (see requirements.txt)
+```
+
+### Usage
+
+```bash
+python scan.py photo.jpg                                # -> outputs/photo_scan.png
+python scan.py photos/ --pdf outputs/notes.pdf --lang eng+ara   # batch -> searchable PDF
+python scan.py card.jpg --mode color --aspect id        # ID card: keep colours, force 85.6x54 mm
+python scan.py photo.jpg --method hough --debug         # save edges / quad / warp in outputs/debug/
+python scan.py photo.jpg --manual                       # click 4 corners if detection fails
+python scan.py photo.jpg --corners "112,80 900,95 940,1210 70,1180"
+```
+
+Try it without any photos:
+
+```bash
+python scan.py examples/sample_page.jpg --debug
+python scan.py examples/sample_id.jpg --mode color --aspect id
+python data_tools/get_smartdoc.py          # real photos, ~1 GB streamed, ~50 MB kept
+python evaluate.py data/smartdoc
+python make_synthetic.py --n 50 --out data/synthetic
+python scan.py data/synthetic/images --pdf outputs/synthetic.pdf --debug
+python evaluate.py data/synthetic
+pytest -q tests
+```
+
+## Data and licences
 
 No dataset is committed (see the root `.gitignore`); the scripts below
 download or generate them into `data/`.
@@ -141,8 +143,8 @@ forms) on 5 backgrounds, with the 4 page corners annotated in every frame.
   frames, under the same licence.
 
 ID cards: the public real ID-card datasets (MIDV-500 / MIDV-2020) are hosted
-on FTP servers that this project's cloud environment cannot reach, and they
-carry their own licence terms, so they are not wired in. Mazen's own mock-card
+on FTP servers that could not be reached when this was built, and they
+carry their own licence terms, so they are not wired in. Your own mock-card
 photos (below) fill that gap.
 
 **Synthetic** (`make_synthetic.py`, `docscan/synth.py`): an A4 page with
@@ -153,7 +155,9 @@ with a drop shadow, a lighting gradient, a soft shadow blob, sometimes a thumb
 over a card corner, blur, noise and JPEG compression. Ground-truth corners are
 saved in `labels.json`. All card content is fake.
 
-**Real photos to capture (for Mazen).** The brief asks for 30–50
+## What to capture yourself
+
+The brief asks for 30–50
 self-captured images, and SmartDoc has no Arabic pages and no ID cards.
 Suggested set of ~48, phone camera, normal resolution:
 
@@ -177,6 +181,16 @@ python scan.py data/real/images --pdf outputs/real.pdf --lang eng+ara --debug
 
 Do not commit the photos if they show personal information.
 
+## Limitations and next steps
+
+- Capture and label your own photo set (Arabic pages, ID cards); report
+  numbers on it.
+- Background 05 (objects lying on the page): try LSD line segments with
+  gap-tolerant grouping instead of full-line Hough.
+- Add OCR accuracy (character error rate) of rectified vs. unrectified photos
+  as a downstream metric.
+- Live webcam mode with temporal smoothing of the corners.
+
 ## Project layout
 
 ```
@@ -197,16 +211,8 @@ document-scanner/
 └── examples/            # README figures (generated)
 ```
 
-## To do / next steps
-- Capture and label Mazen's own photo set (Arabic pages, ID cards); report
-  numbers on it.
-- Background 05 (objects lying on the page): try LSD line segments with
-  gap-tolerant grouping instead of full-line Hough.
-- Add OCR accuracy (character error rate) of rectified vs. unrectified photos
-  as a downstream metric.
-- Live webcam mode with temporal smoothing of the corners.
-
 ## References
+
 - Hartley & Zisserman, *Multiple View Geometry*, 2nd ed., ch. 4 (normalized DLT).
 - Z. Zhang, L. He, "Whiteboard scanning and image enhancement", *Digital Signal Processing* 17(2), 2007.
 - OpenCV docs: Canny, findContours, approxPolyDP, HoughLines, warpPerspective, adaptiveThreshold.

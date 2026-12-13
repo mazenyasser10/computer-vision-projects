@@ -13,9 +13,34 @@ CC BY-SA 3.0, see [Sample images](#sample-images)). Each box is one segmented ch
 its predicted letter. Green means confidence above 0.8, orange 0.5 to 0.8, red below 0.5.
 The numbers give the reading order.*
 
+## Pipeline
+
+```
+image ─► grey ─► Gaussian blur ─► Otsu / adaptive threshold (auto) ─► ink mask
+      ─► remove ruled-paper lines (long horizontal/vertical morphological opening)
+      ─► split into text lines (baseline peaks of the horizontal projection profile)
+      ─► connected components (drop specks and margin-line leftovers)
+      ─► group components that overlap horizontally (letter body + its dots / hamza)
+      ─► sort right-to-left ─► crop, pad to square, 32×32 ─► CNN ─► letters
+      ─► (optional) nearest lexicon word by edit distance
+```
+
+* `arabic_ocr/preprocess.py`: all classical steps. Every function has a docstring explaining
+  its heuristic.
+* `arabic_ocr/data.py`: loads AHCD and Hijja into one format. AHCD's CSVs are stored
+  transposed, so the loader flips them back. Training images are re-cropped to their ink box
+  exactly like segmented characters, so training and inference see the same geometry.
+  Augmentation: small rotation, shift and scale, plus stroke dilation and erosion.
+  Images are never flipped, because a mirrored letter is a different letter.
+* `arabic_ocr/model.py`: `SmallCNN` (3 VGG-style blocks, about 0.8 M parameters) and a
+  ResNet-18 adapted to 32×32 grey input, with optional ImageNet weights.
+* `arabic_ocr/reader.py`: segmentation + classifier + lexicon.
+* `arabic_ocr/labels.py`: 29 classes, the 28 letters plus hamza (ء), which only Hijja has.
+  Both datasets use the same letter order.
+
 ## Results
 
-All numbers come from CPU training in a 4-core cloud container. Every training run is
+All numbers come from CPU training on a 4-core machine. Every training run is
 seeded (seed 0) and used 10% of the training split for validation. Test sets are the
 official held-out splits.
 
@@ -84,31 +109,6 @@ With the combined model:
 * `ba-ya.png`: most of the dotted letters in the first row are recognized, with many
   teh/theh/beh/yeh confusions. The cursive rows fail as expected.
 
-## Pipeline
-
-```
-image ─► grey ─► Gaussian blur ─► Otsu / adaptive threshold (auto) ─► ink mask
-      ─► remove ruled-paper lines (long horizontal/vertical morphological opening)
-      ─► split into text lines (baseline peaks of the horizontal projection profile)
-      ─► connected components (drop specks and margin-line leftovers)
-      ─► group components that overlap horizontally (letter body + its dots / hamza)
-      ─► sort right-to-left ─► crop, pad to square, 32×32 ─► CNN ─► letters
-      ─► (optional) nearest lexicon word by edit distance
-```
-
-* `arabic_ocr/preprocess.py`: all classical steps. Every function has a docstring explaining
-  its heuristic.
-* `arabic_ocr/data.py`: loads AHCD and Hijja into one format. AHCD's CSVs are stored
-  transposed, so the loader flips them back. Training images are re-cropped to their ink box
-  exactly like segmented characters, so training and inference see the same geometry.
-  Augmentation: small rotation, shift and scale, plus stroke dilation and erosion.
-  Images are never flipped, because a mirrored letter is a different letter.
-* `arabic_ocr/model.py`: `SmallCNN` (3 VGG-style blocks, about 0.8 M parameters) and a
-  ResNet-18 adapted to 32×32 grey input, with optional ImageNet weights.
-* `arabic_ocr/reader.py`: segmentation + classifier + lexicon.
-* `arabic_ocr/labels.py`: 29 classes, the 28 letters plus hamza (ء), which only Hijja has.
-  Both datasets use the same letter order.
-
 ## How to run
 
 ```bash
@@ -140,11 +140,13 @@ on a laptop CPU.
 `--arch resnet18 --imagenet` starts from torchvision's ImageNet ResNet-18. The first conv
 layer is reduced to 3×3 with a single grey channel, by summing the RGB filters and keeping
 the centre of each 7×7 kernel. Max-pool is removed for 32×32 input. **This was not trained
-here**, for two reasons: the cloud container could not reach `download.pytorch.org`, and a
+here**, for two reasons: `download.pytorch.org` was not reachable from the training machine, and a
 stride-1 ResNet-18 at 32×32 runs at several minutes per epoch on 4 CPU cores. It is worth
 running on a GPU (Colab) to compare against SmallCNN.
 
-## Sample images
+## Data and licences
+
+### Sample images
 
 Downloaded by `scripts/download_samples.py`, not committed. The demo outputs in `docs/` are
 derived from them and carry the same licence.
@@ -158,8 +160,6 @@ derived from them and carry the same licence.
 `docs/demo_*.png` are adaptations (boxes and labels drawn on the scans) and are licensed
 CC BY-SA 3.0.
 
-## Datasets
-
 * **AHCD**: A. El-Sawy, M. Loey, H. El-Bakry, *Arabic Handwritten Characters Recognition
   Using Convolutional Neural Network*, WSEAS Trans. Computer Research, 2017.
   16,800 letters from 60 writers. The canonical copy is on Kaggle (`mloey1/ahcd1`, use
@@ -169,6 +169,14 @@ CC BY-SA 3.0.
   convolutional neural network*, Neural Computing and Applications 33, 2021.
   47,434 letters from 591 children. [github.com/israksu/Hijja2](https://github.com/israksu/Hijja2).
   Label 29 is hamza. Class 1 (alef) also contains alef-with-hamza shapes.
+
+## What to capture yourself
+
+The model is trained on public datasets; your own samples are for a realistic demo and a real word-level number.
+
+- **Isolated letters:** 2–3 sheets of the 28 letters written by different people (black pen on white paper), photographed flat in even light. Run them through `scripts/read_image.py` and compare with the AHCD/Hijja test accuracy.
+- **Words:** 30–50 photos of short words written with **separated letters** (the reader does not handle cursive), each with its true text recorded in a CSV. Run `scripts/read_image.py --lexicon lexicon.txt` to get a real word accuracy next to the synthetic benchmark.
+- **Hard cases (optional):** lined notebook paper, blue ink, phone shadow, slight tilt.
 
 ## Limitations and next steps
 
@@ -182,3 +190,23 @@ CC BY-SA 3.0.
   shadows or text on textured backgrounds will break it.
 * Dots are the main source of confusion. A small dot-count/position feature next to the CNN
   could help with ز/ذ/ر, ظ/ط and ض/ص.
+
+## Project layout
+
+```
+arabic-ocr/
+├── arabic_ocr/
+│   ├── data.py          # AHCD / Hijja loaders
+│   ├── labels.py        # class index <-> Arabic letter
+│   ├── model.py         # SmallCNN and the ImageNet ResNet-18 option
+│   ├── preprocess.py    # binarisation and letter segmentation
+│   └── reader.py        # word reader (segment, classify, optional lexicon)
+├── scripts/
+│   ├── download_data.py     # AHCD and Hijja
+│   ├── download_samples.py  # demo scans
+│   ├── train.py / evaluate.py
+│   ├── word_benchmark.py    # synthetic word benchmark
+│   └── read_image.py        # read a photo of a word
+├── lexicon.txt
+└── docs/                    # annotated demo images
+```

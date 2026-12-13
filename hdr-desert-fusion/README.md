@@ -62,7 +62,9 @@ Mertens fusion.
 
 ![Walking figure: plain merge, detected ghost mask, merge with ghost removal](docs/ghost_removal.jpg)
 
-## Results on the synthetic bracket
+## Results
+
+### Synthetic bracket
 
 Before any real photos exist, `hdr_fusion/synth.py` renders a desert scene with
 known radiance. The scene has a sky, the sun, sunlit sand, a sunlit building
@@ -103,16 +105,9 @@ Some notes on these numbers:
 - These are synthetic numbers. They show the code works; the real-photo
   results are in the next section.
 
-## Results on real photos
+### Real photos
 
-`scripts/download_samples.py` fetches real, published exposure brackets into
-`data/` (git-ignored) and writes an `exposures.csv` and a `SOURCE.txt` with
-the license for each set. No downloaded photos are committed.
-
-| Set | What | Author and license | Status |
-|-----|------|--------------------|--------|
-| `memorial` | Stanford Memorial Church: bright skylight and stained glass, dark nave. 8 exposures, 2 EV apart, 1/512 s to 32 s | Paul Debevec, from the 1997 HDR paper, fetched from OpenCV's `opencv_extra` test data. For research and teaching only, not an open license, so do not redistribute | Run here, results below |
-| `horse-stable` | Horse stable, 3 handheld frames 1 EV apart (1/160, 1/80 and 1/40 s) | Nevit Dilmen, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stable_P1000984.JPG), CC BY-SA 3.0 | Not run yet: Wikimedia's image server rate-limited the cloud machine. Run the script locally |
+Sets and licences are listed under [Data and licences](#data-and-licences).
 
 ```bash
 python scripts/download_samples.py            # all sets
@@ -138,7 +133,7 @@ little: their highlight detail is lower than the single middle frame's. This is
 an indoor scene, so it is only a stand-in until the desert brackets below are
 shot.
 
-## Usage
+## How to run
 
 ```bash
 pip install -r requirements.txt
@@ -177,7 +172,20 @@ The loader looks for exposure times in this order:
 2. EXIF `ExposureTime`. This is kept by most cameras and by phone apps that save the original files.
 3. The file name, for example `dune_1-250.jpg`, `dune_1_250.jpg` or `dune_0.5s.jpg`.
 
-## What to capture (Mazen)
+## Data and licences
+
+`scripts/download_samples.py` fetches real, published exposure brackets into
+`data/` (git-ignored) and writes an `exposures.csv` and a `SOURCE.txt` with
+the license for each set. No downloaded photos are committed.
+
+| Set | What | Author and license | Status |
+|-----|------|--------------------|--------|
+| `memorial` | Stanford Memorial Church: bright skylight and stained glass, dark nave. 8 exposures, 2 EV apart, 1/512 s to 32 s | Paul Debevec, from the 1997 HDR paper, fetched from OpenCV's `opencv_extra` test data. For research and teaching only, not an open license, so do not redistribute | Run here, results below |
+| `horse-stable` | Horse stable, 3 handheld frames 1 EV apart (1/160, 1/80 and 1/40 s) | Nevit Dilmen, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stable_P1000984.JPG), CC BY-SA 3.0 | Not run yet: Wikimedia's image server rate-limited the automated download. Run the script again later |
+
+The synthetic desert bracket is rendered by the code, so it has no licence restrictions.
+
+## What to capture yourself
 
 The code runs end to end on synthetic data. The real results and report need
 these photos:
@@ -201,7 +209,9 @@ these photos:
 - [ ] Keep the original files so EXIF survives, or write an `exposures.csv`.
   Put each scene in its own folder under `data/` (git-ignored).
 
-## Assumptions and open questions
+## Limitations and next steps
+
+### Assumptions and open questions
 
 These are guesses until confirmed:
 
@@ -217,6 +227,26 @@ These are guesses until confirmed:
 - *Alignment.* It corrects translation only, not rotation. Handheld brackets
   with visible rotation need a tripod or a homography step, which could be a
   later extension.
+
+## Project layout
+
+```
+hdr-desert-fusion/
+├── hdr_fusion/
+│   ├── io.py         # load a bracket and its exposure times
+│   ├── align.py      # MTB alignment
+│   ├── crf.py        # gamma or Debevec camera response
+│   ├── merge.py      # weighted radiance merge
+│   ├── deghost.py    # ghost removal (stretch goal)
+│   ├── fusion.py     # Mertens exposure fusion
+│   ├── tonemap.py    # tone-mapping operators
+│   ├── metrics.py    # quality measures
+│   └── synth.py      # synthetic desert bracket with ground truth
+├── run_hdr.py        # command-line entry point
+├── scripts/download_samples.py
+├── tests/
+└── docs/             # figures
+```
 
 ## References
 

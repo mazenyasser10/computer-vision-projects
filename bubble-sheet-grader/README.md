@@ -52,7 +52,22 @@ is judged against its own marks rather than against a black-pen sheet.
 Any sheet with a flag gets `status=review` in `scores.csv` and a row in `review_queue.csv` that lists
 the questions to check by hand.
 
-## Quick start
+## Results
+
+These numbers come from simulated sheets, not real ones. Every photo has a random perspective tilt,
+±5–12° rotation, uneven lighting, sometimes a soft shadow, blur, noise and JPEG compression. One in
+seven is upside down.
+
+* 38 development photos (seeds 1 and 7): 0 misread answers, 0 misread IDs, and every injected double
+  mark and faint mark was flagged.
+* 100 photos, all in "hard" mode (seed 11): 98 read with **0 misread answers or IDs** and every
+  injected double or faint mark flagged. The other 2 had a corner square hidden by the tilt and were
+  reported as `failed` instead of being guessed.
+
+Fill-score separation on synthetic data: clean pen fills score about 0.64–0.96, faint pencil about
+0.42–0.54, cleanly erased marks about 0.11–0.25 and empty bubbles under 0.06.
+
+## How to run
 
 ```bash
 cd bubble-sheet-grader
@@ -86,22 +101,7 @@ the 60-question sheet; only the first *N* questions are graded.
 **Custom sheet:** edit a copy of `templates/answer_sheet.layout.json` (number of questions/choices, ID
 digits, pitches) and pass `--layout my_layout.json` to *every* command, both `template` and `grade`.
 
-## Results so far (synthetic data only)
-
-These numbers come from simulated sheets, not real ones. Every photo has a random perspective tilt,
-±5–12° rotation, uneven lighting, sometimes a soft shadow, blur, noise and JPEG compression. One in
-seven is upside down.
-
-* 38 development photos (seeds 1 and 7): 0 misread answers, 0 misread IDs, and every injected double
-  mark and faint mark was flagged.
-* 100 photos, all in "hard" mode (seed 11): 98 read with **0 misread answers or IDs** and every
-  injected double or faint mark flagged. The other 2 had a corner square hidden by the tilt and were
-  reported as `failed` instead of being guessed.
-
-Fill-score separation on synthetic data: clean pen fills score about 0.64–0.96, faint pencil about
-0.42–0.54, cleanly erased marks about 0.11–0.25 and empty bubbles under 0.06.
-
-## Real images from the internet
+## Data and licences
 
 Real bubble-sheet photos online use **other layouts** (their own markers and grids), so the full grader
 cannot read them; it needs this project's printed template. They are still useful for testing the
@@ -143,7 +143,7 @@ avoids both, because it uses round bubbles with no letters inside and reads them
 instead of relying on contour detection alone. **Real sheets filled on this template are still
 needed**, as described in the next section.
 
-## What Mazen needs to capture (real data)
+## What to capture yourself
 
 The brief asks for 10–20 real sheets filled by volunteers. To collect them:
 
@@ -167,7 +167,9 @@ The brief asks for 10–20 real sheets filled by volunteers. To collect them:
 If real pencil marks are flagged too often, lower `--filled-rel` (for example to 0.65). If stray marks
 are read as answers, raise it. Datasets and outputs stay out of git (see the root `.gitignore`).
 
-## Assumptions and guesses to check
+## Limitations and next steps
+
+### Assumptions to check
 
 * **A4 paper.** On US Letter the layout must be adjusted, because the markers sit 15 mm from the edges.
 * **60 questions × 5 choices and a 7-digit ID** are guesses at a typical CSE quiz. Change them through
@@ -178,8 +180,27 @@ are read as answers, raise it. Datasets and outputs stay out of git (see the roo
   it falls back to 0.85.
 * There is no handwriting OCR. The name and the handwritten ID boxes are not read, only the bubbled ID.
 
-## Possible extensions
+### Possible extensions
 
 * Live webcam mode: run `rectify` on every frame and grade once the markers stay stable.
 * Several exam versions using a bubbled "form A/B/C" field and one key per form.
 * A small web UI for the review queue (click a flagged question to see the crop and override it).
+
+## Project layout
+
+```
+bubble-sheet-grader/
+├── bubble_grader/
+│   ├── template.py / layout.py   # printable sheet and its bubble layout
+│   ├── rectify.py                # find the sheet and warp it flat
+│   ├── reader.py                 # bubble fill measurement
+│   ├── grading.py                # scoring against the answer key, flags
+│   ├── pipeline.py / cli.py      # end-to-end grading (`python -m bubble_grader`)
+│   ├── synth.py                  # synthetic phone photos with ground truth
+│   └── inspect_sheet.py          # debug views
+├── templates/                    # answer_sheet.pdf + layout JSON
+├── examples/answer_key_40q.csv
+├── scripts/                      # fetch and evaluate the real sample sheets
+├── tests/
+└── docs/                         # figures
+```

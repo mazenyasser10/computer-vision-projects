@@ -60,7 +60,7 @@ looks to the tracker like a crowd building up. Run the same script with
 
 ![A frame of the warning overlay](assets/results/monitor_frame.jpg)
 
-## Quick start
+## How to run
 
 ```bash
 cd crowd-density-estimator
@@ -92,7 +92,7 @@ python -m pytest   # unit tests
 
 Datasets, weights and everything in `outputs/` stay out of git (see the root `.gitignore`).
 
-## Calibrating the safety levels
+### Calibrating the safety levels
 
 People per m² needs to know how many pixels make a metre on the ground. For an
 elevated camera that changes with distance, so the tools take the scale at the
@@ -112,21 +112,37 @@ guidance (Fruin's level of service; G. Keith Still's crowd-science work): free
 movement below about 2, restricted between 2 and 4, and rising crush risk above
 about 4 to 5 in a moving crowd. They are starting points, not official limits.
 
-## Choices I made (open to change)
+## Data and licences
+
+- ShanghaiTech: Y. Zhang, D. Zhou, S. Chen, S. Gao, Y. Ma, "Single-Image Crowd
+  Counting via Multi-Column Convolutional Neural Network", CVPR 2016. Research use.
+- CSRNet (the inspiration for the dilated back end): Y. Li, X. Zhang, D. Chen, CVPR 2018.
+- Demo photos: see [assets/demo_inputs/SOURCES.md](assets/demo_inputs/SOURCES.md)
+  (CC BY / CC BY-SA). The overlays in `assets/results/` built from them carry the same licences.
+
+## What to capture yourself
+
+The model trains on ShanghaiTech, so own footage is only needed for the demo and for calibration.
+
+- **Elevated-viewpoint video:** 1–3 clips of 1–2 minutes from a fixed, high position (a balcony, stairwell or bridge over a busy plaza, mall atrium or campus event), phone on a stand, 1080p. Run it with `monitor_video.py --video your_clip.mp4`.
+- **Calibration reference:** in the same view, something of known length on the ground near the top and near the bottom of the frame (floor tiles, lane markings, a barrier). Measure it so `--px-per-m-top/--px-per-m-bottom` can replace the 25/50 px/m guess.
+- **Ground truth (optional):** count the people in 5–10 frames by hand to check the counts on your own footage.
+
+## Limitations and next steps
+
+### Design choices (open to change)
 
 - **Dataset:** ShanghaiTech Part A for training and evaluation, because its crowds
   are the densest. Part B (sparser street scenes) works with `--part B`.
 - **Data source:** the official Dropbox link is tried first; when that fails, the
   script falls back to a public GitHub mirror of the same files.
 - **CNN size:** kept small enough to train on a laptop CPU in about half an hour,
-  since ImageNet weights could not be downloaded in my build environment.
+  since ImageNet weights could not be downloaded on the training machine.
 - **Overall status:** the worst level covering at least 5% of the frame.
 - **Rate window:** no trend is reported until 5 s of history exist, to avoid false alarms at start-up.
 - **Rate alerts:** RISING at 10% per minute, RISING FAST at 25% per minute.
 - **Demo images:** three openly licensed Hajj photos from Wikimedia Commons;
   sources and licences are in [assets/demo_inputs/SOURCES.md](assets/demo_inputs/SOURCES.md).
-
-## Limitations
 
 - Counts on Hajj photos are not checked against ground truth; there are no
   public head annotations for them. Treat the numbers as estimates.
@@ -135,10 +151,20 @@ about 4 to 5 in a moving crowd. They are starting points, not official limits.
 - ShanghaiTech has few scenes with white ihram clothing, so a model fine-tuned on
   annotated Hajj footage would do better.
 
-## Data and credits
+## Project layout
 
-- ShanghaiTech: Y. Zhang, D. Zhou, S. Chen, S. Gao, Y. Ma, "Single-Image Crowd
-  Counting via Multi-Column Convolutional Neural Network", CVPR 2016. Research use.
-- CSRNet (the inspiration for the dilated back end): Y. Li, X. Zhang, D. Chen, CVPR 2018.
-- Demo photos: see [assets/demo_inputs/SOURCES.md](assets/demo_inputs/SOURCES.md)
-  (CC BY / CC BY-SA). The overlays in `assets/results/` built from them carry the same licences.
+```
+crowd-density-estimator/
+├── crowd/
+│   ├── data.py          # ShanghaiTech loader and density maps
+│   ├── classical.py     # hand-crafted features + gradient-boosting baseline
+│   ├── model.py         # light CNN (and MobileNet option)
+│   ├── estimators.py    # common interface for both
+│   └── safety.py        # people/m², safety levels, rate-of-increase alerts
+├── scripts/download_shanghaitech.py
+├── train_classical.py / train_cnn.py / evaluate.py
+├── infer.py             # heat-maps with safety levels
+├── monitor_video.py     # density over time and alerts
+├── assets/              # demo inputs (with SOURCES.md) and results
+└── tests/
+```

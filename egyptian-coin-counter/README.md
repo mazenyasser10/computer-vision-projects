@@ -8,7 +8,7 @@ CSE381 Computer Vision, Project 4 (Tier 1).
 *The demo image is synthetic. See [Data](#data) for the real photos from the internet and the
 photos still to be captured.*
 
-## How it works
+## Pipeline
 
 The pipeline follows the brief: Gaussian blur → HoughCircles → radius-based denomination binning
 calibrated against a reference object → total value. On top of that it adds the stretch goal,
@@ -57,7 +57,25 @@ is still a guess. The 5 PT and 20 PT coins are left out because they are rarely 
 `coin_counter/denominations.py` to change any of this. If a colour class turns out not to be
 unique, the rescale step switches itself off.
 
-## Usage
+## Results
+
+| Set | Method | Detection P / R | Denomination acc. | Exact total |
+|-----|--------|-----------------|-------------------|-------------|
+| 30 images, accurate marker | size only | 1.00 / 1.00 | 0.993 | 28/30 |
+| | size + colour | 1.00 / 1.00 | 0.997 | 29/30 |
+| 50 images, marker scale ±6% | size only | 1.00 / 1.00 | 0.806 | 25/50 |
+| | size + colour | 1.00 / 1.00 | **0.984** | **44/50** |
+
+| 20 scenes, real 10 PT photo crops | size + colour | 1.00 / 0.995 | 0.984 | 18/20 |
+| 20 scenes, real 10 PT + drawn others, marker ±6% | size only | 1.00 / 0.989 | 0.878 | 11/20 |
+| | size + colour | 1.00 / 0.989 | **0.989** | **17/20** |
+
+With an accurate marker, size alone almost always works. The colour check pays off when the
+calibration is off by a few percent, which is common with phone photos and home printers.
+Expect lower numbers on real photos: glare, worn coins and real shadows are harder than this
+synthetic data.
+
+## How to run
 
 ```bash
 pip install -r requirements.txt
@@ -76,7 +94,13 @@ python count_coins.py photo.jpg --no-color        # size-only baseline
 Each image gets `outputs/<name>_annotated.jpg` and `outputs/<name>_result.json` (per-coin
 diameter, colour and denomination, counts and total).
 
-## Data
+### Tests
+
+```bash
+python -m pytest -q tests
+```
+
+## Data and licences
 
 ### Real photos from the internet (Wikimedia Commons)
 
@@ -102,8 +126,8 @@ python evaluate.py data/real_composites
 The unlabelled multi-coin photos (`coins: null` in the manifest) are for eyeballing detection,
 e.g. `python count_coins.py data/real_web --auto-scale`.
 
-*Status (2026-12-12): Wikimedia rate-limited the cloud machine this was built on, so only the
-10 PT photo could be downloaded and tested there. The script works from a normal connection.
+*Status (2026-12-12): Wikimedia rate-limited the automated download, so only the
+10 PT photo has been downloaded and tested so far. The script works from a normal connection.
 Re-run the steps above on your own machine to evaluate all 12 photos.*
 
 ### Synthetic scenes
@@ -123,7 +147,7 @@ python tools/make_synthetic.py --out data/synthetic_hard --n 50 --calib-error 0.
 python evaluate.py data/synthetic_hard
 ```
 
-### Photos to capture (TODO, Mazen)
+## What to capture yourself
 
 Real data is what the brief asks for. Please capture about **40 photos** with a phone held parallel
 to the table (overhead), and save each one with a ground-truth JSON next to it (format at the top of
@@ -146,25 +170,7 @@ to the table (overhead), and save each one with a ground-truth JSON next to it (
 
 Keep the photos in `data/real/` (git-ignored). They are not committed.
 
-## Results (2026-12-12)
-
-| Set | Method | Detection P / R | Denomination acc. | Exact total |
-|-----|--------|-----------------|-------------------|-------------|
-| 30 images, accurate marker | size only | 1.00 / 1.00 | 0.993 | 28/30 |
-| | size + colour | 1.00 / 1.00 | 0.997 | 29/30 |
-| 50 images, marker scale ±6% | size only | 1.00 / 1.00 | 0.806 | 25/50 |
-| | size + colour | 1.00 / 1.00 | **0.984** | **44/50** |
-
-| 20 scenes, real 10 PT photo crops | size + colour | 1.00 / 0.995 | 0.984 | 18/20 |
-| 20 scenes, real 10 PT + drawn others, marker ±6% | size only | 1.00 / 0.989 | 0.878 | 11/20 |
-| | size + colour | 1.00 / 0.989 | **0.989** | **17/20** |
-
-With an accurate marker, size alone almost always works. The colour check pays off when the
-calibration is off by a few percent, which is common with phone photos and home printers.
-Expect lower numbers on real photos: glare, worn coins and real shadows are harder than this
-synthetic data.
-
-## Known limitations
+## Limitations and next steps
 
 - Assumes an overhead view. Strong tilt makes coins elliptical, and HoughCircles misses them.
 - Stacked or overlapping coins are not handled (only touching ones are).
@@ -173,13 +179,7 @@ synthetic data.
 - The colour check uses saturation only. A worn brass coin under yellow light could pass as gold
   or silver. Texture features (e.g. LBP on the relief) would be the next step.
 
-## Tests
-
-```bash
-python -m pytest -q tests
-```
-
-## Layout
+## Project layout
 
 ```
 coin_counter/

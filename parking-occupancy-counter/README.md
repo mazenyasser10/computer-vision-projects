@@ -60,62 +60,7 @@ What the numbers say:
 
 *Stretch goal output on the synthetic day: occupancy rate (top) and per-bay timeline (bottom).*
 
-## Data
-
-### Real photos: PKLot (downloaded, not committed)
-
-```bash
-python scripts/download_pklot_ufpr04.py            # ~20 MB -> data/pklot_ufpr04/{dev,test,reference}
-```
-
-* **What**: 61 photos + XML labels from the UFPR04 camera of
-  [PKLot](https://web.inf.ufpr.br/vri/databases/parking-lot-database/), 1280×720, 28 labelled
-  bays, sunny, cloudy and rainy days, 07:30–21:00.
-* **Licence**: CC BY 4.0. Cite: P. R. L. de Almeida, L. S. Oliveira, A. S. Britto Jr.,
-  E. J. Silva Jr., A. L. Koerich, *PKLot – A robust dataset for parking lot classification*,
-  Expert Systems with Applications 42(11), 2015, doi:10.1016/j.eswa.2015.02.009.
-* **Where from**: the official archive is 4.6 GB, so the script pulls this subset from a public
-  GitHub mirror, [Kaizenix/TubesFIveclock](https://github.com/Kaizenix/TubesFIveclock) at pinned
-  commit `a82939a`, whose maintainers verified every JPG by SHA-256 against the official
-  archive and kept the original XML. Our own SHA-256 list is in
-  `scripts/pklot_ufpr04_manifest.json` and the script checks it on every download.
-* **Split by day**, so thresholds are never fitted on the days they are tested on: `dev` = 8, 11,
-  12 Dec (24 photos), `test` = 14, 15, 16 Dec (36), `reference` = 22 Dec 09:40, lot completely
-  empty (used as the empty-lot photo).
-* Want more? The full PKLot also has the PUCPR and UFPR05 cameras;
-  `python -m parking_counter pklot <folder>` works on any lot/camera folder of it.
-
-### Synthetic day (generated, not committed)
-
-`python -m parking_counter synth` draws a 2 × 8 bay lot, warps it to an angled camera view and
-plays a compressed day (07:00–21:00, one frame per 30 s): campus-like arrival peaks, random car
-colours (dark grey on grey asphalt is the hard case), lighting from dawn to dusk, drifting cloud
-shadows, sensor noise and cars driving down the aisle to test the smoothing. It writes exact
-per-frame ground truth and an empty-lot photo.
-
-![Synthetic frame](docs/synthetic_frame.jpg)
-
-### What Mazen should capture (for the real campus version)
-
-The brief asks for a fixed-camera clip of a car park over time. Suggested capture plan:
-
-1. **Camera**: phone on a tripod or taped to a window overlooking a campus car park, as high as
-   possible (looking down at 30–60° reduces occlusion between cars). Lock exposure/focus if the
-   phone allows it. Do not move it for the whole session: the bay polygons are fixed pixels.
-2. **Empty-lot photo**: one frame when the lot (or at least most of it) is empty, e.g. early
-   morning or Friday. This turns on the `refdiff` cue, the best one in the table above.
-3. **Clip over time**: either a time-lapse (one photo every 30–60 s, phone time-lapse mode is
-   fine) from morning to evening for the occupancy chart, **and** a few 5–10 minute normal-speed
-   videos at busy times to show MOG2 and the smoothing on real cars arriving and leaving.
-4. **Chessboard**: 15–20 photos of a printed 9×6 chessboard at different angles, with the same
-   phone and zoom, for `calibrate` (only matters for wide-angle lenses).
-5. **Labels for evaluation**: for 30–50 frames spread across the day, write a
-   `ground_truth.csv` (`frame,timestamp,<bay ids...>` with 1/0), the same layout as
-   `per_frame.csv`. Then `fit` on half of the days and `evaluate` on the rest, as done for PKLot.
-6. Note the weather and time; check with campus security before filming, and avoid capturing
-   readable number plates or faces at high resolution.
-
-## Usage
+## How to run
 
 ```bash
 pip install -r requirements.txt
@@ -159,6 +104,72 @@ images (sorted by the timestamp in the file name when there is one, as in PKLot)
 keep the defaults (EMA 0.15, 5-frame hold), and use `--every N` to skip frames on long
 recordings.
 
+## Data and licences
+
+### Real photos: PKLot (downloaded, not committed)
+
+```bash
+python scripts/download_pklot_ufpr04.py            # ~20 MB -> data/pklot_ufpr04/{dev,test,reference}
+```
+
+* **What**: 61 photos + XML labels from the UFPR04 camera of
+  [PKLot](https://web.inf.ufpr.br/vri/databases/parking-lot-database/), 1280×720, 28 labelled
+  bays, sunny, cloudy and rainy days, 07:30–21:00.
+* **Licence**: CC BY 4.0. Cite: P. R. L. de Almeida, L. S. Oliveira, A. S. Britto Jr.,
+  E. J. Silva Jr., A. L. Koerich, *PKLot – A robust dataset for parking lot classification*,
+  Expert Systems with Applications 42(11), 2015, doi:10.1016/j.eswa.2015.02.009.
+* **Where from**: the official archive is 4.6 GB, so the script pulls this subset from a public
+  GitHub mirror, [Kaizenix/TubesFIveclock](https://github.com/Kaizenix/TubesFIveclock) at pinned
+  commit `a82939a`, whose maintainers verified every JPG by SHA-256 against the official
+  archive and kept the original XML. Our own SHA-256 list is in
+  `scripts/pklot_ufpr04_manifest.json` and the script checks it on every download.
+* **Split by day**, so thresholds are never fitted on the days they are tested on: `dev` = 8, 11,
+  12 Dec (24 photos), `test` = 14, 15, 16 Dec (36), `reference` = 22 Dec 09:40, lot completely
+  empty (used as the empty-lot photo).
+* Want more? The full PKLot also has the PUCPR and UFPR05 cameras;
+  `python -m parking_counter pklot <folder>` works on any lot/camera folder of it.
+
+### Synthetic day (generated, not committed)
+
+`python -m parking_counter synth` draws a 2 × 8 bay lot, warps it to an angled camera view and
+plays a compressed day (07:00–21:00, one frame per 30 s): campus-like arrival peaks, random car
+colours (dark grey on grey asphalt is the hard case), lighting from dawn to dusk, drifting cloud
+shadows, sensor noise and cars driving down the aisle to test the smoothing. It writes exact
+per-frame ground truth and an empty-lot photo.
+
+![Synthetic frame](docs/synthetic_frame.jpg)
+
+## What to capture yourself
+
+The brief asks for a fixed-camera clip of a car park over time. Suggested capture plan:
+
+1. **Camera**: phone on a tripod or taped to a window overlooking a campus car park, as high as
+   possible (looking down at 30–60° reduces occlusion between cars). Lock exposure/focus if the
+   phone allows it. Do not move it for the whole session: the bay polygons are fixed pixels.
+2. **Empty-lot photo**: one frame when the lot (or at least most of it) is empty, e.g. early
+   morning or Friday. This turns on the `refdiff` cue, the best one in the table above.
+3. **Clip over time**: either a time-lapse (one photo every 30–60 s, phone time-lapse mode is
+   fine) from morning to evening for the occupancy chart, **and** a few 5–10 minute normal-speed
+   videos at busy times to show MOG2 and the smoothing on real cars arriving and leaving.
+4. **Chessboard**: 15–20 photos of a printed 9×6 chessboard at different angles, with the same
+   phone and zoom, for `calibrate` (only matters for wide-angle lenses).
+5. **Labels for evaluation**: for 30–50 frames spread across the day, write a
+   `ground_truth.csv` (`frame,timestamp,<bay ids...>` with 1/0), the same layout as
+   `per_frame.csv`. Then `fit` on half of the days and `evaluate` on the rest, as done for PKLot.
+6. Note the weather and time; check with campus security before filming, and avoid capturing
+   readable number plates or faces at high resolution.
+
+## Limitations and next steps
+
+* Thresholds are per camera. Expect to run `fit` once on 20–30 labelled frames of a new camera.
+* Bays hidden behind trees or other cars, and very small far bays, are the main error source.
+  Per-bay thresholds, or ignoring bays a site never sees well, are the cheap fixes.
+* The empty-lot photo goes stale over weeks (new stains, season). Re-take it, or update it from
+  bays that every cue agrees are empty.
+* At night, and with wet-asphalt reflections, all three cues are expected to degrade.
+* Future work: a trained per-bay classifier (LBP + SVM, or a small CNN on PKLot/CNRPark crops)
+  as a comparison point.
+
 ## Project layout
 
 ```
@@ -182,14 +193,3 @@ parking-occupancy-counter/
 ├── docs/                                  figures used in this README
 └── tests/test_pipeline.py
 ```
-
-## Limitations and next steps
-
-* Thresholds are per camera. Expect to run `fit` once on 20–30 labelled frames of a new camera.
-* Bays hidden behind trees or other cars, and very small far bays, are the main error source.
-  Per-bay thresholds, or ignoring bays a site never sees well, are the cheap fixes.
-* The empty-lot photo goes stale over weeks (new stains, season). Re-take it, or update it from
-  bays that every cue agrees are empty.
-* At night, and with wet-asphalt reflections, all three cues are expected to degrade.
-* Future work: a trained per-bay classifier (LBP + SVM, or a small CNN on PKLot/CNRPark crops)
-  as a comparison point.

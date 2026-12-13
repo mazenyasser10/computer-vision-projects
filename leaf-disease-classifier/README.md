@@ -12,6 +12,29 @@ Date palm has no comparable open dataset (see *Next steps*).
 
 ![PlantVillage classes](results/plantvillage_classes.jpg)
 
+## Pipeline
+
+**Classical** (`leafcls/features.py`, `train_classical.py`)
+
+1. Resize to 256×256.
+2. Segment the leaf: HSV saturation → Gaussian blur → Otsu threshold → open/close →
+   keep the largest connected component.
+3. Colour features inside the mask: 18-bin hue, 8-bin saturation and 8-bin value
+   histograms, plus Lab mean and std.
+4. Texture features: uniform LBP histograms (P=8,R=1 and P=16,R=2) inside the mask and
+   GLCM/Haralick statistics (contrast, dissimilarity, homogeneity, energy, correlation)
+   at 2 distances × 4 angles. 78 features in total.
+5. Standardise, then kNN. k and the weighting are picked on the validation set; the
+   final model is refit on train+val.
+
+**CNN** (`leafcls/cnn.py`, `train_cnn.py`)
+
+1. `timm` MobileNetV3-Large-100 with ImageNet weights, classifier removed, all weights frozen.
+2. Because the backbone is frozen, each image is embedded once (1280-d), plus 4 randomly
+   augmented copies of each training image (crop, flips, rotation, colour jitter).
+3. Train only a dropout + linear head with AdamW and label smoothing; keep the epoch with
+   the best validation accuracy.
+
 ## Results
 
 Trained on CPU (4 cores, about 2 minutes for the CNN) using a **200-images-per-class
@@ -60,29 +83,6 @@ All numbers come from `results/*.json`; confusion matrices are the matching `*.p
 | <img src="samples/mosaic_virus.jpg" width="140"> | mosaic virus | early blight (44 %) ❌ | yellow leaf curl ❌ |
 | <img src="samples/healthy.jpg" width="140"> | healthy | septoria (40 %) ❌ | late blight ❌ |
 
-## Pipeline
-
-**Classical** (`leafcls/features.py`, `train_classical.py`)
-
-1. Resize to 256×256.
-2. Segment the leaf: HSV saturation → Gaussian blur → Otsu threshold → open/close →
-   keep the largest connected component.
-3. Colour features inside the mask: 18-bin hue, 8-bin saturation and 8-bin value
-   histograms, plus Lab mean and std.
-4. Texture features: uniform LBP histograms (P=8,R=1 and P=16,R=2) inside the mask and
-   GLCM/Haralick statistics (contrast, dissimilarity, homogeneity, energy, correlation)
-   at 2 distances × 4 angles. 78 features in total.
-5. Standardise, then kNN. k and the weighting are picked on the validation set; the
-   final model is refit on train+val.
-
-**CNN** (`leafcls/cnn.py`, `train_cnn.py`)
-
-1. `timm` MobileNetV3-Large-100 with ImageNet weights, classifier removed, all weights frozen.
-2. Because the backbone is frozen, each image is embedded once (1280-d), plus 4 randomly
-   augmented copies of each training image (crop, flips, rotation, colour jitter).
-3. Train only a dropout + linear head with AdamW and label smoothing; keep the epoch with
-   the best validation accuracy.
-
 ## How to run
 
 ```bash
@@ -108,7 +108,7 @@ python app.py
 `scripts/make_samples.py` regenerates `samples/` and the class contact sheet.
 Model files go to `models/` and are not committed.
 
-## Data and licenses
+## Data and licences
 
 - **PlantVillage** (Hughes & Salathé, 2015), tomato classes from
   [spMohanty/PlantVillage-Dataset](https://github.com/spMohanty/PlantVillage-Dataset),
@@ -119,7 +119,15 @@ Model files go to `models/` and are not committed.
   CC BY 4.0. Photos collected from the internet; the 8 images in `samples/` come from it.
 - MobileNetV3 ImageNet weights from the `timm` project (Apache 2.0).
 
-## Next steps
+## What to capture yourself
+
+The brief asks for some self-captured local leaves for realism. Suggested set:
+
+- **40–80 tomato leaf photos** from Egyptian fields, greenhouses or markets: healthy leaves plus whatever diseases you find (early/late blight and leaf mould are common). Phone camera, one leaf filling most of the frame, natural light, real backgrounds (not on white paper).
+- Label each photo by folder (`healthy/`, `early_blight/`, ...) using the class names in `leafcls/classes.py`. If you are unsure of a disease, ask an agronomist or leave it out.
+- Run `python predict.py` on them and report accuracy separately from PlantVillage and PlantDoc.
+
+## Limitations and next steps
 
 - Close the domain gap: train on PlantDoc's train split plus PlantVillage, add
   background-replacement augmentation, or unfreeze the last backbone blocks.
@@ -127,3 +135,21 @@ Model files go to `models/` and are not committed.
   and report accuracy on them separately.
 - Use all ~18k tomato images and several seeds; report mean ± std.
 - Deploy `app.py` as a Hugging Face Space (written, not yet tested in a browser).
+
+## Project layout
+
+```
+leaf-disease-classifier/
+├── leafcls/
+│   ├── classes.py      # tomato class names
+│   ├── data.py         # datasets and splits
+│   ├── features.py     # colour/texture features for the classical baseline
+│   ├── cnn.py          # MobileNetV3 transfer learning
+│   └── evaluate.py     # metrics and confusion matrices
+├── scripts/            # download PlantVillage / PlantDoc, make splits and samples
+├── train_classical.py / train_cnn.py
+├── predict.py          # diagnose your own photos
+├── app.py              # optional web demo
+├── results/            # metrics JSON and confusion matrices
+└── samples/            # demo photos (see SOURCES.md)
+```

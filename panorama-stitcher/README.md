@@ -15,14 +15,30 @@ CSE381 Computer Vision, Project 3 (Tier 1). Stitches a series of overlapping pho
 
 Works for **N ≥ 2 images in any order**: file names and input order are ignored, the left-to-right order is detected automatically, and images that don't overlap anything are reported and skipped.
 
-## Setup
+## Results
+
+| Set | Images | Mode | Detected order | Time |
+|-----|--------|------|----------------|------|
+| boat | 6 | cylindrical | boat1 → … → boat6 (correct) | ~5 s |
+| newspaper | 4 | planar | newspaper4 → 3 → 2 → 1 | ~4 s |
+| a | 3 | planar | a1 → a2 → a3 | ~1 s |
+| budapest | 6 (2×3 grid) | planar | all attached | ~6 s |
+| street | 5 | planar | S1 → S2 → S3 → S5 → S6 (correct) | ~2 s |
+| weir | 3 | cylindrical | weir_1 → weir_2 → weir_3 (correct) | ~2 s |
+| synthetic | 5, shuffled | planar | matches ground truth | ~2 s |
+
+The boat set spans more than 180°, so planar mode refuses it with a clear message (the canvas would be ~23k × 8k px) and suggests `--cylindrical auto`. That is a good point to discuss in the report.
+
+## How to run
+
+### Setup
 
 ```bash
 cd panorama-stitcher
 pip install -r requirements.txt
 ```
 
-## Usage
+### Usage
 
 ```bash
 # 1. Get sample data (public OpenCV test sets, saved to data/, which git ignores)
@@ -43,7 +59,15 @@ Useful flags: `--detector orb`, `--blend feather|none`, `--ratio`, `--ransac-thr
 
 `--cylindrical auto` guesses the focal length as 0.75 × image width, which fits a typical phone main camera (~26 mm equivalent) in landscape. If straight lines bend, pass a focal length in pixels instead.
 
-### Sample data sources
+### Tests
+
+```bash
+python -m pytest -q tests
+```
+
+Covers exact DLT recovery, RANSAC with 40% outliers, order recovery from shuffled input with both blenders, ORB, and dropping an unrelated image.
+
+## Data and licences
 
 All sets below are real hand-held photo series, fetched by `scripts/download_samples.py` into `data/samples/` (git-ignored, never committed).
 
@@ -53,23 +77,9 @@ All sets below are real hand-held photo series, fetched by `scripts/download_sam
 | street | [kushalvyas/Python-Multiple-Image-Stitching](https://github.com/kushalvyas/Python-Multiple-Image-Stitching) `images/` | no license file found: use for local testing only, don't redistribute |
 | weir | [OpenStitching/stitching_tutorial](https://github.com/OpenStitching/stitching_tutorial) `imgs/` | no license file found: use for local testing only, don't redistribute |
 
-I could not find an openly licensed **Egyptian** photo series reachable from the build environment: Wikimedia Commons has stitched panoramas of Giza and the Cairo Citadel (and a 4-part 19th-century "Panorama von der zweiten Pyramide" series from the NYPL), but its servers rate-limited automated downloads. The `street` set is the closest stand-in for a campus scene; your own MSA/landmark photos (below) remain the real test.
+I could not find an openly licensed **Egyptian** photo series that could be downloaded automatically: Wikimedia Commons has stitched panoramas of Giza and the Cairo Citadel (and a 4-part 19th-century "Panorama von der zweiten Pyramide" series from the NYPL), but its servers rate-limited automated downloads. The `street` set is the closest stand-in for a campus scene; your own MSA/landmark photos (below) remain the real test.
 
-### Results on public sample data
-
-| Set | Images | Mode | Detected order | Time |
-|-----|--------|------|----------------|------|
-| boat | 6 | cylindrical | boat1 → … → boat6 (correct) | ~5 s |
-| newspaper | 4 | planar | newspaper4 → 3 → 2 → 1 | ~4 s |
-| a | 3 | planar | a1 → a2 → a3 | ~1 s |
-| budapest | 6 (2×3 grid) | planar | all attached | ~6 s |
-| street | 5 | planar | S1 → S2 → S3 → S5 → S6 (correct) | ~2 s |
-| weir | 3 | cylindrical | weir_1 → weir_2 → weir_3 (correct) | ~2 s |
-| synthetic | 5, shuffled | planar | matches ground truth | ~2 s |
-
-The boat set spans more than 180°, so planar mode refuses it with a clear message (the canvas would be ~23k × 8k px) and suggests `--cylindrical auto`. That is a good point to discuss in the report.
-
-## Photos to capture (your own data)
+## What to capture yourself
 
 The brief asks for self-captured photo series. Suggested shoot list, 3 to 4 series:
 
@@ -89,21 +99,29 @@ How to shoot so it stitches well:
 
 `data/` and `outputs/` are git-ignored, so the photos stay off GitHub. Add a downscaled final panorama to a `docs/` folder if you want it shown in this README.
 
-## Tests
-
-```bash
-python -m pytest -q tests
-```
-
-Covers exact DLT recovery, RANSAC with 40% outliers, order recovery from shuffled input with both blenders, ORB, and dropping an unrelated image.
-
-## Limitations and ideas for the report
+## Limitations and next steps
 
 - No **bundle adjustment**: homographies are chained along the spanning tree, so error accumulates on long sequences.
 - No **exposure/gain compensation**: multi-band hides most brightness differences, but strong auto-exposure changes still show in the sky. Locking exposure while shooting avoids it.
 - No **seam finding** (graph-cut): seams follow the distance-to-border weight, so a moving person in an overlap can still be cut in half.
 - Planar mode is limited to roughly 120°; use cylindrical mode beyond that.
 - Pairwise matching is O(N²); fine for ≤ 20 images.
+
+## Project layout
+
+```
+panorama-stitcher/
+├── panorama/
+│   ├── features.py     # keypoints and matching
+│   ├── homography.py   # RANSAC homography
+│   ├── ordering.py     # image ordering for unordered sets
+│   ├── warp.py         # warping onto the panorama canvas
+│   ├── blend.py        # blending methods
+│   └── pipeline.py     # end-to-end stitching
+├── stitch.py           # command-line entry point
+├── scripts/            # sample download, synthetic sets, blending comparison
+└── tests/
+```
 
 ## References
 

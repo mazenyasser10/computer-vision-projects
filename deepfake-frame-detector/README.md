@@ -15,7 +15,34 @@ Status: **first version**. The code runs end to end and is covered by offline sm
 synthetic data. It has **not yet been trained on a real deepfake dataset**; the results table
 below is empty until that happens.
 
-## Quick start
+## Pipeline
+
+- **Face crop margin 30%.** Face-swap artefacts sit at the blend boundary, so the crop keeps hair
+  and jawline. Guess: worth an ablation (0.1 / 0.3 / 0.5).
+- **YuNet by default, Haar as fallback.** YuNet (OpenCV model zoo) is far more robust on
+  profile faces; its ONNX file is downloaded once to `~/.cache/dfd/`. If the download fails it
+  falls back to the bundled Haar cascade. OpenCV 5 moved Haar cascades into the contrib package,
+  which is why `requirements.txt` installs `opencv-contrib-python-headless`.
+- **EfficientNet-B0** default (`--backbone` also takes efficientnet_b4, resnet18/50, convnext_tiny).
+  EfficientNets are the usual strong baseline in the DFDC and FF++ literature. One warm-up epoch
+  trains only the head, then everything is fine-tuned with a lower backbone learning rate.
+- **Augmentation includes random JPEG re-compression and blur**, since real-world clips are
+  re-encoded and detectors trained on pristine frames collapse on them.
+- **Class balance** via a weighted sampler rather than loss weights.
+- **Video verdict = majority vote** as the brief asks; the mean probability is reported too
+  (usually a slightly better ranking score).
+- Best checkpoint is chosen by validation frame AUC.
+
+## Results
+
+| Train → test | Backbone | Frame AUC | Video acc (vote) | Notes |
+|---|---|---|---|---|
+| _not run yet_ | | | | |
+
+Things worth reporting once trained: per-method AUC on FF++, c23 vs c40, OpenForensics → FF++
+cross-dataset AUC, and a few Grad-CAM panels.
+
+## How to run
 
 ```bash
 cd deepfake-frame-detector
@@ -101,11 +128,11 @@ person's face onto it with a classical landmark-aligned, colour-matched Poisson 
 The swaps are crude compared with modern deepfakes, so treat a good score on them as a floor,
 not a result. Nothing is downloaded into git: everything lands in `data/` (ignored).
 
-> Untested here: the build environment could not reach Wikimedia, so `fetch_samples.py` is
+> Untested here: Wikimedia was not reachable when this was built, so `fetch_samples.py` is
 > covered only by a unit test with a mocked API response. Wikimedia asks API clients to identify
 > themselves; pass `--contact <your URL or e-mail>`.
 
-## Datasets and licensing
+## Data and licences
 
 Check access terms before you download, and **never commit dataset files, crops or weights**
 (the repo `.gitignore` already excludes `data/`, `datasets/`, `runs/` and `*.pt`).
@@ -122,34 +149,22 @@ Check access terms before you download, and **never commit dataset files, crops 
 The ImageNet backbone weights come from torchvision (BSD-3 code; the weights were trained on
 ImageNet, which is for non-commercial research).
 
-## Results
+## What to capture yourself
 
-| Train → test | Backbone | Frame AUC | Video acc (vote) | Notes |
-|---|---|---|---|---|
-| _not run yet_ | | | | |
+The brief uses public datasets only, so nothing has to be captured. Two optional additions make the demo stronger:
 
-Things worth reporting once trained: per-method AUC on FF++, c23 vs c40, OpenForensics → FF++
-cross-dataset AUC, and a few Grad-CAM panels.
+- **Real clips:** a few 10–20 s webcam or phone clips of consenting team members, to check the false-positive rate on footage the model has never seen (put them in a `real/` folder, see "Any other video dataset" above).
+- **Fake clips:** only face swaps made **of team members, with their consent**, using an open-source tool, to test cross-method generalisation. Never use other people's faces.
 
-## Design choices (and guesses)
+## Limitations and next steps
 
-- **Face crop margin 30%.** Face-swap artefacts sit at the blend boundary, so the crop keeps hair
-  and jawline. Guess: worth an ablation (0.1 / 0.3 / 0.5).
-- **YuNet by default, Haar as fallback.** YuNet (OpenCV model zoo) is far more robust on
-  profile faces; its ONNX file is downloaded once to `~/.cache/dfd/`. If the download fails it
-  falls back to the bundled Haar cascade. OpenCV 5 moved Haar cascades into the contrib package,
-  which is why `requirements.txt` installs `opencv-contrib-python-headless`.
-- **EfficientNet-B0** default (`--backbone` also takes efficientnet_b4, resnet18/50, convnext_tiny).
-  EfficientNets are the usual strong baseline in the DFDC and FF++ literature. One warm-up epoch
-  trains only the head, then everything is fine-tuned with a lower backbone learning rate.
-- **Augmentation includes random JPEG re-compression and blur**, since real-world clips are
-  re-encoded and detectors trained on pristine frames collapse on them.
-- **Class balance** via a weighted sampler rather than loss weights.
-- **Video verdict = majority vote** as the brief asks; the mean probability is reported too
-  (usually a slightly better ranking score).
-- Best checkpoint is chosen by validation frame AUC.
+### Responsible use
 
-## Layout
+A detector like this gives a probability, not proof. It is easy to fool with a new generation
+method or heavy compression, and it can be wrong about real people. Do not use its output alone
+to accuse anyone of faking media, and do not run it on private footage of people without consent.
+
+## Project layout
 
 ```
 deepfake-frame-detector/
@@ -161,12 +176,6 @@ deepfake-frame-detector/
 ├── train.py  evaluate.py  predict.py
 └── tests/test_pipeline.py   offline smoke tests on synthetic data
 ```
-
-## Responsible use
-
-A detector like this gives a probability, not proof. It is easy to fool with a new generation
-method or heavy compression, and it can be wrong about real people. Do not use its output alone
-to accuse anyone of faking media, and do not run it on private footage of people without consent.
 
 ## References
 

@@ -89,58 +89,7 @@ in 38/40 and 21/24 images.
 To regenerate: `python scripts/make_synthetic.py --n 40 && python scripts/evaluate.py data/synthetic`
 (about 2.5 min with Tesseract), and likewise for `data/semireal`.
 
-## Data
-
-Nothing under `data/` or `outputs/` is committed (see the root `.gitignore`).
-
-| Set | How to get it | Ground truth |
-|---|---|---|
-| `data/synthetic/` | `python scripts/make_synthetic.py --n 50` | exact text + corners (`.json`) |
-| `data/real/` | `python scripts/download_samples.py` (Wikimedia Commons, list in `samples/commons_manifest.json`) | none; writes `data/real/ATTRIBUTION.md` |
-| `data/semireal/` | `python scripts/make_semireal.py` (after downloading) | corners + reference words |
-| `data/captured/` | your own photos (below) | type the text into a `.json` per image |
-
-`samples/commons_manifest.json` lists openly licensed files picked for this project:
-
-- **`id_specimen`** (6 files, public domain / CC0 / CC BY): official specimen cards
-  (Swiss, Dutch, Slovak ×2, Italian, Croatian). They show fictional holders, so there is no
-  real personal data.
-- **`tag_photo`** (5 files, CC BY-SA 4.0 / CC BY 2.0 / public domain): real photos of luggage
-  and bag tags.
-
-The licence and author of every file are read live from the Commons API and written to
-`data/real/ATTRIBUTION.md`. CC BY / BY-SA files require that attribution if you show them in
-a report.
-
-> **Status:** Wikimedia rate-limited this cloud sandbox (HTTP 429), so only 3 specimens
-> (Swiss NIDK, Slovak biometric, Italian CIE) were downloaded and none of the real bag-tag
-> photos were. From a normal connection, `download_samples.py` (which waits between files and
-> honours `Retry-After`) should fetch all of them. I also have not checked by eye that each
-> `tag_photo` suits rectification. Some may show the tag hanging off a bag at a steep angle.
-
-### Photos to capture yourself (what the brief asks for)
-
-The brief wants self-captured photos under *deliberately harsh, mixed outdoor lighting*. Aim
-for 30–50 images. Do **not** use a real person's ID. Use your university card with the photo
-and number covered, a printed mock-up (render one with `rectifier.synth.make_card`), or a
-luggage tag you fill in with made-up details.
-
-1. **Midday sun, hard shadow across the card**: a pen, a hand or a lanyard throws a shadow
-   over half the text. 8–10 shots.
-2. **Sun + shade split**: the card half in direct sun, half in building shade. 5 shots.
-3. **Glare**: a laminated card tilted until a specular highlight sits on the text. 5 shots.
-4. **Strong colour cast**: late-afternoon orange sun, and blue open shade. 5 shots.
-5. **Steep perspective**: 30–60° off-axis, in landscape and portrait, card rotated in the frame.
-   8–10 shots.
-6. **Busy / low-contrast backgrounds**: white card on white marble, card on a patterned
-   prayer rug, a tag hanging on a dark suitcase. 5–8 shots.
-7. **Controls**: the same cards flat, in even indoor light. Their OCR is your upper bound.
-
-For each photo, save `<name>.json` with `{"text": "<every line printed on the card>"}`. Add
-`"corners": [[x,y],…]` (TL, TR, BR, BL) if you want corner error too, which you can click in
-any image viewer. `scripts/evaluate.py data/captured` then gives the same tables as above.
-
-## Usage
+## How to run
 
 ```bash
 pip install -r requirements.txt
@@ -171,7 +120,58 @@ res = process(cv2.imread("photo.jpg"), isp=ISPConfig(clahe=False))
 cv2.imwrite("card.png", res.enhanced)
 ```
 
-## Assumptions, guesses and limitations
+## Data and licences
+
+Nothing under `data/` or `outputs/` is committed (see the root `.gitignore`).
+
+| Set | How to get it | Ground truth |
+|---|---|---|
+| `data/synthetic/` | `python scripts/make_synthetic.py --n 50` | exact text + corners (`.json`) |
+| `data/real/` | `python scripts/download_samples.py` (Wikimedia Commons, list in `samples/commons_manifest.json`) | none; writes `data/real/ATTRIBUTION.md` |
+| `data/semireal/` | `python scripts/make_semireal.py` (after downloading) | corners + reference words |
+| `data/captured/` | your own photos (below) | type the text into a `.json` per image |
+
+`samples/commons_manifest.json` lists openly licensed files picked for this project:
+
+- **`id_specimen`** (6 files, public domain / CC0 / CC BY): official specimen cards
+  (Swiss, Dutch, Slovak ×2, Italian, Croatian). They show fictional holders, so there is no
+  real personal data.
+- **`tag_photo`** (5 files, CC BY-SA 4.0 / CC BY 2.0 / public domain): real photos of luggage
+  and bag tags.
+
+The licence and author of every file are read live from the Commons API and written to
+`data/real/ATTRIBUTION.md`. CC BY / BY-SA files require that attribution if you show them in
+a report.
+
+> **Status:** Wikimedia rate-limited the download (HTTP 429), so only 3 specimens
+> (Swiss NIDK, Slovak biometric, Italian CIE) were downloaded and none of the real bag-tag
+> photos were. From a normal connection, `download_samples.py` (which waits between files and
+> honours `Retry-After`) should fetch all of them. I also have not checked by eye that each
+> `tag_photo` suits rectification. Some may show the tag hanging off a bag at a steep angle.
+
+## What to capture yourself
+
+The brief wants self-captured photos under *deliberately harsh, mixed outdoor lighting*. Aim
+for 30–50 images. Do **not** use a real person's ID. Use your university card with the photo
+and number covered, a printed mock-up (render one with `rectifier.synth.make_card`), or a
+luggage tag you fill in with made-up details.
+
+1. **Midday sun, hard shadow across the card**: a pen, a hand or a lanyard throws a shadow
+   over half the text. 8–10 shots.
+2. **Sun + shade split**: the card half in direct sun, half in building shade. 5 shots.
+3. **Glare**: a laminated card tilted until a specular highlight sits on the text. 5 shots.
+4. **Strong colour cast**: late-afternoon orange sun, and blue open shade. 5 shots.
+5. **Steep perspective**: 30–60° off-axis, in landscape and portrait, card rotated in the frame.
+   8–10 shots.
+6. **Busy / low-contrast backgrounds**: white card on white marble, card on a patterned
+   prayer rug, a tag hanging on a dark suitcase. 5–8 shots.
+7. **Controls**: the same cards flat, in even indoor light. Their OCR is your upper bound.
+
+For each photo, save `<name>.json` with `{"text": "<every line printed on the card>"}`. Add
+`"corners": [[x,y],…]` (TL, TR, BR, BL) if you want corner error too, which you can click in
+any image viewer. `scripts/evaluate.py data/captured` then gives the same tables as above.
+
+## Limitations and next steps
 
 - **Assumes the card does not touch the image border** (GrabCut is initialised with a
   border-is-background rectangle, and quads that touch every border are rejected).
@@ -194,7 +194,7 @@ cv2.imwrite("card.png", res.enhanced)
 - Tesseract is English-only here. Pilgrim documents often mix Arabic and Latin text, so
   `lang="ara+eng"` is the obvious next step.
 
-## Layout
+## Project layout
 
 ```
 pilgrim-id-tag-rectifier/

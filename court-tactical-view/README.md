@@ -27,39 +27,6 @@ Because courts are mirror-symmetric, a photo alone cannot tell which half or
 side is which; the tactical view may come out mirrored. That is inherent, not
 a bug (the evaluation scores up to that symmetry).
 
-## Quick start
-
-```bash
-pip install -r requirements.txt
-
-# 1) synthetic data with exact ground truth
-python make_synthetic.py --court basketball --n 5 --out data/synthetic
-python court_view.py data/synthetic/basketball_full_0000.jpg --court basketball
-
-# 2) real photos (openly licensed, see below)
-python download_samples.py
-python evaluate_real.py                  # overlays + tactical views in outputs/real/
-
-# 3) your own photo
-python court_view.py my_court.jpg --court futsal --floor-point 640,600 --click
-python court_view.py my_court.jpg --court basketball \
-    --corners "40,610;1240,600;905,300;300,305" --points "512,440;730,388" --labels "A,B"
-```
-
-Outputs (in `outputs/`): `<name>_overlay.jpg` (template drawn on the photo),
-`<name>_warp.jpg` (photo warped top-down), `<name>_tactical.jpg` (clean board
-with projected positions) and `<name>_result.json` (H and positions in metres).
-
-Options:
-* `--floor-point x,y`: one pixel on the playing surface. On real photos the
-  automatic floor detection often picks the wrong surface (crowd, run-off,
-  stage), and this single hint fixes the floor mask.
-* `--manual` / `--corners`: manual calibration from the four court corners
-  (near-left, near-right, far-right, far-left). Always works when the corners
-  are visible, and is how the real-photo figure below was made.
-* `--click` (needs desktop OpenCV) or `--points`: positions to project.
-* `--debug`: also save the line and floor masks.
-
 ## Results
 
 ### Synthetic scenes (`python evaluate.py --n 20`)
@@ -109,60 +76,40 @@ So treat the real-photo auto mode as a first version: the scoring and
 geometry are solid (synthetic results), the weak part is the line/floor
 segmentation on cluttered real courts. Ideas for next steps are below.
 
-## What Mazen should capture (self-captured data)
+## How to run
 
-The brief prefers a campus court. To make the evaluation real, please take:
+```bash
+pip install -r requirements.txt
 
-1. **10-20 photos of one campus court from the stands / a raised spot**, phone
-   held landscape, whole court in frame, from 3-4 positions along the
-   sideline and one from behind a baseline. Mid-day indoor lighting is fine.
-2. **5 photos zoomed to half a court** (only one basket visible).
-3. **A 30-60 s video from a fixed spot** while people play (we can run the
-   pipeline per frame and use the projected positions for a heat map).
-4. For each position, write down **which court** it is (FIBA basketball,
-   NBA-style lines, or futsal) and, if you can, measure the court length and
-   width with a tape or app so the template can be adjusted.
-5. Optional ground truth: in each photo, note the pixel positions of the four
-   corners (or run `court_view.py --manual` and save the JSON) so
-   `evaluate_real.py` can score the automatic mode.
+# 1) synthetic data with exact ground truth
+python make_synthetic.py --court basketball --n 5 --out data/synthetic
+python court_view.py data/synthetic/basketball_full_0000.jpg --court basketball
 
-Put them in `data/real/` (not committed) and add entries to
-`samples/real_images.json` with `"court"` and a `"floor_point"`.
+# 2) real photos (openly licensed, see below)
+python download_samples.py
+python evaluate_real.py                  # overlays + tactical views in outputs/real/
 
-## Files
-
-```
-court-tactical-view/
-├── court_view.py          # CLI: photo -> overlay, top-down warp, tactical board (+ positions)
-├── make_synthetic.py      # synthetic images + ground-truth JSON
-├── evaluate.py            # accuracy on synthetic scenes
-├── download_samples.py    # fetch the Wikimedia Commons photos
-├── evaluate_real.py       # run on the real photos, compare with hand annotation
-├── make_figures.py        # regenerate docs/ figures
-├── courtview/
-│   ├── templates.py       # FIBA / NBA / futsal court models in metres
-│   ├── lines.py           # floor mask, line mask, LSD/Hough, merging
-│   ├── calibrate.py       # hypotheses, scoring, ICP refinement, error metric
-│   ├── synth.py           # camera model + synthetic scene renderer
-│   ├── render.py          # overlays, warps, tactical board
-│   └── pipeline.py        # glue used by the CLIs
-├── samples/real_images.json
-├── docs/                  # README figures (synthetic + CC0 photo only)
-└── tests/test_pipeline.py # pytest -q tests
+# 3) your own photo
+python court_view.py my_court.jpg --court futsal --floor-point 640,600 --click
+python court_view.py my_court.jpg --court basketball \
+    --corners "40,610;1240,600;905,300;300,305" --points "512,440;730,388" --labels "A,B"
 ```
 
-## Next steps (ideas)
+Outputs (in `outputs/`): `<name>_overlay.jpg` (template drawn on the photo),
+`<name>_warp.jpg` (photo warped top-down), `<name>_tactical.jpg` (clean board
+with projected positions) and `<name>_result.json` (H and positions in metres).
 
-* Learn the line mask instead of hand-tuning it (a small U-Net trained on the
-  synthetic renderer, which already produces perfect masks), the usual fix
-  for logos and wood grain.
-* Use the centre circle / free-throw circles (ellipse fits) so half-court
-  views with only one transverse line can be solved.
-* Track H over video frames instead of solving each frame from scratch.
-* Detect players automatically (a person detector's bottom-centre point)
-  instead of clicking.
+Options:
+* `--floor-point x,y`: one pixel on the playing surface. On real photos the
+  automatic floor detection often picks the wrong surface (crowd, run-off,
+  stage), and this single hint fixes the floor mask.
+* `--manual` / `--corners`: manual calibration from the four court corners
+  (near-left, near-right, far-right, far-left). Always works when the corners
+  are visible, and is how the real-photo figure below was made.
+* `--click` (needs desktop OpenCV) or `--points`: positions to project.
+* `--debug`: also save the line and floor masks.
 
-## Image sources and licences
+## Data and licences
 
 Downloaded on demand by `download_samples.py` (not committed). Only the CC0
 Capital One photo is used in a committed figure.
@@ -183,10 +130,65 @@ Capital One photo is used in a committed figure.
 CC BY-SA images: you may reuse them with attribution under the same licence;
 see each file page for the full terms.
 
-## Notes on guesses
+## What to capture yourself
+
+The brief prefers a campus court. To make the evaluation real, please take:
+
+1. **10-20 photos of one campus court from the stands / a raised spot**, phone
+   held landscape, whole court in frame, from 3-4 positions along the
+   sideline and one from behind a baseline. Mid-day indoor lighting is fine.
+2. **5 photos zoomed to half a court** (only one basket visible).
+3. **A 30-60 s video from a fixed spot** while people play (we can run the
+   pipeline per frame and use the projected positions for a heat map).
+4. For each position, write down **which court** it is (FIBA basketball,
+   NBA-style lines, or futsal) and, if you can, measure the court length and
+   width with a tape or app so the template can be adjusted.
+5. Optional ground truth: in each photo, note the pixel positions of the four
+   corners (or run `court_view.py --manual` and save the JSON) so
+   `evaluate_real.py` can score the automatic mode.
+
+Put them in `data/real/` (not committed) and add entries to
+`samples/real_images.json` with `"court"` and a `"floor_point"`.
+
+## Limitations and next steps
+
+### Next steps
+
+* Learn the line mask instead of hand-tuning it (a small U-Net trained on the
+  synthetic renderer, which already produces perfect masks), the usual fix
+  for logos and wood grain.
+* Use the centre circle / free-throw circles (ellipse fits) so half-court
+  views with only one transverse line can be solved.
+* Track H over video frames instead of solving each frame from scratch.
+* Detect players automatically (a person detector's bottom-centre point)
+  instead of clicking.
+
+### Assumptions
 
 * Court dimensions are the standard FIBA/NBA/FIFA-futsal ones, simplified
   (no restricted-area arcs, no futsal substitution zones). A campus court
   may differ; measure it if you can.
 * Auto-mode thresholds were tuned on the synthetic renderer and the
-  photos above, not on Mazen's own court yet.
+  photos above, not on your own court yet.
+
+## Project layout
+
+```
+court-tactical-view/
+├── court_view.py          # CLI: photo -> overlay, top-down warp, tactical board (+ positions)
+├── make_synthetic.py      # synthetic images + ground-truth JSON
+├── evaluate.py            # accuracy on synthetic scenes
+├── download_samples.py    # fetch the Wikimedia Commons photos
+├── evaluate_real.py       # run on the real photos, compare with hand annotation
+├── make_figures.py        # regenerate docs/ figures
+├── courtview/
+│   ├── templates.py       # FIBA / NBA / futsal court models in metres
+│   ├── lines.py           # floor mask, line mask, LSD/Hough, merging
+│   ├── calibrate.py       # hypotheses, scoring, ICP refinement, error metric
+│   ├── synth.py           # camera model + synthetic scene renderer
+│   ├── render.py          # overlays, warps, tactical board
+│   └── pipeline.py        # glue used by the CLIs
+├── samples/real_images.json
+├── docs/                  # README figures (synthetic + CC0 photo only)
+└── tests/test_pipeline.py # pytest -q tests
+```

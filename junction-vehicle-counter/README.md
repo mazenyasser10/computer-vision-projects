@@ -88,7 +88,7 @@ level; a junction camera looks down at roofs. The fix is local data: run `harves
 footage, sort the crops into class folders (an hour of work for a few hundred crops) and retrain
 with both datasets (see below).
 
-## Quick start
+## How to run
 
 ```bash
 pip install -r requirements.txt
@@ -139,7 +139,7 @@ Not used, but worth knowing: the [Bellevue Traffic Video Dataset](https://github
 has 101 h of real junction footage from five pole-mounted cameras (research use; Google Drive
 download), a good next step for evaluating on real junction views.
 
-## Footage to capture in Cairo
+## What to capture yourself
 
 The real goal is a Cairo junction, and no open dataset has Cairo traffic. What would make the
 project:
@@ -170,7 +170,7 @@ project:
   no "other" class yet) only partly filter them. An `other` class from harvested crops would help.
 * Night footage: headlights make big moving blobs and reflections; not tested.
 
-## Layout
+## Project layout
 
 ```
 junction-vehicle-counter/
