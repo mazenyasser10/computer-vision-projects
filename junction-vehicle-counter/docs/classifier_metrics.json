@@ -1,0 +1,156 @@
+{
+  "classes": [
+    "bus",
+    "car",
+    "motorcycle",
+    "truck"
+  ],
+  "best_val_acc": 0.825,
+  "history": [
+    {
+      "stage": "head",
+      "epoch": 1,
+      "train_loss": 2.8564,
+      "val_acc": 0.5333,
+      "sec": 7.6
+    },
+    {
+      "stage": "head",
+      "epoch": 2,
+      "train_loss": 1.2807,
+      "val_acc": 0.7,
+      "sec": 7.9
+    },
+    {
+      "stage": "head",
+      "epoch": 3,
+      "train_loss": 1.0149,
+      "val_acc": 0.7583,
+      "sec": 8.7
+    },
+    {
+      "stage": "head",
+      "epoch": 4,
+      "train_loss": 0.9256,
+      "val_acc": 0.7667,
+      "sec": 8.7
+    },
+    {
+      "stage": "head",
+      "epoch": 5,
+      "train_loss": 0.9062,
+      "val_acc": 0.7667,
+      "sec": 7.4
+    },
+    {
+      "stage": "head",
+      "epoch": 6,
+      "train_loss": 0.8678,
+      "val_acc": 0.775,
+      "sec": 8.2
+    },
+    {
+      "stage": "finetune",
+      "epoch": 1,
+      "train_loss": 1.5713,
+      "val_acc": 0.8167,
+      "sec": 11.7
+    },
+    {
+      "stage": "finetune",
+      "epoch": 2,
+      "train_loss": 0.78,
+      "val_acc": 0.8083,
+      "sec": 10.9
+    },
+    {
+      "stage": "finetune",
+      "epoch": 3,
+      "train_loss": 0.5373,
+      "val_acc": 0.8083,
+      "sec": 10.2
+    },
+    {
+      "stage": "finetune",
+      "epoch": 4,
+      "train_loss": 0.4096,
+      "val_acc": 0.8,
+      "sec": 11.3
+    },
+    {
+      "stage": "finetune",
+      "epoch": 5,
+      "train_loss": 0.3875,
+      "val_acc": 0.7917,
+      "sec": 10.8
+    },
+    {
+      "stage": "finetune",
+      "epoch": 6,
+      "train_loss": 0.336,
+      "val_acc": 0.7833,
+      "sec": 11.4
+    },
+    {
+      "stage": "finetune",
+      "epoch": 7,
+      "train_loss": 0.3193,
+      "val_acc": 0.8,
+      "sec": 11.0
+    },
+    {
+      "stage": "finetune",
+      "epoch": 8,
+      "train_loss": 0.3187,
+      "val_acc": 0.825,
+      "sec": 10.3
+    },
+    {
+      "stage": "finetune",
+      "epoch": 9,
+      "train_loss": 0.3164,
+      "val_acc": 0.8,
+      "sec": 10.9
+    },
+    {
+      "stage": "finetune",
+      "epoch": 10,
+      "train_loss": 0.3054,
+      "val_acc": 0.8083,
+      "sec": 11.0
+    }
+  ],
+  "test_acc": 0.8083,
+  "test_confusion": [
+    [
+      23,
+      3,
+      0,
+      4
+    ],
+    [
+      1,
+      26,
+      0,
+      3
+    ],
+    [
+      0,
+      3,
+      26,
+      1
+    ],
+    [
+      0,
+      8,
+      0,
+      22
+    ]
+  ],
+  "test_per_class_recall": {
+    "bus": 0.767,
+    "car": 0.867,
+    "motorcycle": 0.867,
+    "truck": 0.733
+  }
+}
