@@ -1,0 +1,10 @@
+{
+  "samples": 672,
+  "edge_threshold": 0.0313,
+  "edges_balanced_acc": 0.8226,
+  "fg_threshold": 0.8295,
+  "mog2_balanced_acc": 0.8236,
+  "refdiff_threshold": 0.5537,
+  "refdiff_balanced_acc": 0.8802,
+  "hybrid(edges+refdiff)_balanced_acc": 0.91
+}
