@@ -1,0 +1,6 @@
+{
+ "name": "classical_knn_plantdoc",
+ "n": 69,
+ "accuracy": 0.2174,
+ "macro_f1": 0.1709
+}

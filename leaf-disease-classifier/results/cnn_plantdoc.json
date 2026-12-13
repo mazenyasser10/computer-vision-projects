@@ -1,0 +1,6 @@
+{
+ "name": "cnn_plantdoc",
+ "n": 69,
+ "accuracy": 0.2754,
+ "macro_f1": 0.2593
+}

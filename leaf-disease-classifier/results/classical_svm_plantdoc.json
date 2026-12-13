@@ -1,0 +1,6 @@
+{
+ "name": "classical_svm_plantdoc",
+ "n": 69,
+ "accuracy": 0.1449,
+ "macro_f1": 0.1158
+}

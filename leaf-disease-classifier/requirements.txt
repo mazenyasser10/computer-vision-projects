@@ -1,0 +1,11 @@
+numpy>=1.26
+opencv-python-headless>=4.9
+scikit-learn>=1.4
+scikit-image>=0.22
+matplotlib>=3.8
+torch>=2.2
+torchvision>=0.17
+timm>=0.9
+pillow>=10.0
+# optional, only for the web demo (app.py)
+gradio>=4.0
