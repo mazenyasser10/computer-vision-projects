@@ -1,0 +1,227 @@
+[
+  {
+    "file": "Capital_One_Arena_interior_2017_04_19.jpg",
+    "court": "nba",
+    "floor_point": [
+      640,
+      640
+    ],
+    "title": "Capital One Arena interior 2017-04-19.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Capital_One_Arena_interior_2017-04-19.jpg",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Capital_One_Arena_interior_2017-04-19.jpg/1280px-Capital_One_Arena_interior_2017-04-19.jpg",
+    "license": "CC0",
+    "author": "Daniel Lobo",
+    "keypoints": [
+      {
+        "court": [
+          0,
+          0
+        ],
+        "px": [
+          486.7,
+          758.3
+        ],
+        "name": "near-left corner"
+      },
+      {
+        "court": [
+          0,
+          15.24
+        ],
+        "px": [
+          810.0,
+          756.0
+        ],
+        "name": "near-right corner"
+      },
+      {
+        "court": [
+          28.65,
+          15.24
+        ],
+        "px": [
+          749.3,
+          586.0
+        ],
+        "name": "far-right corner"
+      },
+      {
+        "court": [
+          28.65,
+          0
+        ],
+        "px": [
+          542.7,
+          586.7
+        ],
+        "name": "far-left corner"
+      },
+      {
+        "court": [
+          14.325,
+          0
+        ],
+        "px": [
+          523.3,
+          650.7
+        ],
+        "name": "centre line, left end"
+      },
+      {
+        "court": [
+          14.325,
+          15.24
+        ],
+        "px": [
+          778.3,
+          650.0
+        ],
+        "name": "centre line, right end"
+      }
+    ],
+    "positions_px": {
+      "P1": [
+        555.0,
+        696.7
+      ],
+      "P2": [
+        593.3,
+        740.0
+      ],
+      "P3": [
+        673.3,
+        683.3
+      ],
+      "P4": [
+        690.0,
+        681.7
+      ],
+      "Ref A": [
+        700.0,
+        746.7
+      ],
+      "Ref B": [
+        773.3,
+        675.0
+      ]
+    },
+    "notes": "Keypoints and feet hand-annotated on the 1280 px image by eye (about 2-3 px)."
+  },
+  {
+    "file": "Mall_of_Asia_Arena_Basketball_FIBA_Asia_2013.jpg",
+    "court": "basketball",
+    "floor_point": [
+      640,
+      780
+    ],
+    "title": "Mall of Asia Arena Basketball FIBA Asia 2013.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Mall_of_Asia_Arena_Basketball_FIBA_Asia_2013.jpg",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Mall_of_Asia_Arena_Basketball_FIBA_Asia_2013.jpg/1280px-Mall_of_Asia_Arena_Basketball_FIBA_Asia_2013.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "WayKurat"
+  },
+  {
+    "file": "LionTree_Arena_interior_RIMAC_Sports_Complex_UC_Sa.jpg",
+    "court": "basketball",
+    "floor_point": [
+      640,
+      720
+    ],
+    "title": "LionTree Arena interior, RIMAC Sports Complex, UC San Diego.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:LionTree_Arena_interior,_RIMAC_Sports_Complex,_UC_San_Diego.jpg",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/LionTree_Arena_interior%2C_RIMAC_Sports_Complex%2C_UC_San_Diego.jpg/1280px-LionTree_Arena_interior%2C_RIMAC_Sports_Complex%2C_UC_San_Diego.jpg",
+    "license": "Public domain",
+    "author": "Greenstrat"
+  },
+  {
+    "file": "Williams_arena_ct.jpg",
+    "court": "basketball",
+    "floor_point": [
+      600,
+      740
+    ],
+    "title": "Williams arena ct.JPG",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Williams_arena_ct.JPG",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Williams_arena_ct.JPG/1280px-Williams_arena_ct.JPG",
+    "license": "Public domain",
+    "author": "Dlz28 at English Wikipedia"
+  },
+  {
+    "file": "Moby_Arena_Interior.jpg",
+    "court": "basketball",
+    "floor_point": [
+      620,
+      820
+    ],
+    "title": "Moby Arena Interior.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Moby_Arena_Interior.jpg",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Moby_Arena_Interior.jpg/1280px-Moby_Arena_Interior.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Porterland"
+  },
+  {
+    "file": "AIS_Arena_interior_January_2026_01.jpg",
+    "court": "basketball",
+    "floor_point": [
+      660,
+      600
+    ],
+    "title": "AIS Arena interior, January 2026 01.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:AIS_Arena_interior,_January_2026_01.jpg",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/AIS_Arena_interior%2C_January_2026_01.jpg/1280px-AIS_Arena_interior%2C_January_2026_01.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "DaHuzyBru"
+  },
+  {
+    "file": "AIS_Arena_interior_January_2026_02.jpg",
+    "court": "basketball",
+    "floor_point": [
+      660,
+      580
+    ],
+    "title": "AIS Arena interior, January 2026 02.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:AIS_Arena_interior,_January_2026_02.jpg",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/AIS_Arena_interior%2C_January_2026_02.jpg/1280px-AIS_Arena_interior%2C_January_2026_02.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "DaHuzyBru"
+  },
+  {
+    "file": "AIS_Arena_interior_January_2026_05.jpg",
+    "court": "basketball",
+    "floor_point": [
+      700,
+      620
+    ],
+    "title": "AIS Arena interior, January 2026 05.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:AIS_Arena_interior,_January_2026_05.jpg",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/AIS_Arena_interior%2C_January_2026_05.jpg/1280px-AIS_Arena_interior%2C_January_2026_05.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "DaHuzyBru"
+  },
+  {
+    "file": "Pistas_de_futsal_del_Complejo_Deportivo_Sur.jpg",
+    "court": "futsal",
+    "floor_point": [
+      820,
+      540
+    ],
+    "title": "Pistas de futsal del Complejo Deportivo Sur.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Pistas_de_futsal_del_Complejo_Deportivo_Sur.jpg",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Pistas_de_futsal_del_Complejo_Deportivo_Sur.jpg/1280px-Pistas_de_futsal_del_Complejo_Deportivo_Sur.jpg",
+    "license": "CC0",
+    "author": "Laborinquen"
+  },
+  {
+    "file": "Espace_de_basket_2.jpg",
+    "court": "basketball",
+    "floor_point": [
+      600,
+      480
+    ],
+    "title": "Espace de basket 2.jpg",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Espace_de_basket_2.jpg",
+    "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Espace_de_basket_2.jpg/1280px-Espace_de_basket_2.jpg",
+    "license": "CC0",
+    "author": "Abdoulayelelewal237"
+  }
+]
