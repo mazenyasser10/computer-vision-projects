@@ -1,0 +1,5 @@
+numpy>=1.24
+opencv-python>=4.8
+Pillow>=10.0      # reads EXIF exposure times from real photos
+matplotlib>=3.7   # optional: plots the recovered camera response curve
+pytest>=7.0       # tests
