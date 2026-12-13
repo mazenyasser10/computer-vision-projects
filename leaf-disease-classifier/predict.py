@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 import joblib
 import torch
@@ -15,8 +16,19 @@ from leafcls.data import read_bgr
 from leafcls.features import extract
 
 
+HERE = Path(__file__).resolve().parent
+CNN_PATH = HERE / "models" / "cnn_head.pt"
+KNN_PATH = HERE / "models" / "classical_knn.joblib"
+
+
 class Diagnoser:
-    def __init__(self, cnn_path="models/cnn_head.pt", knn_path="models/classical_knn.joblib"):
+    def __init__(self, cnn_path=CNN_PATH, knn_path=KNN_PATH):
+        missing = [str(p) for p in (cnn_path, knn_path) if not Path(p).exists()]
+        if missing:
+            raise SystemExit(
+                "Trained models not found: " + ", ".join(missing) + "\n"
+                "Train them first (see README > How to run): "
+                "python train_classical.py && python train_cnn.py")
         ck = torch.load(cnn_path, map_location="cpu")
         self.backbone = load_backbone()
         self.head = make_head(1280, len(ck["classes"]))

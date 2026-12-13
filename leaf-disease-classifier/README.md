@@ -101,8 +101,10 @@ python train_cnn.py
 # diagnose your own photos
 python predict.py samples/*.jpg path/to/leaf.jpg
 
-# optional web demo (stretch goal; also works as a Hugging Face Space)
+# optional web demo (stretch goal): open http://127.0.0.1:7860,
+# upload a photo or click one of the sample photos
 python app.py
+python scripts/smoke_test_app.py   # headless check: starts app.py, sends a photo, stops it
 ```
 
 `scripts/make_samples.py` regenerates `samples/` and the class contact sheet.
@@ -134,7 +136,8 @@ The brief asks for some self-captured local leaves for realism. Suggested set:
 - Collect self-captured leaves from Egyptian fields/markets (the brief's "realism" ask)
   and report accuracy on them separately.
 - Use all ~18k tomato images and several seeds; report mean ± std.
-- Deploy `app.py` as a Hugging Face Space (written, not yet tested in a browser).
+- Deploy `app.py` as a Hugging Face Space. It runs and answers requests locally
+  (`scripts/smoke_test_app.py`); a Space also needs the two files in `models/` uploaded with it.
 
 ## Project layout
 
