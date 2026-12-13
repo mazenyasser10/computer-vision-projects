@@ -26,12 +26,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/real")
     ap.add_argument("--out", default="outputs/real")
+    ap.add_argument("--no-hints", action="store_true",
+                    help="ignore the floor_point hints (fully automatic floor detection)")
     args = ap.parse_args()
     here = Path(__file__).parent
     items = json.loads((here / "samples" / "real_images.json").read_text())
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    print(f"{'image':<46}{'court':<11}{'auto support':>13}{'auto err vs hand':>18}")
+    print(f"{'image':<46}{'court':<11}{'fit score':>10}{'auto err vs hand':>18}")
     for it in items:
         path = Path(args.data) / it["file"]
         img = cv2.imread(str(path))
@@ -41,7 +43,8 @@ def main():
         t = get_template(it["court"])
         stem = path.stem[:40]
         try:
-            view = calibrate(img, t, floor_point=it.get("floor_point"))
+            hint = None if args.no_hints else it.get("floor_point")
+            view = calibrate(img, t, floor_point=hint)
             cv2.imwrite(str(out / f"{stem}_auto.jpg"), overlay_template(img, t, view.H))
             support = view.info.get("support", 0.0)
         except RuntimeError:
@@ -63,7 +66,7 @@ def main():
             if positions is not None:
                 for name, (x, y) in zip(pos, positions):
                     print(f"    {name}: x={x:5.2f} m, y={y:5.2f} m")
-        print(f"{it['file'][:45]:<46}{it['court']:<11}{support:>13.2f}{err:>18}")
+        print(f"{it['file'][:45]:<46}{it['court']:<11}{support:>10.2f}{err:>18}")
     print(f"overlays saved to {out}/  (judge the auto overlays by eye where no annotation exists)")
 
 

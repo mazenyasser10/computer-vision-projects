@@ -26,6 +26,12 @@ def _intersect(l1, l2):
     return p[:2] / p[2] if abs(p[2]) > 1e-12 else None
 
 
+def _fix_sign(H, template):
+    """Scale H so that w > 0 at the court centre (points in front of the camera)."""
+    c = H @ np.array([template.length / 2, template.width / 2, 1.0])
+    return -H if c[2] < 0 else H
+
+
 def _batch_homography(src, dst):
     """src, dst: (N, 4, 2). Returns (N, 3, 3) exact 4-point homographies."""
     n = src.shape[0]
@@ -70,8 +76,12 @@ def _convex_quad(q):
 
 
 class Scorer:
-    def __init__(self, line_mask, template, tau=None, step=0.15, miss_penalty=0.5):
+    def __init__(self, line_mask, template, tau=None, step=0.15, miss_penalty=0.5,
+                 floor_mask=None):
         self.miss_penalty = miss_penalty
+        self.floor = None
+        if floor_mask is not None:
+            self.floor = cv2.dilate(floor_mask, np.ones((25, 25), np.uint8)) > 0
         self.h, self.w = line_mask.shape
         self.tau = tau or max(4.0, 0.006 * self.w)
         inv = (line_mask == 0).astype(np.uint8)
@@ -94,7 +104,13 @@ class Scorer:
         d = self.dist[yi, xi]
         s = np.clip(1 - d / tau, 0, 1) * inside
         # reward samples on paint, penalise visible samples on bare floor
-        return s.sum(1) - self.miss_penalty * (inside - s).sum(1), inside.sum(1)
+        score = s.sum(1) - self.miss_penalty * (inside - s).sum(1)
+        if self.floor is not None:
+            # the court must sit on the floor: scale by the share of visible
+            # template samples that fall inside the floor mask
+            on = (self.floor[yi, xi] & inside).sum(1) / np.maximum(1, inside.sum(1))
+            score = np.where(score > 0, score * on, score)
+        return score, inside.sum(1)
 
     def correspondences(self, H, tau):
         xy, w = _project(H[None], self.samples)
@@ -166,48 +182,67 @@ def hypotheses(lines, template, floor_mask):
     return src, dst
 
 
-def floor_coverage(H, template, floor_mask):
-    """IoU-like agreement between the projected court and the floor mask."""
-    h, w = floor_mask.shape
-    poly = np.zeros_like(floor_mask)
+class _FloorCache:
+    """Half-resolution floor masks reused by every coverage check."""
+
+    def __init__(self, floor_mask, scale=0.5):
+        self.scale = scale
+        self.full_shape = floor_mask.shape
+        self.area = max(1, int((floor_mask > 0).sum()))
+        dil = cv2.dilate(floor_mask, np.ones((25, 25), np.uint8))
+        self.dil = cv2.resize(dil, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST) > 0
+
+
+def floor_coverage(H, template, floor_mask, cache=None):
+    """Share of the projected court that lies on the (dilated) floor mask, or
+    None if the projection is degenerate or crosses the horizon."""
+    c = cache or _FloorCache(floor_mask)
+    h, w = c.full_shape
     L, W = template.length, template.width
-    border = np.concatenate([
-        np.stack([np.linspace(0, L, 40), np.zeros(40)], 1),
-        np.stack([np.full(40, L), np.linspace(0, W, 40)], 1),
-        np.stack([np.linspace(L, 0, 40), np.full(40, W)], 1),
-        np.stack([np.zeros(40), np.linspace(W, 0, 40)], 1)])
+    border = np.array([[0, 0], [L, 0], [L, W], [0, W]], float)
+    border = np.concatenate([np.linspace(border[i], border[(i + 1) % 4], 20) for i in range(4)])
     xy, wv = _project(H[None], border)
+    if np.all(wv < 0):  # same homography, opposite overall sign
+        wv = -wv
     if not np.all(wv > 0):
         return None
-    p = np.clip(xy[0], -4 * w, 5 * w).astype(np.int32)
-    cv2.fillPoly(poly, [p], 255)
-    f = cv2.dilate(floor_mask, np.ones((25, 25), np.uint8)) > 0
-    c = poly > 0
-    area = c.sum()
-    if area < 0.03 * h * w:  # degenerate: court squashed onto a line or a speck
-        return None
+    p = np.clip(xy[0], -4 * w, 5 * w)
+    sh, sw = c.dil.shape
+    poly = np.zeros((sh, sw), np.uint8)
+    cv2.fillPoly(poly, [np.round(p * c.scale).astype(np.int32)], 255)
+    inside = poly > 0
+    area = int(inside.sum()) / (c.scale ** 2)
+    if area < 0.004 * h * w or area < 0.15 * c.area:
+        return None  # degenerate: court squashed onto a line or a speck
     # fraction of the (visible) projected court that lies on the detected floor;
     # the floor mask may be only part of the court, so this is a soft check
-    return float((f & c).sum() / area)
+    return float((c.dil & inside).sum() / max(1, inside.sum()))
 
 
-def estimate_homography(lines, line_mask, floor_mask, template, top_k=80,
+def estimate_homography(lines, line_mask, floor_mask, template, top_k=2500, refine_k=15,
                         refine_iters=6, chunk=4000):
     """Return (H, info) with H mapping court metres -> image px, or (None, info)."""
     scorer = Scorer(line_mask, template)
-    fast = Scorer(line_mask, template, step=0.3)
+    fast = Scorer(line_mask, template, step=0.3, floor_mask=floor_mask)
     src, dst = hypotheses(lines, template, floor_mask)
     info = {"n_hypotheses": len(src)}
     if len(src) == 0:
         return None, info
     corners = template.corners()
+    floor_area = max(1.0, float((floor_mask > 0).sum()))
     best_scores, best_H = [], []
     for s in range(0, len(src), chunk):
         H, ok = _batch_homography(src[s:s + chunk], dst[s:s + chunk])
         # the whole court must lie in front of the camera (no horizon crossing)
-        _, wc = _project(H, corners)
+        cxy, wc = _project(H, corners)
         ok &= np.all(wc > 0, 1) | np.all(wc < 0, 1)
-        H = H[ok]
+        # the projected court must be about as big as the floor region: kills
+        # hypotheses that squash the court onto one or two painted lines
+        x, y = cxy[..., 0], cxy[..., 1]
+        area = 0.5 * np.abs(np.sum(x * np.roll(y, -1, 1) - np.roll(x, -1, 1) * y, 1))
+        with np.errstate(invalid="ignore"):
+            ok &= (area > 0.2 * floor_area) & (area < 5.0 * floor_area)
+        H = H[ok] * np.sign(wc[ok, :1])[:, :, None]
         if len(H) == 0:
             continue
         sc, _ = fast.score(H)
@@ -219,9 +254,34 @@ def estimate_homography(lines, line_mask, floor_mask, template, top_k=80,
     Hs = np.concatenate(best_H)
     info["n_valid"] = len(Hs)
     order = np.argsort(-scores)[:top_k]
-    results = []
+
+    paint_cache = paint_on_floor(line_mask, floor_mask)
+    fcache = _FloorCache(floor_mask)
+
+    def f1_of(H):
+        cov = floor_coverage(H, template, floor_mask, fcache)
+        if cov is None:  # degenerate or crosses the horizon
+            return None
+        sc, n_in = scorer.score(H[None], tau=3.0)
+        recall = max(0.0, float(sc[0])) / max(1, int(n_in[0]))
+        precision = explained_paint(H, template, line_mask, floor_mask, cache=paint_cache)
+        f1 = 2 * recall * precision / max(1e-9, recall + precision)
+        return f1 * (0.5 + 0.5 * cov), recall, precision, int(n_in[0])
+
+    # stage 2: rank the fast-score survivors by F1 (recall of the template on
+    # paint x precision of the paint explained by the template)
+    staged = []
     for idx in order:
-        H = Hs[idx].copy()
+        H = _fix_sign(Hs[idx].copy(), template)
+        r = f1_of(H)
+        if r is not None:
+            staged.append((r[0], H))
+    staged.sort(key=lambda r: -r[0])
+
+    # stage 3: ICP-style refinement of the best few, keeping only improvements
+    results = []
+    for f1, H in staged[:refine_k]:
+        cur = f1
         for it in range(refine_iters):
             tau = max(2.5, scorer.tau * (1.5 - it / refine_iters))
             a, b = scorer.correspondences(H, tau)
@@ -230,20 +290,52 @@ def estimate_homography(lines, line_mask, floor_mask, template, top_k=80,
             Hn, _ = cv2.findHomography(a, b, cv2.RANSAC, 2.0)
             if Hn is None:
                 break
-            H = Hn
-        sc, n_in = scorer.score(H[None], tau=3.0)
-        cov = floor_coverage(H, template, floor_mask)
-        if cov is None:  # degenerate or crosses the horizon: reject outright
-            continue
-        results.append((float(sc[0]) * (0.5 + 0.5 * cov), H, int(n_in[0])))
+            Hn = _fix_sign(Hn, template)
+            r = f1_of(Hn)
+            if r is None or r[0] <= cur:  # ICP can drift onto logos/crowd
+                break
+            H, cur = Hn, r[0]
+        r = f1_of(H)
+        results.append((r[0], H, r[3], r[1], r[2]))
     if not results:
         return None, info
     results.sort(key=lambda r: -r[0])
-    score, H, n_in = results[0]
-    info.update(score=score, visible_samples=n_in,
-                support=score / max(1, n_in),
-                runner_up=results[1][0] if len(results) > 1 else 0.0)
+    score, H, n_in, recall, precision = results[0]
+    info.update(score=score, visible_samples=n_in, recall=recall, precision=precision,
+                support=score, runner_up=results[1][0] if len(results) > 1 else 0.0)
     return H / H[2, 2], info
+
+
+def paint_on_floor(line_mask, floor_mask, scale=0.5):
+    """Paint pixels on the floor, downsampled for fast precision checks."""
+    on = ((line_mask > 0) & (cv2.dilate(floor_mask, np.ones((25, 25), np.uint8)) > 0))
+    small = cv2.resize(on.astype(np.uint8), None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+    return small > 0, scale
+
+
+def explained_paint(H, template, line_mask, floor_mask, tol=4, cache=None):
+    """Precision: share of the paint pixels on the floor that the projected
+    template explains (within `tol` px). A wrong or squashed court leaves most
+    of the real markings unexplained, however well its own samples hit paint.
+    Computed at half resolution for speed; pass `cache` from paint_on_floor."""
+    on, scale = cache if cache is not None else paint_on_floor(line_mask, floor_mask)
+    n = int(on.sum())
+    if not n:
+        return 0.0
+    h, w = on.shape
+    render = np.zeros((h, w), np.uint8)
+    S = np.diag([scale, scale, 1.0]) @ H
+    pls = template.polylines(step=0.2)
+    xy, wv = _project(S[None], np.concatenate(pls))
+    xy, wv = np.clip(xy[0], -4 * w, 5 * w), wv[0]
+    polys, i = [], 0
+    for pl in pls:
+        seg = slice(i, i + len(pl))
+        i += len(pl)
+        if np.all(wv[seg] > 0):
+            polys.append(np.round(xy[seg]).astype(np.int32))
+    cv2.polylines(render, polys, False, 255, max(1, int(round(2 * tol * scale)) + 1))
+    return float((on & (render > 0)).sum() / n)
 
 
 def homography_from_points(court_pts, image_pts):

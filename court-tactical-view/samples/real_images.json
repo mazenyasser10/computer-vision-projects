@@ -118,7 +118,87 @@
     "source_page": "https://commons.wikimedia.org/wiki/File:Mall_of_Asia_Arena_Basketball_FIBA_Asia_2013.jpg",
     "download_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Mall_of_Asia_Arena_Basketball_FIBA_Asia_2013.jpg/1280px-Mall_of_Asia_Arena_Basketball_FIBA_Asia_2013.jpg",
     "license": "CC BY-SA 3.0",
-    "author": "WayKurat"
+    "author": "WayKurat",
+    "keypoints": [
+      {
+        "court": [
+          0,
+          9.95
+        ],
+        "px": [
+          400,
+          686
+        ],
+        "name": "left key, baseline corner (bench side)"
+      },
+      {
+        "court": [
+          0,
+          5.05
+        ],
+        "px": [
+          480,
+          670
+        ],
+        "name": "left key, baseline corner (far side)"
+      },
+      {
+        "court": [
+          5.8,
+          5.05
+        ],
+        "px": [
+          541.5,
+          696
+        ],
+        "name": "left key, free-throw corner (far side)"
+      },
+      {
+        "court": [
+          5.8,
+          9.95
+        ],
+        "px": [
+          470,
+          716
+        ],
+        "name": "left key, free-throw corner (bench side)"
+      },
+      {
+        "court": [
+          14,
+          7.5
+        ],
+        "px": [
+          617.5,
+          755
+        ],
+        "name": "centre circle centre"
+      },
+      {
+        "court": [
+          22.2,
+          9.95
+        ],
+        "px": [
+          724,
+          836
+        ],
+        "name": "right key, free-throw corner (bench side)"
+      },
+      {
+        "court": [
+          22.2,
+          5.05
+        ],
+        "px": [
+          811.5,
+          803.5
+        ],
+        "name": "right key, free-throw corner (far side)"
+      }
+    ],
+    "notes": "Keypoints hand-annotated on the 1280 px image by eye (reprojection residual under 4 px)."
   },
   {
     "file": "LionTree_Arena_interior_RIMAC_Sports_Complex_UC_Sa.jpg",

@@ -13,10 +13,10 @@ them projected onto the board in metres.
 
 | Brief step | Where | What it does |
 |---|---|---|
-| Colour/edge line segmentation | `courtview/lines.py` | k-means (Lab) **floor mask**; **line mask** = white top-hat on lightness OR black-hat on saturation (white paint is less saturated than wood, which keeps faint lines on light maple) |
+| Colour/edge line segmentation | `courtview/lines.py` | seeded (deterministic) k-means (Lab) **floor mask**; **line mask** = white top-hat on lightness OR black-hat on saturation (white paint is less saturated than wood, which keeps faint lines on light maple); a second *dark* polarity (black-hat on lightness) handles dark lines on light wood |
 | Hough line detection | `courtview/lines.py` | **LSD** segments kept only where they run along paint, plus probabilistic Hough on the mask; collinear segments merged and refitted with `cv2.fitLine`, ranked by pixel support |
 | Match lines to the court template | `courtview/calibrate.py` | hypothesise-and-verify: every pair of image lines that could be parallel on the floor (their vanishing point is not on the floor) x every pair of template lines, both axes, both orders |
-| Homography | `courtview/calibrate.py` | 4 line intersections give H for each hypothesis (batched 8x8 solves); each is scored by projecting dense samples of **all** markings (lines + arcs) onto a distance transform of the line mask; the best are refined ICP-style (nearest line pixel + RANSAC `findHomography`) |
+| Homography | `courtview/calibrate.py` | 4 line intersections give H for each hypothesis (batched 8x8 solves). A fast score (samples of **all** markings on a distance transform of the line mask, times the share of the court that lands on the floor) keeps the top 2500; those are re-ranked by an F1 of *recall* (template on paint) and *precision* (floor paint explained by the template), which stops squashed fits from winning; the best 15 are refined ICP-style and a refinement is kept only if it raises F1. `pipeline.calibrate` runs bright/dark polarity x the top floor clusters and keeps the best |
 | Warp to top-down view | `courtview/render.py` | `warpPerspective` of the photo into the court frame + a clean tactical diagram |
 | Stretch: project clicked positions | `court_view.py --click/--points` | image pixel -> H^-1 -> metres on the board |
 
@@ -29,7 +29,7 @@ a bug (the evaluation scores up to that symmetry).
 
 ## Results
 
-### Synthetic scenes (`python evaluate.py --n 20`)
+### Synthetic scenes (`python evaluate.py --n 10`)
 
 `courtview/synth.py` renders a court through a pinhole camera placed in the
 stands (random height, distance, focal length, aim), on a wood/plastic floor
@@ -42,13 +42,15 @@ projected back with the estimated H.
 
 | Court | View | Scenes | Success (< 0.5 m) | Median error (successes) | Player error |
 |---|---|---|---|---|---|
-| basketball | full | 20 | 65% | 0.09 m | 0.09 m |
-| basketball | partial | 20 | 45% | 0.08 m | 0.08 m |
-| futsal | full | 20 | 65% | 0.22 m | 0.20 m |
-| futsal | partial | 20 | 45% | 0.15 m | 0.15 m |
+| basketball | full | 10 | 80% | 0.02 m | 0.02 m |
+| basketball | partial | 10 | 50% | 0.04 m | 0.04 m |
+| futsal | full | 10 | 70% | 0.02 m | 0.04 m |
+| futsal | partial | 10 | 30% | 0.09 m | 0.08 m |
 
 *full* = whole court visible, *partial* = zoomed view with 1-3 corners visible.
-About 1-2.5 s per 1280x720 image on a laptop CPU.
+About 3.5-8 s per 1280x720 image on a CPU (it now tries several mask variants
+and checks 2500 hypotheses in full). n = 10 per row, so each percentage is
++/- about 15 points; the earlier n = 20 run of the previous version gave 65/45/65/45%.
 
 ### Real photos (Wikimedia Commons)
 
@@ -62,15 +64,28 @@ with a floor hint for each; `download_samples.py` fetches them.
   One Arena photo, six hand-clicked keypoints (four corners and both ends of
   the centre line), NBA template, and four players + two referees projected
   onto the board.
-* **Automatic mode is much weaker on real photos than on synthetic ones.**
-  With the floor hint it fits the FIBA game photo from Mall of Asia Arena
-  correctly (checked by eye, overlay in `outputs/real/`), but fails on the
-  others; on the one hand-annotated photo (Capital One) its error is ~18 m,
-  i.e. wrong. The main failure causes seen:
+* **Automatic mode is still much weaker on real photos than on synthetic
+  ones: 2 of 10 correct with the floor hint, 1 of 10 without it.**
+  `python evaluate_real.py` (add `--no-hints` for fully automatic) prints a
+  fit score per photo and, where hand keypoints exist, the error against them:
+
+  | Photo | With floor hint | Without hint |
+  |---|---|---|
+  | Capital One Arena (NBA) | correct, 0.16 m from hand keypoints | wrong |
+  | Mall of Asia Arena (FIBA) | correct, 0.40 m from hand keypoints | correct |
+  | the other 8 | wrong | wrong |
+
+  "Correct" was judged by eye on the overlays and, for these two photos,
+  against hand-clicked keypoints in `samples/real_images.json`. The previous
+  version got 1/10 (Mall of Asia) and was ~18 m off on Capital One. The drone
+  shot of outdoor courts (Espace) fits a plausible-looking court onto the
+  inner lines of the wrong court, so a high fit score is not proof of a
+  correct fit. The main failure causes seen:
   1. the floor mask picks the crowd or the run-off area (hence `--floor-point`);
   2. sponsor logos, painted keys and wood grain create many strong "lines";
   3. low-contrast white lines on light maple (AIS Arena photos);
-  4. end-on views where too few lines of one direction are visible.
+  4. end-on or low views where too few lines of one direction are visible
+     (Williams, Moby, LionTree, the futsal pitch).
 
 So treat the real-photo auto mode as a first version: the scoring and
 geometry are solid (synthetic results), the weak part is the line/floor

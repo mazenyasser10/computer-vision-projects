@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 
 
-def court_mask(img, segments=None, k=6, work_width=320, floor_point=None):
+def court_mask(img, segments=None, k=6, work_width=320, floor_point=None, rank=0):
     """Rough mask of the playing floor.
 
     Colour-quantise a downscaled copy with k-means (Lab), then pick the floor
@@ -20,6 +20,7 @@ def court_mask(img, segments=None, k=6, work_width=320, floor_point=None):
     lab = cv2.cvtColor(small, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
     lab[:, 0] *= 0.25  # chroma matters more than brightness (lighting gradients)
     crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0)
+    cv2.setRNGSeed(0)  # deterministic k-means
     _, labels, _ = cv2.kmeans(lab, k, None, crit, 3, cv2.KMEANS_PP_CENTERS)
     labels = labels.reshape(small.shape[:2])
     sh, sw = labels.shape
@@ -36,7 +37,8 @@ def court_mask(img, segments=None, k=6, work_width=320, floor_point=None):
         votes = labels[(ring > 0) & (core == 0)]
     else:
         votes = labels[int(sh * 0.45):int(sh * 0.9), int(sw * 0.2):int(sw * 0.8)].ravel()
-    floor = np.bincount(votes, minlength=k).argmax()
+    counts = np.bincount(votes, minlength=k)
+    floor = np.argsort(-counts)[min(rank, k - 1)]  # rank 0 = most votes
     m = (labels == floor).astype(np.uint8) * 255
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
     n, cc, stats, _ = cv2.connectedComponentsWithStats(m)
@@ -50,7 +52,7 @@ def court_mask(img, segments=None, k=6, work_width=320, floor_point=None):
     return cv2.resize(hull, (w, h), interpolation=cv2.INTER_NEAREST)
 
 
-def line_mask(img, floor=None, tophat_px=None, thresh=None, use_saturation=True):
+def line_mask(img, floor=None, tophat_px=None, thresh=None, use_saturation=True, polarity="bright"):
     """Binary mask of thin, bright, unsaturated strokes (white court paint).
 
     Two cues, each from a morphological filter at the scale of a line:
@@ -60,13 +62,20 @@ def line_mask(img, floor=None, tophat_px=None, thresh=None, use_saturation=True)
         the brightness contrast of the lines is tiny and wood grain dominates.
     The cues are summed and thresholded with robust (median/MAD) statistics
     taken on the floor. Strongly coloured pixels (jerseys, ads) are dropped.
+
+    polarity="dark" looks for dark paint instead (black or maroon lines on
+    light wood, common on college courts): black-hat on lightness only.
     """
     h, w = img.shape[:2]
     k = tophat_px or max(7, int(round(w / 150)) | 1)
     se = cv2.getStructuringElement(cv2.MORPH_RECT, (k, k))
     L = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)[..., 0]
     sat = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)[..., 1]
-    th = cv2.morphologyEx(L, cv2.MORPH_TOPHAT, se).astype(np.float32)
+    if polarity == "dark":
+        th = cv2.morphologyEx(L, cv2.MORPH_BLACKHAT, se).astype(np.float32)
+        use_saturation = False
+    else:
+        th = cv2.morphologyEx(L, cv2.MORPH_TOPHAT, se).astype(np.float32)
     bh = cv2.morphologyEx(sat, cv2.MORPH_BLACKHAT, se).astype(np.float32)
     if thresh is None:
         sel = floor > 0 if floor is not None and floor.any() else np.ones_like(L, bool)
@@ -80,7 +89,8 @@ def line_mask(img, floor=None, tophat_px=None, thresh=None, use_saturation=True)
         t_bh = t_th = thresh
     m = (th > t_th) if not use_saturation else ((bh > t_bh) | (th > t_th))
     m = m.astype(np.uint8) * 255
-    m[sat > 90] = 0
+    if polarity != "dark":
+        m[sat > 90] = 0
     if floor is not None:
         m &= cv2.dilate(floor, np.ones((15, 15), np.uint8))
     return m
@@ -198,12 +208,13 @@ def _suppress_duplicates(lines, shape, tol=8.0):
     return kept
 
 
-def detect_lines(img, max_lines=10, floor_point=None, debug=None):
+def detect_lines(img, max_lines=10, floor_point=None, polarity="bright", floor_rank=0,
+                 debug=None):
     """Full stage 1-2. Returns (lines sorted by support, line mask, floor mask)."""
-    # floor-agnostic first pass: brightness cue only (saturation fires on crowds)
-    first = hough_segments(line_mask(img, use_saturation=False))
-    floor = court_mask(img, first, floor_point=floor_point)
-    lm = line_mask(img, floor)
+    # floor-agnostic first pass: lightness cue only (saturation fires on crowds)
+    first = hough_segments(line_mask(img, use_saturation=False, polarity=polarity))
+    floor = court_mask(img, first, floor_point=floor_point, rank=floor_rank)
+    lm = line_mask(img, floor, polarity=polarity)
     segs = np.vstack([lsd_segments(img, lm, floor), hough_segments(lm)])
     lines = merge_segments(segs, lm)[:max_lines]
     if debug is not None:

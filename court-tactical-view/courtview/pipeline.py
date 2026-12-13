@@ -21,7 +21,8 @@ class CourtView:
         return apply_h(self.H, pts_m)
 
 
-def calibrate(img, template, manual_corners=None, floor_point=None):
+def calibrate(img, template, manual_corners=None, floor_point=None,
+              polarities=("bright", "dark"), floor_ranks=None):
     """Find the court->image homography, automatically or from 4 clicked corners.
 
     manual_corners: image points of the court corners in the order
@@ -31,10 +32,24 @@ def calibrate(img, template, manual_corners=None, floor_point=None):
     if manual_corners is not None:
         H = homography_from_points(template.corners(), manual_corners)
         return CourtView(H, {"mode": "manual"}, debug)
-    lines, lm, floor = detect_lines(img, floor_point=floor_point, debug=debug)
-    H, info = estimate_homography(lines, lm, floor, template)
-    info["mode"] = "auto"
-    info["n_lines"] = len(lines)
+    # Try both paint polarities and (without a floor hint) the top floor
+    # colour candidates; keep the fit whose projected template lands on paint
+    # for the largest fraction of its visible length.
+    if floor_ranks is None:
+        floor_ranks = (0,) if floor_point is not None else (0, 1, 2)
+    best = (None, {"support": -1.0}, {})
+    for pol in polarities:
+        for rank in floor_ranks:
+            dbg = {}
+            lines, lm, floor = detect_lines(img, floor_point=floor_point, polarity=pol,
+                                            floor_rank=rank, debug=dbg)
+            H, info = estimate_homography(lines, lm, floor, template)
+            if H is None:
+                continue
+            info.update(mode="auto", n_lines=len(lines), polarity=pol, floor_rank=rank)
+            if info["support"] > best[1]["support"]:
+                best = (H, info, dbg)
+    H, info, debug = best
     if H is None:
         raise RuntimeError("court not found: not enough court lines detected "
                            "(try --manual with the four corners)")
