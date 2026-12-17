@@ -87,6 +87,12 @@ with a marker, lighting and noise (see [Data and licences](#data-and-licences)).
 Coin images: Wikimedia Commons, CC BY-SA 3.0/4.0 (authors listed in `samples/real_manifest.json`);
 this figure is shared under CC BY-SA 4.0.*
 
+![Another real-crop scene where every coin is read correctly](docs/real_crops_correct.jpg)
+
+*A scene where all 15 coins are read correctly (5 × 10 PT, 3 × 25 PT, 1 × 50 PT, 6 × 1 EGP =
+7.75 EGP), on a blue background. 25 of the 40 scenes come out exactly right like this one. Same
+image sources and licence as above.*
+
 What the two tables show:
 
 - With synthetic coins and an accurate marker, size alone almost always works.
