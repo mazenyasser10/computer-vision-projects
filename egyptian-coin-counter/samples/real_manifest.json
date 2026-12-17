@@ -22,7 +22,7 @@
       "1 EGP"
     ],
     "labels_checked": false,
-    "note": "1 EGP (2005+ bimetallic)"
+    "note": "1 EGP standing on edge among other coins; elliptical, so the crop extractor skips it"
   },
   {
     "file": "02_1PoundEgyptReverse.png",
@@ -33,7 +33,7 @@
     "coins": [
       "1 EGP"
     ],
-    "labels_checked": false,
+    "labels_checked": true,
     "note": "1 EGP reverse"
   },
   {
@@ -45,7 +45,7 @@
     "coins": [
       "50 PT"
     ],
-    "labels_checked": false,
+    "labels_checked": true,
     "note": "50 PT obverse"
   },
   {
@@ -54,9 +54,14 @@
     "page": "https://commons.wikimedia.org/wiki/File:Egipto.jpg",
     "author": "Hayko",
     "license": "CC BY-SA 4.0",
-    "coins": null,
-    "labels_checked": false,
-    "note": "multi-coin or unlabelled photo, used for detection checks only"
+    "coins": [
+      "1 EGP",
+      "50 PT",
+      "1 EGP",
+      "50 PT"
+    ],
+    "labels_checked": true,
+    "note": "1 EGP and 50 PT, both faces of each (2x2 grid); labels in left-to-right order of detection"
   },
   {
     "file": "05_Egypt_25_piastres_2011.jpg",
@@ -67,7 +72,7 @@
     "coins": [
       "25 PT"
     ],
-    "labels_checked": false,
+    "labels_checked": true,
     "note": "25 PT, 2011"
   },
   {
@@ -79,7 +84,7 @@
     "coins": [
       "50 PT"
     ],
-    "labels_checked": false,
+    "labels_checked": true,
     "note": "50 PT, 2005"
   },
   {
@@ -91,7 +96,7 @@
     "coins": [
       "50 PT"
     ],
-    "labels_checked": false,
+    "labels_checked": true,
     "note": "50 PT, 2010"
   },
   {
@@ -102,7 +107,7 @@
     "license": "CC BY 3.0",
     "coins": null,
     "labels_checked": false,
-    "note": "multi-coin or unlabelled photo, used for detection checks only"
+    "note": "1 EGP photographed at an angle; used for detection checks only"
   },
   {
     "file": "09_Egyptian_coins.jpg",

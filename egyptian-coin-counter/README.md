@@ -69,19 +69,36 @@ Synthetic scenes:
 | 50 images, marker scale ±6% | size only | 1.00 / 1.00 | 0.806 | 25/50 |
 | | size + colour | 1.00 / 1.00 | **0.984** | **44/50** |
 
-Scenes with **real coin photos** (coins cut out of a real Commons photo and pasted into overhead
-scenes at their true diameters, see [Data and licences](#data-and-licences)):
+Scenes built from **real coin photos**: 11 coins (all four denominations, both faces) are cut
+out of 7 openly licensed Commons photos and pasted into overhead scenes at their true diameters,
+with a marker, lighting and noise (see [Data and licences](#data-and-licences)). 40 scenes per row:
 
 | Set | Method | Detection P / R | Denomination acc. | Exact total |
 |-----|--------|-----------------|-------------------|-------------|
-| 20 scenes, real 10 PT photo crops | size + colour | 1.00 / 0.995 | 0.984 | 18/20 |
-| 20 scenes, real 10 PT + drawn others, marker ±6% | size only | 1.00 / 0.989 | 0.878 | 11/20 |
-| | size + colour | 1.00 / 0.989 | **0.989** | **17/20** |
+| 40 scenes, real coin crops, accurate marker | size only | 1.00 / 0.97 | 0.789 | 9/40 |
+| | size + colour | 1.00 / 0.97 | **0.960** | **25/40** |
+| 40 scenes, real coin crops, marker scale ±6% | size only | 1.00 / 0.96 | 0.630 | 9/40 |
+| | size + colour | 1.00 / 0.96 | **0.899** | **16/40** |
 
-With an accurate marker, size alone almost always works. The colour check pays off when the
-calibration is off by a few percent, which is common with phone photos and home printers.
-Real crops behave like the synthetic coins: 0.98–0.99 denomination accuracy with the colour
-check. Fully real overhead photos with glare, worn coins and real shadows would be harder.
+![Scene built from real coin photos and the counter's output](docs/real_crops_example.jpg)
+
+*One of the real-crop scenes (left) and the result (right). Of 12 coins, one 1 EGP is read as
+50 PT and the 50 PT at the right edge is missed, so the total is 3.65 EGP instead of 4.65 EGP.
+Coin images: Wikimedia Commons, CC BY-SA 3.0/4.0 (authors listed in `samples/real_manifest.json`);
+this figure is shared under CC BY-SA 4.0.*
+
+What the two tables show:
+
+- With synthetic coins and an accurate marker, size alone almost always works.
+- **Real coins are measured about 3 % too small** (median measured/true diameter 0.97). Real coin
+  faces have no dark drawn rim, and the radius refinement locks onto a softer edge just inside the
+  true one. Neighbouring denominations differ by only 2 mm (about 9 %), so a 3 % bias pushes many
+  coins into the next smaller class: size-only accuracy drops to 0.79.
+- **The colour check recovers most of it** (0.79 → 0.96 with an accurate marker, 0.63 → 0.90 with a
+  ±6 % marker error), because the remaining confusions are between a silver and a gold coin
+  (25 PT vs 50 PT, 50 PT vs 1 EGP). The leftover errors are 10 PT ↔ 25 PT, which are both silver.
+- Exact totals are much lower than coin accuracy, because one wrong coin out of 10–12 spoils the
+  total. Fully real overhead photos with glare, worn coins and real shadows would be harder still.
 
 ## How to run
 
@@ -126,17 +143,18 @@ crops** into overhead scenes, at their true diameters and with a marker, so `eva
 them:
 
 ```bash
-python tools/make_real_composites.py --n 40                    # real coins only
-python tools/make_real_composites.py --n 40 --fill-synthetic --calib-error 0.06
+python tools/make_real_composites.py --n 40 --out data/real_composites
+python tools/make_real_composites.py --n 40 --calib-error 0.06 --seed 1 --out data/real_composites_hard
 python evaluate.py data/real_composites
+python evaluate.py data/real_composites_hard
 ```
 
 The unlabelled multi-coin photos (`coins: null` in the manifest) are for eyeballing detection,
 e.g. `python count_coins.py data/real_web --auto-scale`.
 
-Wikimedia rate-limits automated downloads from shared cloud machines (HTTP 429), so for this
-report only the 10 PT photo could be downloaded, and the real-crop rows in the results table use
-that coin. The script waits and retries, so it fetches all 12 from an ordinary connection.
+9 of the 12 photos were used for this report (the other 3 were rate-limited by Wikimedia). 7 of
+them give the 11 labelled crops above. `01_1EGP.jpg` shows a coin standing on edge, and
+`08_Egyptian_coin_panoramio.jpg` a coin at a steep angle, so the crop extractor skips both.
 
 ### Synthetic scenes
 
@@ -161,6 +179,8 @@ python evaluate.py data/synthetic_hard
   overhead photos of mixed Egyptian coins with a scale reference exists, so the real-data rows
   paste real coin crops into rendered scenes. Real glare, shadows and wear are therefore only
   partly tested.
+- Diameters on real coin faces come out about 3 % small. A per-denomination correction fitted
+  on labelled photos, or an edge search that looks for the outer rim, would remove the bias.
 - Assumes an overhead view. Strong tilt makes coins elliptical, and HoughCircles misses them.
 - Stacked or overlapping coins are not handled (only touching ones are).
 - The background must be plain, and colour-only separation needs neutral-ish lighting. The marker
