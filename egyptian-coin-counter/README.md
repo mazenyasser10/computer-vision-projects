@@ -188,7 +188,9 @@ whether you got the right change. About a third of the cashiers are dishonest an
 
 ![The game window after a round: the counter's reading, the score and the Next round button](docs/change_game_window.jpg)
 
-- **Windows:** double-click `play_change_game.bat`.
+- **Windows:** download the repository (green **Code** button → **Download ZIP**, then
+  **Extract All**), open `egyptian-coin-counter` and double-click `play_change_game.bat`. If Windows
+  shows "Windows protected your PC", click **More info** → **Run anyway**.
 - **macOS:** double-click `play_change_game.command`. **Linux:** run `./play_change_game.command`.
 
 The first launch creates a private Python environment in `.venv` and installs the packages from
