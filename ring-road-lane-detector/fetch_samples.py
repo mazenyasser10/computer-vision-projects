@@ -8,12 +8,20 @@ Highway driving in California, daytime: 6 still frames + 3 clips (~26 MB total).
     python fetch_samples.py --make-night    # also write darkened "simulated night" copies of the clips
 
 The simulated-night copies are real day footage pushed through a gamma curve,
-a headlight-style vignette and sensor noise. They are a stress test, NOT a
+a headlight-style vignette and sensor noise. They are a stress test, not a
 substitute for real night footage.
+
+Real night clip (--real-night): Input_3.mp4 (25 s, 1920x1080, unlit highway at
+night, headlights only) from Praveen1098/Lane_Detection, BSD 2-Clause License,
+Copyright (c) 2021 Praveen1098, pinned to the commit below and SHA-256 checked.
+That repository does not say where the clip was originally recorded.
+
+    python fetch_samples.py --real-night    # -> data/night/real_night_dashcam.mp4
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import urllib.request
 from pathlib import Path
 
@@ -26,6 +34,24 @@ FILES = [f"test_images/{n}.jpg" for n in
          ("solidWhiteCurve", "solidWhiteRight", "solidYellowCurve",
           "solidYellowCurve2", "solidYellowLeft", "whiteCarLaneSwitch")] + \
         [f"test_videos/{n}.mp4" for n in ("solidWhiteRight", "solidYellowLeft", "challenge")]
+
+NIGHT_COMMIT = "14741be5dba7c78ed597cbdc7fc89dbc2f70aacc"
+NIGHT_URL = f"https://raw.githubusercontent.com/Praveen1098/Lane_Detection/{NIGHT_COMMIT}/Data/Input_3.mp4"
+NIGHT_SHA256 = "44bec6b22f580041dec0e8f6987811ade701108ef5ca92074524e422ab531892"
+
+
+def download_night(dst: Path) -> None:
+    if dst.exists():
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    print("downloading real night clip")
+    data = urllib.request.urlopen(NIGHT_URL, timeout=120).read()
+    if hashlib.sha256(data).hexdigest() != NIGHT_SHA256:
+        raise RuntimeError("checksum mismatch for the night clip")
+    dst.write_bytes(data)
+    (dst.parent / "SOURCE.txt").write_text(
+        "Praveen1098/Lane_Detection @ " + NIGHT_COMMIT + " Data/Input_3.mp4\n"
+        "BSD 2-Clause License, Copyright (c) 2021, Praveen1098\n")
 
 
 def download(out: Path) -> None:
@@ -64,6 +90,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="data/udacity")
     ap.add_argument("--make-night", action="store_true")
+    ap.add_argument("--real-night", action="store_true", help="also fetch the real night clip")
+    ap.add_argument("--night-out", default="data/night/real_night_dashcam.mp4")
     a = ap.parse_args()
     out = Path(a.out)
     download(out)
@@ -75,6 +103,8 @@ def main():
             if not dst.exists():
                 print("simulating night ->", dst.name)
                 simulate_night(v, dst)
+    if a.real_night:
+        download_night(Path(a.night_out))
     print("done:", out)
 
 
