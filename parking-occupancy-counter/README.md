@@ -86,7 +86,7 @@ python -m parking_counter run data/synthetic/parking_day.mp4 --bays data/synthet
        --out outputs/synthetic --plot
 python -m parking_counter evaluate outputs/synthetic/per_frame.csv data/synthetic/ground_truth.csv
 
-# --- your own camera --------------------------------------------------------------------
+# --- a new camera ---------------------------------------------------------------------
 python -m parking_counter calibrate "data/chessboard/*.jpg" --out data/camera.json   # optional
 python -m parking_counter define-bays data/my_lot.mp4 --out data/my_bays.json         # opens a window
 python -m parking_counter run data/my_lot.mp4 --bays data/my_bays.json \
@@ -126,7 +126,7 @@ python scripts/download_pklot_ufpr04.py            # ~20 MB -> data/pklot_ufpr04
 * **Split by day**, so thresholds are never fitted on the days they are tested on: `dev` = 8, 11,
   12 Dec (24 photos), `test` = 14, 15, 16 Dec (36), `reference` = 22 Dec 09:40, lot completely
   empty (used as the empty-lot photo).
-* Want more? The full PKLot also has the PUCPR and UFPR05 cameras;
+* The full PKLot also has the PUCPR and UFPR05 cameras;
   `python -m parking_counter pklot <folder>` works on any lot/camera folder of it.
 
 ### Synthetic day (generated, not committed)
@@ -139,26 +139,6 @@ per-frame ground truth and an empty-lot photo.
 
 ![Synthetic frame](docs/synthetic_frame.jpg)
 
-## What to capture yourself
-
-The brief asks for a fixed-camera clip of a car park over time. Suggested capture plan:
-
-1. **Camera**: phone on a tripod or taped to a window overlooking a campus car park, as high as
-   possible (looking down at 30–60° reduces occlusion between cars). Lock exposure/focus if the
-   phone allows it. Do not move it for the whole session: the bay polygons are fixed pixels.
-2. **Empty-lot photo**: one frame when the lot (or at least most of it) is empty, e.g. early
-   morning or Friday. This turns on the `refdiff` cue, the best one in the table above.
-3. **Clip over time**: either a time-lapse (one photo every 30–60 s, phone time-lapse mode is
-   fine) from morning to evening for the occupancy chart, **and** a few 5–10 minute normal-speed
-   videos at busy times to show MOG2 and the smoothing on real cars arriving and leaving.
-4. **Chessboard**: 15–20 photos of a printed 9×6 chessboard at different angles, with the same
-   phone and zoom, for `calibrate` (only matters for wide-angle lenses).
-5. **Labels for evaluation**: for 30–50 frames spread across the day, write a
-   `ground_truth.csv` (`frame,timestamp,<bay ids...>` with 1/0), the same layout as
-   `per_frame.csv`. Then `fit` on half of the days and `evaluate` on the rest, as done for PKLot.
-6. Note the weather and time; check with campus security before filming, and avoid capturing
-   readable number plates or faces at high resolution.
-
 ## Limitations and next steps
 
 * Thresholds are per camera. Expect to run `fit` once on 20–30 labelled frames of a new camera.
@@ -167,6 +147,9 @@ The brief asks for a fixed-camera clip of a car park over time. Suggested captur
 * The empty-lot photo goes stale over weeks (new stains, season). Re-take it, or update it from
   bays that every cue agrees are empty.
 * At night, and with wet-asphalt reflections, all three cues are expected to degrade.
+* The real evaluation uses PKLot still photos taken minutes apart. MOG2 and the temporal smoothing
+  are only evaluated on the synthetic day, because no openly licensed real car-park video with
+  per-bay labels was available.
 * Future work: a trained per-bay classifier (LBP + SVM, or a small CNN on PKLot/CNRPark crops)
   as a comparison point.
 

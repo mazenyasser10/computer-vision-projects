@@ -50,11 +50,11 @@ the density on the crowd.
 
 ### Rate-of-increase warning (simulated)
 
-I could not find an openly licensed overhead Hajj video to download, so this demo
-is synthetic: `monitor_video.py --simulate-pan` slides a fixed-size window across
+No openly licensed overhead Hajj video was available to download, so this demo
+is simulated: `monitor_video.py --simulate-pan` slides a fixed-size window across
 the "last day of Hajj" photo, from the sparse corner into the packed centre, which
-looks to the tracker like a crowd building up. Run the same script with
-`--video your_clip.mp4` for real footage.
+looks to the tracker like a crowd building up. The same script takes
+`--video clip.mp4` for real footage.
 
 ![Count and rate of change over time](assets/results/haram_last_day_simulated_cnn_timeline.png)
 
@@ -105,7 +105,7 @@ python infer.py frame.jpg --weights ... --px-per-m-top 18 --px-per-m-bottom 45 -
 To measure it, find something of known length on the ground near the top and
 near the bottom of the frame (floor tiles, lane markings, a barrier) and divide
 its length in pixels by its length in metres. **The defaults (25 and 50 px/m) are
-a guess**, and the overlay says "UNCALIBRATED" until you pass `--calibrated`.
+placeholders**, so the overlay says "UNCALIBRATED" unless `--calibrated` is passed.
 
 The thresholds (`--caution 2 --overcrowded 4` people/m²) follow common crowd-safety
 guidance (Fruin's level of service; G. Keith Still's crowd-science work): free
@@ -120,17 +120,9 @@ about 4 to 5 in a moving crowd. They are starting points, not official limits.
 - Demo photos: see [assets/demo_inputs/SOURCES.md](assets/demo_inputs/SOURCES.md)
   (CC BY / CC BY-SA). The overlays in `assets/results/` built from them carry the same licences.
 
-## What to capture yourself
-
-The model trains on ShanghaiTech, so own footage is only needed for the demo and for calibration.
-
-- **Elevated-viewpoint video:** 1–3 clips of 1–2 minutes from a fixed, high position (a balcony, stairwell or bridge over a busy plaza, mall atrium or campus event), phone on a stand, 1080p. Run it with `monitor_video.py --video your_clip.mp4`.
-- **Calibration reference:** in the same view, something of known length on the ground near the top and near the bottom of the frame (floor tiles, lane markings, a barrier). Measure it so `--px-per-m-top/--px-per-m-bottom` can replace the 25/50 px/m guess.
-- **Ground truth (optional):** count the people in 5–10 frames by hand to check the counts on your own footage.
-
 ## Limitations and next steps
 
-### Design choices (open to change)
+### Design choices
 
 - **Dataset:** ShanghaiTech Part A for training and evaluation, because its crowds
   are the densest. Part B (sparser street scenes) works with `--part B`.
@@ -148,6 +140,8 @@ The model trains on ShanghaiTech, so own footage is only needed for the demo and
   public head annotations for them. Treat the numbers as estimates.
 - The per-row ground scale ignores lens distortion and ground that is not flat.
 - The simulated video shows the alert logic working, not real crowd dynamics.
+- Densities in people/m² on the demo photos use the placeholder ground scale, since
+  the real scale of those scenes is unknown.
 - ShanghaiTech has few scenes with white ihram clothing, so a model fine-tuned on
   annotated Hajj footage would do better.
 
