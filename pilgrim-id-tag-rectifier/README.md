@@ -51,44 +51,63 @@ built from real ID-card specimen artwork.
 ID cards and luggage tags under random perspective, a warm sun gradient, a hard bluish cast
 shadow, specular glare, noise and JPEG compression. Ground truth is the exact printed text.
 
-**Semi-real** (24 images, `scripts/make_semireal.py`). Real ID-card *specimen* artwork from
-Wikimedia Commons (Swiss, Slovak and Italian specimens with fictional holders) is pasted into
-the same synthetic harsh-light scenes. The reference is the set of words Tesseract reads with
+**Semi-real** (40 images, `scripts/make_semireal.py --per-card 8`). Real ID-card *specimen*
+artwork from Wikimedia Commons (Swiss, Dutch, Italian and two Slovak specimens with fictional
+holders) is pasted into the same synthetic harsh-light scenes. The Croatian specimen is skipped
+because it is a portrait-format card. The reference is the set of words Tesseract reads with
 confidence ≥ 80 on the clean scan, and the score is word recall.
 
 | Variant (applied after rectification unless noted) | Synthetic: char. accuracy | Semi-real: word recall |
 |---|---|---|
-| raw photo, no rectification | 33.2% | 9.6% |
-| rectified only | 50.5% | 32.8% |
-| + white balance | 50.6% | 33.6% |
-| + CLAHE (clip 2), the brief's "WB + CLAHE" | 59.1% | 33.9% |
-| + WB + shading correction | 83.7% | 64.5% |
-| **default: denoise + WB + shading** | **85.2%** | **66.9%** |
-| default + CLAHE clip 1.2 | 83.2% | 62.7% |
-| default + CLAHE clip 2.0 | 81.5% | 37.8% |
-| default, per-channel shading | 83.6% | 69.1% |
-| default + adaptive-threshold binarisation | 79.8% | 52.7% |
-| default with ground-truth corners (upper bound for detection) | 85.1% | 72.6% |
+| raw photo, no rectification | 33.2% | 7.3% |
+| rectified only | 50.5% | 29.0% |
+| + white balance | 50.6% | 29.3% |
+| + CLAHE (clip 2), the brief's "WB + CLAHE" | 59.1% | 30.6% |
+| + WB + shading correction | 83.7% | 58.4% |
+| **default: denoise + WB + shading** | **85.2%** | **59.6%** |
+| default + CLAHE clip 1.2 | 83.2% | 58.2% |
+| default + CLAHE clip 2.0 | 81.5% | 40.6% |
+| default, per-channel shading | 83.6% | 63.3% |
+| default + adaptive-threshold binarisation | 79.8% | 52.3% |
+| default with ground-truth corners (upper bound for detection) | 85.1% | 64.4% |
 
 ![Semi-real: Swiss specimen card in a synthetic harsh-sun scene, detected, rectified, white-balanced and shading-corrected](docs/semireal_swiss_specimen.jpg)
 
 *Semi-real example. Card artwork: [NIDK-front.jpg](https://commons.wikimedia.org/wiki/File:NIDK-front.jpg) (Swiss identity card specimen, Wikimedia Commons, CC BY 3.0 CH; author on the file page). This figure is a derivative under the same licence.*
 
-Corner detection found the card in 40/40 synthetic and 24/24 semi-real images. The median
+Corner detection found the card in 40/40 synthetic and 40/40 semi-real images. The median
 corner error was 0.13% and 0.05% of the card diagonal. Corners were within 2% of the diagonal
-in 38/40 and 21/24 images.
+in 38/40 and 33/40 images.
 
 **Takeaways:**
 
-- Rectification alone more than triples OCR on the specimens.
+- Rectification alone roughly quadruples OCR on the specimens (7 % → 29 % word recall).
 - **Shading correction is the stage that matters for harsh sun and shadow.** It adds about
-  30 points, far more than white balance or CLAHE.
+  30 points on both benchmarks, far more than white balance or CLAHE.
 - CLAHE helps only when there is no shading correction. Applied after it, CLAHE re-amplifies
   noise in the formerly shadowed region and *lowers* accuracy, so the default leaves it off
   (turn it on with `--clahe`). This departs from the brief's suggested pipeline, and the
   ablation above is the evidence for that choice.
 - Per-channel shading helps on the colourful specimen cards but not on the plain synthetic
   ones.
+
+### Real luggage-tag photos (qualitative)
+
+Two openly licensed photos of real bag tags (US Airways and China Eastern, both public domain)
+were run through the default pipeline. They are flat, evenly lit scans, so they test detection on
+real tag layouts rather than harsh light, and there is no text ground truth.
+
+![Real US Airways bag tag: the detector picks the inner label, not the whole tag](docs/real_tag_us_airways.jpg)
+
+- **US Airways:** the detector picks the white barcode label printed *inside* the tag instead of
+  the whole tag. That label is a clean rectangle, so its rectification is correct and Tesseract
+  reads the tag number `0037028136` and "US AIRWAYS". Shading correction blotches the large black
+  "RUSH" panel, the known weakness with big dark areas (see Limitations).
+- **China Eastern:** the tag is folded around the handle, so no single quadrilateral exists. The
+  detector fits a quad across the yellow fold and the result is unreadable.
+
+Both failures come from the same assumption: the target is one flat rectangle with a clear outer
+border. Real bag tags are long, folded and made of several printed panels.
 
 To regenerate: `python scripts/make_synthetic.py --n 40 && python scripts/evaluate.py data/synthetic`
 (about 2.5 min with Tesseract), and likewise for `data/semireal`.
@@ -146,19 +165,18 @@ Nothing under `data/` or `outputs/` is committed (see the root `.gitignore`).
 The licence and author of every file are read live from the Commons API and written to
 `data/real/ATTRIBUTION.md`. CC BY / BY-SA files require that attribution wherever they are shown.
 
-Only the three specimens used in the semi-real benchmark (Swiss NIDK, Slovak biometric,
-Italian CIE) could be downloaded for this report: Wikimedia rate-limits automated downloads
-from shared cloud machines (HTTP 429). `download_samples.py` waits between files and honours
-`Retry-After`, so it fetches the full list from an ordinary connection.
+8 of the 11 files were used for this report: the 6 specimens and 2 of the 5 tag photos. Wikimedia
+rate-limited the other 3 tag photos. `docs/real_tag_us_airways.jpg` is made from the public-domain
+US Airways tag photo.
 
 ## Limitations and next steps
 
 - **Assumes the card does not touch the image border** (GrabCut is initialised with a
   border-is-background rectangle, and quads that touch every border are rejected).
 - **No real photos of cards or tags under harsh outdoor light were evaluated.** The real
-  part of the benchmark is real card artwork in synthetic lighting (semi-real). No openly
-  licensed set of such photos with text ground truth was available, and the bag-tag photos
-  in the manifest could not be downloaded here (see Data and licences).
+  part of the benchmark is real card artwork in synthetic lighting (semi-real), plus two real,
+  evenly lit bag-tag scans. No openly licensed set of harsh-light photos with text ground
+  truth was available.
 - **Scoring weights were tuned on synthetic data** (`AREA_EXP`, `SUPPORT_EXP` in
   `detect.py`). On a held-out synthetic seed, 90% of cards came within 10 px. Real photos
   may need different weights. The usual failure is choosing the boundary between a coloured
@@ -186,5 +204,5 @@ pilgrim-id-tag-rectifier/
 ├── scripts/          run.py, evaluate.py, make_synthetic.py, download_samples.py, make_semireal.py
 ├── samples/          commons_manifest.json (which Commons files, and why)
 ├── tests/            pytest suite
-└── docs/             README figures (synthetic tag, semi-real specimen)
+└── docs/             README figures (synthetic tag, semi-real specimen, real tag)
 ```
