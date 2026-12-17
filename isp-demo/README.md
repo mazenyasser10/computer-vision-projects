@@ -82,13 +82,10 @@ python scripts/make_samples.py --keep-nef
 | `samples/astronaut.jpg` | scikit-image sample data, NASA portrait of astronaut Eileen Collins | Public domain |
 | `samples/rocket.jpg` | scikit-image sample data, SpaceX photo of the DSCOVR launch on Falcon 9 | Public domain (released by SpaceX) |
 
-## What to capture yourself
-
-Nothing is required: the brief asks for RAW or simulated-Bayer samples bundled with the repo, and `samples/` has both. To go further, shoot 3–5 RAW (DNG) photos on a phone in Pro mode, including one with a grey card or white paper in the scene so the white-balance options can be compared against a known neutral. Loading DNG files needs a small loader in `isp/samples.py` (not written yet).
-
 ## Limitations and next steps
 
-- The course's Lab 9 ISP code was not available, so every stage was written from scratch. If Lab 9 used different stage names or ordering, they are easy to swap in `run_pipeline`.
+- Every stage is written from scratch in the usual ISP order. Stages can be reordered or replaced in `run_pipeline`.
+- Only one real RAW file is included. Phone DNG files would need a small loader in `isp/samples.py`.
 - The camera matrix and illuminant used for simulated Bayer are illustrative, not measured from a real camera.
 - The real-RAW comparison cannot reach the camera JPEG exactly, because the camera's tone curve and noise reduction are proprietary.
 - Next steps: a DNG loader for phone RAWs, a learned or guided-filter denoiser, and lens-shading correction.

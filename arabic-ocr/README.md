@@ -58,8 +58,8 @@ official held-out splits.
   88% on Hijja. These numbers are comparable but come from different setups.
 * Hijja is much harder than AHCD. Its letters were written by children aged 7 to 12, and it
   includes all positional forms (initial, medial, final), not just isolated letters.
-* The Hijja → AHCD transfer gain (+0.12 points) is within run-to-run noise, so I would not
-  claim transfer helps on AHCD from this single run.
+* The Hijja → AHCD transfer gain (+0.12 points) is within run-to-run noise, so this single run does not
+  show that transfer helps on AHCD from this single run.
 * The most common errors are between letters that differ only by dots or by size:
   zain ↔ thal, zain ↔ reh, zah → tah, dad → sad, qaf ↔ feh and dal ↔ lam
   (`python scripts/evaluate.py` prints these and draws a [confusion matrix](docs/confusion_ahcd.png)).
@@ -170,21 +170,13 @@ CC BY-SA 3.0.
   47,434 letters from 591 children. [github.com/israksu/Hijja2](https://github.com/israksu/Hijja2).
   Label 29 is hamza. Class 1 (alef) also contains alef-with-hamza shapes.
 
-## What to capture yourself
-
-The model is trained on public datasets; your own samples are for a realistic demo and a real word-level number.
-
-- **Isolated letters:** 2–3 sheets of the 28 letters written by different people (black pen on white paper), photographed flat in even light. Run them through `scripts/read_image.py` and compare with the AHCD/Hijja test accuracy.
-- **Words:** 30–50 photos of short words written with **separated letters** (the reader does not handle cursive), each with its true text recorded in a CSV. Run `scripts/read_image.py --lexicon lexicon.txt` to get a real word accuracy next to the synthetic benchmark.
-- **Hard cases (optional):** lined notebook paper, blue ink, phone shadow, slight tilt.
-
 ## Limitations and next steps
 
 * Cursive script is not supported (see above). The natural next step is a line-level CRNN + CTC
   trained on a word dataset such as KHATT or IFN/ENIT. Both require registration.
-* The synthetic word benchmark is a proxy. A real word-level number needs 30 to 50
-  self-captured photos of words written with separated letters, as the brief suggests.
-  `read_image.py --lexicon` already supports this.
+* The synthetic word benchmark is a proxy. No public set of photographed Arabic words written
+  with separated letters and with text labels was available, so there is no real word-level
+  accuracy; the real handwriting result above is qualitative.
 * Classical segmentation assumes reasonably even lighting and dark ink on light paper. The
   `auto` threshold switches to adaptive thresholding when the background varies, but heavy
   shadows or text on textured backgrounds will break it.

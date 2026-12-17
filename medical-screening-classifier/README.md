@@ -124,14 +124,10 @@ APTOS would need its 0–4 grades collapsed to binary. Swapping datasets only ne
 | Size | 5,856 pediatric (age 1–5) anterior-posterior chest X-rays, about 1.2 GB |
 | Citation | D. Kermany et al., *Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning*, Cell 172(5), 2018 |
 
-## What to capture yourself
-
-Nothing: this project must use public, de-identified datasets only. Do not photograph or upload real patient images, even with permission, unless it goes through an ethics approval process.
-
 ## Limitations and next steps
 
 - **Domain shift.** The training images are pediatric. The demo images in `samples/` are mostly adult X-rays from other hospitals, so predictions on them show how the model behaves out of distribution, not its accuracy.
-- **Shortcut learning.** Occlusion maps on this dataset sometimes light up text markers, borders or devices rather than lung fields. Point it out when you see it, because that is the purpose of the maps.
+- **Shortcut learning.** Occlusion maps on this dataset sometimes light up text markers, borders or devices rather than lung fields. Revealing this kind of shortcut is the purpose of the maps.
 - **Patient leakage in validation.** Our validation split is image-level, so children with several X-rays can land in both train and val. That inflates the validation numbers (see Results). Next step: group the split by patient ID (`personNNN_` / `IM-NNNN` in the file names).
 - **Specificity on test is low (0.57).** Ideas to try:
   - pick the threshold on a patient-grouped val set

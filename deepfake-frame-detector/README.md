@@ -18,7 +18,7 @@ but needs an access request, so it has not been run yet. See [Results](#results)
 ## Pipeline
 
 - **Face crop margin 30%.** Face-swap artefacts sit at the blend boundary, so the crop keeps hair
-  and jawline. Guess: worth an ablation (0.1 / 0.3 / 0.5).
+  and jawline. Other margins (0.1, 0.5) were not compared.
 - **YuNet by default, Haar as fallback.** YuNet (OpenCV model zoo) is far more robust on
   profile faces; its ONNX file is downloaded once to `~/.cache/dfd/`. If the download fails it
   falls back to the bundled Haar cascade. OpenCV 5 moved Haar cascades into the contrib package,
@@ -67,8 +67,8 @@ What the numbers say:
 - **Image "video" scores:** OpenForensics is still images, so the video-level vote in
   `evaluate.py` groups the faces of one image with the same label (3,328 groups, 98.5% vote
   accuracy). It only means something on real video data such as FF++.
-- **Not yet measured:** cross-dataset transfer (OpenForensics → FF++ or Celeb-DF), which is
-  where published detectors drop the most. This is the next experiment once FF++ access arrives.
+- **Not measured:** cross-dataset transfer (OpenForensics → FF++ or Celeb-DF), which is
+  where published detectors drop the most. Both datasets are behind access request forms.
 
 ### Where the model looks (Grad-CAM)
 
@@ -124,7 +124,7 @@ fetch `Train_part_*.zip` + `Train_poly.json` and `Test-Dev_*` (about 37 GB more)
 [Reproduce](#reproduce).
 
 The `*_poly.json` files are COCO-style with categories `Real` (0) and `Fake` (1), and the
-script only uses images that are actually on disk, so you can download just some parts.
+script only uses images that are actually on disk, so a partial download also works.
 
 Caveat: OpenForensics fakes are still images made with GAN face synthesis, not video face
 swaps, so a model trained only on it will transfer imperfectly to FF++-style videos. That is
@@ -150,7 +150,7 @@ and **per manipulation method** (Deepfakes, Face2Face, FaceSwap, NeuralTextures)
 
 ### 3. Any other video dataset
 
-Put videos into `real/` and `fake/` folders (Celeb-DF v2, a DFDC subset, your own clips) and run
+Put videos into `real/` and `fake/` folders (Celeb-DF v2, a DFDC subset, or other clips) and run
 `prepare_data.py videos --root <folder> --out data/<name>`. The split is per video and stratified
 by class. If real and fake videos share identities, split by identity instead (see the note in the script).
 
@@ -182,14 +182,14 @@ person's face onto it with a classical landmark-aligned, colour-matched Poisson 
 The swaps are crude compared with modern deepfakes, so treat a good score on them as a floor,
 not a result. Nothing is downloaded into git: everything lands in `data/` (ignored).
 
-> Not yet run end to end: from the cloud machine used for training, Wikimedia answered every
-> request with "429 Too Many Requests", so `fetch_samples.py` is covered only by a unit test with a
-> mocked API response. Run it from your own connection. It backs off when rate-limited, and
-> Wikimedia asks API clients to identify themselves, so pass `--contact <your URL or e-mail>`.
+`fetch_samples.py` is covered by a unit test with a mocked API response. It was not run end to
+end for this report, because Wikimedia rate-limited the machine used for training (HTTP 429), so
+no results are reported for these samples. The script backs off when rate-limited, and Wikimedia
+asks API clients to identify themselves with `--contact <URL or e-mail>`.
 
 ## Data and licences
 
-Check access terms before you download, and **never commit dataset files, crops or weights**
+Access terms differ per dataset. Dataset files, crops and weights are **never committed**
 (the repo `.gitignore` already excludes `data/`, `datasets/`, `runs/` and `*.pt`).
 
 | Dataset | Content | Access | Licence / terms |
@@ -204,13 +204,6 @@ Check access terms before you download, and **never commit dataset files, crops 
 The ImageNet backbone weights come from torchvision (BSD-3 code; the weights were trained on
 ImageNet, which is for non-commercial research).
 
-## What to capture yourself
-
-The brief uses public datasets only, so nothing has to be captured. Two optional additions make the demo stronger:
-
-- **Real clips:** a few 10–20 s webcam or phone clips of consenting team members, to check the false-positive rate on footage the model has never seen (put them in a `real/` folder, see "Any other video dataset" above).
-- **Fake clips:** only face swaps made **of team members, with their consent**, using an open-source tool, to test cross-method generalisation. Never use other people's faces.
-
 ## Limitations and next steps
 
 - Trained and tested on one dataset only. Expect a large drop on other generators (FF++,
@@ -219,7 +212,7 @@ The brief uses public datasets only, so nothing has to be captured. Two optional
   augmentation and a threshold tuned on compressed validation data.
 - Trained on about 10% of OpenForensics' training set for 4 epochs on CPU. More data and a GPU
   run with EfficientNet-B4 are the cheapest gains.
-- The video-level vote is untested on real video until FF++ or Celeb-DF is available.
+- The video-level vote is untested on real video, since FF++ and Celeb-DF need access requests.
 
 ### Responsible use
 
