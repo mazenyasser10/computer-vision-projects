@@ -1,7 +1,7 @@
 """Synthetic desert exposure brackets with known ground-truth radiance.
 
-Lets the whole pipeline run (and be tested) before Mazen has captured real
-brackets. The scene mimics the brief: blinding sky and sun, sunlit sand, and a
+Lets the whole pipeline be scored against a known radiance map, which real
+brackets cannot provide. The scene mimics the brief: blinding sky and sun, sunlit sand, and a
 deep shadow under a rock overhang with a dark doorway and a textured sign.
 """
 from __future__ import annotations

@@ -2,7 +2,7 @@
 """Benchmark the corner detectors against labelled corners.
 
 Works on the synthetic set (labels.json written by make_synthetic.py) and on
-your own photos once labelled with label_corners.py (same JSON format).
+new photos once labelled with label_corners.py (same JSON format).
 
   python evaluate.py data/synthetic
   python evaluate.py data/real --methods contour hough auto

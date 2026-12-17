@@ -6,7 +6,7 @@ All files are by Frank C. Mueller, CC BY-SA 4.0
 from them, credit "Frank C. Mueller / Wikimedia Commons, CC BY-SA 4.0" and
 share derived images under the same licence.
 
-Run on your own machine (needs normal internet access):
+Needs ordinary internet access (Wikimedia rate-limits shared cloud machines):
     python scripts/download_commons_samples.py [--width 1600]
 
 The photos are taken at an angle, not straight down, and have a cm ruler,

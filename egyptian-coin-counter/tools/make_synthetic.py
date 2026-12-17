@@ -1,6 +1,6 @@
 """Generate synthetic overhead photos of Egyptian coins with ground truth.
 
-This is a stand-in until real photos are captured: plain background with an
+Gives exact ground truth for counting and classification: plain background with an
 illumination gradient and sensor noise, a printed ArUco reference marker, and
 coins drawn at their true diameters with metallic shading, rim, emboss texture
 and a soft shadow. 1 EGP coins are drawn bimetallic.

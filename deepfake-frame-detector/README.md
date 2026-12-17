@@ -11,9 +11,9 @@ video ─► sample N frames ─► detect + crop largest face ─► CNN (Image
                                                      + Grad-CAM / occlusion maps: where is the evidence?
 ```
 
-Status: **trained and evaluated on OpenForensics** (open, CC BY 4.0) on a 4-core CPU:
-**98.4% accuracy, 0.999 AUC** on 5,263 held-out test faces. FaceForensics++ is fully supported
-but needs an access request, so it has not been run yet. See [Results](#results).
+Trained and evaluated on **OpenForensics** (open, CC BY 4.0) on a 4-core CPU:
+**98.4% accuracy, 0.999 AUC** on 5,263 held-out test faces. FaceForensics++ is supported by the
+data scripts but needs an access request, so it was not used. See [Results](#results).
 
 ## Pipeline
 

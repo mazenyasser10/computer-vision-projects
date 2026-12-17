@@ -1,25 +1,25 @@
 {
-  "_comment": "Placeholder content. Replace titles/text with your real exhibits. Keys are ArUco ids; image_targets are matched by picture. marker_length_m is the printed black square, measured with a ruler.",
+  "_comment": "Example content for a campus exhibit trail. Keys are ArUco ids; image_targets are matched by picture. marker_length_m is the printed black square, measured with a ruler.",
   "dictionary": "DICT_5X5_100",
   "marker_length_m": 0.10,
   "exhibits": {
     "0": {
       "title": "Faculty of Engineering",
       "subtitle": "Building B - Ground floor",
-      "body": "Placeholder text. Home of the CSE381 Computer Vision labs.\nOpening hours: Sun-Thu 9:00-17:00.",
+      "body": "Home of the CSE381 Computer Vision labs.\nOpening hours: Sun-Thu 9:00-17:00.",
       "link": "Scan id 0 for the floor map",
       "accent_bgr": [0, 140, 255]
     },
     "1": {
       "title": "Robotics Showcase",
       "subtitle": "Student capstone projects",
-      "body": "Placeholder text. Line-following robots, a pick-and-place arm and a drone built by final-year students.",
+      "body": "Line-following robots, a pick-and-place arm and a drone built by final-year students.",
       "accent_bgr": [200, 120, 40]
     },
     "2": {
       "title": "Main Library",
       "subtitle": "Quiet study - Level 2",
-      "body": "Placeholder text. Arabic manuscripts collection on display this month.",
+      "body": "Arabic manuscripts collection on display this month.",
       "accent_bgr": [90, 180, 60]
     },
     "poster": {

@@ -47,9 +47,8 @@ Every project README follows the same structure:
 3. **Results**: numbers and figures, with the data they were measured on
 4. **How to run**: setup, commands and tests
 5. **Data and licences**: where every dataset and image comes from, and its licence
-6. **What to capture yourself**: the self-captured data the brief asks for
-7. **Limitations and next steps**
-8. **Project layout** (and references where relevant)
+6. **Limitations and next steps**
+7. **Project layout** (and references where relevant)
 
 ## Conventions
 

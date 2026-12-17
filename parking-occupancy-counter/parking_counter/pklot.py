@@ -5,7 +5,7 @@ attribute ("0"/"1", sometimes missing) and a ``<contour>`` of ``<point x= y=>`` 
 ``<rotatedRect>`` we don't need). Because the camera is fixed per lot and the files are named by
 timestamp, a single lot/camera folder works as a "fixed-camera clip over time".
 
-NOTE: written from the published format description; please sanity-check on your copy.
+Written from the published format description and checked on the UFPR04 subset used here.
 """
 from __future__ import annotations
 

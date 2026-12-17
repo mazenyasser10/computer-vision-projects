@@ -81,7 +81,7 @@ def charuco_page(dpi: int = 300, **board_kw) -> np.ndarray:
 def sample_image_target(width_px: int = 800, seed: int = 7) -> np.ndarray:
     """A procedurally drawn 'exhibit poster' with plenty of ORB-friendly texture.
 
-    Stand-in for a real label/poster photo; replace with your own scan.
+    Stand-in for a real label/poster photo; any flat, textured scan can replace it.
     """
     rng = np.random.default_rng(seed)
     h = int(width_px * 0.7)

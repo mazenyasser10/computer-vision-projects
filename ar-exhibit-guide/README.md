@@ -110,7 +110,7 @@ ar-exhibit-guide/
 │   ├── markers.py        # print-ready markers, ChArUco board, sample image target
 │   └── synthetic.py      # virtual exhibit wall renderer with ground-truth poses
 ├── make_markers.py  calibrate.py  run_guide.py  evaluate.py  download_samples.py
-├── exhibits.json                 # demo content (ids 0-2 + image target), placeholder text
+├── exhibits.json                 # demo content (ids 0-2 + image target)
 ├── exhibits_opencv_samples.json  # content for the real OpenCV sample photos
 ├── markers/                      # generated printables (regenerate with make_markers.py)
 ├── docs/                         # result images + results.md

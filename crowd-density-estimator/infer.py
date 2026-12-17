@@ -4,7 +4,7 @@
     python infer.py frame.jpg --weights outputs/classical/classical_gbr_partA.pkl \
         --px-per-m-top 18 --px-per-m-bottom 45 --calibrated
 
-Without --calibrated the pixels-per-metre values are a guess and the overlay says so.
+Without --calibrated the pixels-per-metre values are placeholders and the overlay says so.
 """
 from __future__ import annotations
 

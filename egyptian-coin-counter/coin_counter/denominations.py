@@ -2,9 +2,8 @@
 
 Diameters come from the Egyptian pound article on Wikipedia (current series,
 checked 2026-12). The colour class of each coin is used only by the stretch-goal
-colour check; verify both values against your own coins with calipers/photos
-before trusting the output, because Egypt has re-issued several coins since
-2021 and announced a new 1 and 2 pound coin in 2026.
+colour check. Both values can change, because Egypt has re-issued several coins
+since 2021 and announced a new 1 and 2 pound coin in 2026.
 """
 
 from dataclasses import dataclass

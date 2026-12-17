@@ -11,7 +11,7 @@ SOURCE.txt with the author, license and original URLs. Nothing downloaded here
 is committed; see the README for attribution.
 
 Wikimedia's servers rate-limit busy shared IPs (HTTP 429). The script backs off
-and retries; if it still fails, run it again later from your own machine.
+and retries; if it still fails, run it again later from another connection.
 """
 from __future__ import annotations
 

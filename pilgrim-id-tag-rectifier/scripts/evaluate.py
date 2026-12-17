@@ -2,7 +2,7 @@
 
 Needs a folder of images, each with a <name>.json next to it holding
     {"text": "...ground-truth text, one field per line...", "corners": [[x,y] x4]  (optional)}
-make_synthetic.py writes exactly this; for real photos you type the text in yourself.
+make_synthetic.py writes exactly this; for real photos the text is typed in by hand.
 
     python scripts/evaluate.py data/synthetic            # -> outputs/eval/results.csv + summary.md
 """

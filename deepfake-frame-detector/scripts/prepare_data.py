@@ -5,7 +5,7 @@ Three layouts are supported:
   ff++           FaceForensics++ as laid out by its official download script
                  (original_sequences/youtube/<c>/videos, manipulated_sequences/<Method>/<c>/videos)
   videos         any folder with real/ and fake/ subfolders of videos (Celeb-DF, DFDC subsets,
-                 your own clips). Split is done per video.
+                 other clips). Split is done per video.
   openforensics  OpenForensics images + its COCO-style *_poly.json annotations
                  (open, CC BY 4.0; used for the first run)
 

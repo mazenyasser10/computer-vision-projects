@@ -1,5 +1,5 @@
 {
-  "_comment": "Template for your own junction. Coordinates are pixels of the frame AFTER `scale`. Draw one line per approach, across all its lanes, where traffic flows freely (not inside the queue). '+' / '-' = which side of p1->p2 the vehicle ends on; check with `preview` and a short `run`. All numbers below are placeholders.",
+  "_comment": "Template for a new junction. Coordinates are pixels of the frame AFTER `scale`. Draw one line per approach, across all its lanes, where traffic flows freely (not inside the queue). '+' / '-' = which side of p1->p2 the vehicle ends on; check with `preview` and a short `run`. All numbers below are placeholders.",
   "scale": 0.5,
   "lines": [
     {"name": "north_approach", "p1": [380, 160], "p2": [600, 160]},

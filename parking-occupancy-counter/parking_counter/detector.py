@@ -37,7 +37,7 @@ class DetectorConfig:
     method: str = "hybrid"
     # Thresholds: fraction of bay pixels. edge/refdiff were fitted on the PKLot UFPR04 dev days;
     # fg (MOG2) on the synthetic video, because PKLot snapshots are too sparse for MOG2.
-    # They are starting points: re-fit on your own camera with `python -m parking_counter fit`.
+    # They are starting points: re-fit them for a new camera with `python -m parking_counter fit`.
     edge_threshold: float = 0.03
     fg_threshold: float = 0.30
     refdiff_threshold: float = 0.55

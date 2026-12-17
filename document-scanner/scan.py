@@ -6,7 +6,7 @@ Examples
   python scan.py photos/ --pdf notes.pdf --lang eng+ara    # batch -> searchable PDF
   python scan.py card.jpg --aspect id --mode color         # ID card, keep colours
   python scan.py photo.jpg --corners "112,80 900,95 940,1210 70,1180"   # skip detection
-  python scan.py photo.jpg --manual                        # click the 4 corners yourself
+  python scan.py photo.jpg --manual                        # click the 4 corners by hand
   python scan.py photo.jpg --debug                         # save every pipeline stage
 """
 

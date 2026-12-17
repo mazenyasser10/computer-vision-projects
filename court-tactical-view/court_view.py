@@ -9,7 +9,7 @@ Examples
   # project player / ball positions (stretch goal) given as pixel coords
   python court_view.py photo.jpg --court futsal --points "512,440;730,388" --labels "A,B"
 
-  # click the positions yourself (needs a desktop OpenCV build)
+  # click the positions by hand (needs a desktop OpenCV build)
   python court_view.py photo.jpg --court basketball --click
 
   # manual fallback: give the four court corners
