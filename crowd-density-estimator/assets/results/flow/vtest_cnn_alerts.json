@@ -1,0 +1,15 @@
+{
+ "West path": [],
+ "Crossing": [
+  {
+   "t": 5.0,
+   "event": "alert"
+  },
+  {
+   "t": 15.8,
+   "event": "cleared"
+  }
+ ],
+ "North road": [],
+ "East path": []
+}

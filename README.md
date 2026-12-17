@@ -22,7 +22,7 @@ Eighteen computer vision projects built for **CSE381 Computer Vision** (capstone
 | 14 | [Arabic OCR](arabic-ocr/) | Arabic handwritten character classifier (AHCD/Hijja CNN) with classical segmentation and a right-to-left word reader. |
 | 15 | [Deepfake frame detector](deepfake-frame-detector/) | Real vs. manipulated face frames: face crops, transfer-learned CNN, video-level vote and Grad-CAM explanations. |
 | 16 | [Junction vehicle counter](junction-vehicle-counter/) | Counts and classifies vehicles crossing virtual lines at a junction (MOG2, tracker, MobileNetV3) with per-class tallies and rough speed. |
-| 17 | [Crowd density estimator](crowd-density-estimator/) | Hajj/Umrah crowd density from a classical baseline and a light CNN, with safe / caution / overcrowded heat-maps and a rate-of-increase warning. |
+| 17 | [Crowd density estimator](crowd-density-estimator/) | Hajj/Umrah crowd density from a classical baseline and a light CNN, with safe / caution / overcrowded heat-maps, a rate-of-increase warning and a live zone dashboard (animated heat-map, crowd motion, zone alarms). |
 | 18 | [Medical screening classifier](medical-screening-classifier/) | Pneumonia screening on chest X-rays with a transfer-learned CNN, imbalance-aware metrics and occlusion maps. |
 
 ## Getting started

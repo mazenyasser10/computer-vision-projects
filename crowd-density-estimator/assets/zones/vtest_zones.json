@@ -1,0 +1,10 @@
+{
+ "size": [768, 576],
+ "note": "Polygons cover where heads appear (the density map puts each person at their head), so they reach above the ground area they guard.",
+ "zones": [
+  {"name": "West path", "polygon": [[0, 165], [300, 160], [330, 215], [330, 290], [0, 250]], "limit_people": 3},
+  {"name": "Crossing", "polygon": [[330, 170], [560, 140], [690, 160], [700, 320], [520, 320], [330, 290]], "limit_people": 4},
+  {"name": "North road", "polygon": [[560, 140], [630, 60], [740, 60], [690, 160]], "limit_people": 2},
+  {"name": "East path", "polygon": [[690, 160], [768, 140], [768, 430], [700, 400], [700, 320]], "limit_people": 2}
+ ]
+}
