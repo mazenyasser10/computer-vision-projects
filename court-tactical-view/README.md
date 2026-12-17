@@ -87,9 +87,11 @@ with a floor hint for each; `download_samples.py` fetches them.
   4. end-on or low views where too few lines of one direction are visible
      (Williams, Moby, LionTree, the futsal pitch).
 
-So treat the real-photo auto mode as a first version: the scoring and
-geometry are solid (synthetic results), the weak part is the line/floor
-segmentation on cluttered real courts. Ideas for next steps are below.
+In short, the geometry and hypothesis scoring are reliable (synthetic
+results), and the weak part of the automatic mode is line and floor
+segmentation on cluttered real courts. Manual calibration from four
+clicked points works on every real photo where the corners are visible.
+Improvements are listed under Limitations and next steps.
 
 ## How to run
 
@@ -104,7 +106,7 @@ python court_view.py data/synthetic/basketball_full_0000.jpg --court basketball
 python download_samples.py
 python evaluate_real.py                  # overlays + tactical views in outputs/real/
 
-# 3) your own photo
+# 3) any other photo
 python court_view.py my_court.jpg --court futsal --floor-point 640,600 --click
 python court_view.py my_court.jpg --court basketball \
     --corners "40,610;1240,600;905,300;300,305" --points "512,440;730,388" --labels "A,B"
@@ -142,28 +144,8 @@ Capital One photo is used in a committed figure.
 | [Pistas de futsal del Complejo Deportivo Sur.jpg](https://commons.wikimedia.org/wiki/File:Pistas_de_futsal_del_Complejo_Deportivo_Sur.jpg) | Laborinquen | CC0 | `futsal` |
 | [Espace de basket 2.jpg](https://commons.wikimedia.org/wiki/File:Espace_de_basket_2.jpg) | Abdoulayelelewal237 | CC0 | `basketball` |
 
-CC BY-SA images: you may reuse them with attribution under the same licence;
-see each file page for the full terms.
-
-## What to capture yourself
-
-The brief prefers a campus court. To make the evaluation real, please take:
-
-1. **10-20 photos of one campus court from the stands / a raised spot**, phone
-   held landscape, whole court in frame, from 3-4 positions along the
-   sideline and one from behind a baseline. Mid-day indoor lighting is fine.
-2. **5 photos zoomed to half a court** (only one basket visible).
-3. **A 30-60 s video from a fixed spot** while people play (we can run the
-   pipeline per frame and use the projected positions for a heat map).
-4. For each position, write down **which court** it is (FIBA basketball,
-   NBA-style lines, or futsal) and, if you can, measure the court length and
-   width with a tape or app so the template can be adjusted.
-5. Optional ground truth: in each photo, note the pixel positions of the four
-   corners (or run `court_view.py --manual` and save the JSON) so
-   `evaluate_real.py` can score the automatic mode.
-
-Put them in `data/real/` (not committed) and add entries to
-`samples/real_images.json` with `"court"` and a `"floor_point"`.
+CC BY-SA images may be reused with attribution under the same licence;
+each file page has the full terms.
 
 ## Limitations and next steps
 
@@ -178,13 +160,16 @@ Put them in `data/real/` (not committed) and add entries to
 * Detect players automatically (a person detector's bottom-centre point)
   instead of clicking.
 
-### Assumptions
+### Limitations
 
+* Automatic calibration is correct on 2 of 10 real photos (with a floor
+  hint), against 30-80% on synthetic scenes. Real photos need either the
+  floor hint plus clean line markings, or manual calibration.
 * Court dimensions are the standard FIBA/NBA/FIFA-futsal ones, simplified
-  (no restricted-area arcs, no futsal substitution zones). A campus court
-  may differ; measure it if you can.
-* Auto-mode thresholds were tuned on the synthetic renderer and the
-  photos above, not on your own court yet.
+  (no restricted-area arcs, no futsal substitution zones). Non-standard
+  courts need the template adjusted in `courtview/templates.py`.
+* Auto-mode thresholds were tuned on the synthetic renderer and the ten
+  real photos above, so the real-photo result is not on held-out data.
 
 ## Project layout
 
