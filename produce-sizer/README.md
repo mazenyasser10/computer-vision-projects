@@ -108,7 +108,7 @@ For each photo, `measure` writes `<name>_annotated.jpg`, `<name>_topdown.jpg` an
 There are no public photos of produce next to an ArUco marker. The closest openly licensed match is a series on Wikimedia Commons of tomatoes on a plate with a centimetre ruler, by Frank C. Müller (CC BY-SA 4.0).
 
 * `samples/roma_tomatoes_ruler.jpg` is a reduced copy of [Tomatensorte Roma 02 (fcm).jpg](https://commons.wikimedia.org/wiki/File:Tomatensorte_Roma_02_(fcm).jpg), © Frank C. Müller, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). This copy and `docs/real_roma_tomatoes.jpg`, which is made from it, are under the same licence.
-* `python scripts/download_commons_samples.py` fetches 5 photos from that series into `data/real/commons/` (git-ignored) and writes their credits to `CREDITS.json`. Wikimedia rate-limits automated downloads from shared cloud machines, so the results below use the one photo committed in `samples/`.
+* `python scripts/download_commons_samples.py` fetches 5 photos from that series into `data/real/commons/` (git-ignored) and writes their credits to `CREDITS.json`. Four of them are used below; Wikimedia rate-limited the fifth (Gourmato 03). `docs/real_more_tomatoes.jpg` is made from three of them and is shared under CC BY-SA 4.0.
 
 These photos have no marker and no calibration, and they were shot at an angle. So they use the **scale-only ruler reference** (`--scale-line x1,y1,x2,y2,mm`, the pixel positions of two ruler ticks a known distance apart):
 
@@ -127,6 +127,24 @@ python -m produce_sizer measure samples/roma_tomatoes_ruler.jpg \
 
 This is a **qualitative check, not an accuracy test**. There is no caliper ground truth for these tomatoes. Roma tomatoes are typically about 5–8 cm long, so the numbers are plausible but probably high. The photo is tilted (about 40°), the fruit sits on a raised plate further back than the ruler, and a scale-only reference cannot correct perspective. What the photo does test is that the segmentation works on a real photo: Otsu on saturation, three touching tomatoes separated by crease-seeded watershed, and the colour grader calling them all "red". The left/front boundary still leaks a few millimetres.
 
+Three more photos from the same series, measured the same way (each resized to 1000 px wide;
+ruler ticks read off the image):
+
+![three more real tomato photos: Campari, Ochsenherz, Gourmato](docs/real_more_tomatoes.jpg)
+
+| Photo | Scale line (px, mm) | Items found | Measured (L × W) | Typical size of the variety |
+|---|---|---|---|---|
+| Campari | 8,672 → 968,672, 160 mm | 2 of 2 | 41 × 34 and 34 × 30 mm | 35–45 mm cocktail tomato |
+| Ochsenherz (beefsteak) | 68,683 → 930,683, 160 mm | 2 of 2 | 80 × 71 and 82 × 71 mm | 80–100 mm |
+| Gourmato | 133,410 → 868,410, 170 mm | **failed**: 6 fragments for 3 tomatoes | – | – |
+
+On the plate photos the outlines and sizes are plausible (the Campari outline includes part of the
+vine). The fruit sits higher and further back than the ruler, so these sizes are slightly low,
+and there is no caliper ground truth. The Gourmato photo is a clear failure: the pink cardboard
+tray is almost as saturated as the fruit and the sepals are large, so the saturation threshold
+and the watershed split each tomato into pieces. `--grabcut` and `--channel chroma` do not fix it.
+A learned segmenter, or a plain background as the capture protocol asks for, would.
+
 ## Limitations and next steps
 
 ### Assumptions
@@ -140,7 +158,8 @@ These are marked "untuned" in the code:
 
 - Off-axis items (> 20°) are over-estimated along the radial direction. An exact cone-tangent (sphere/ellipsoid) silhouette model would fix this.
 - Otsu assumes a plain, contrasting background. Busy backgrounds need GrabCut seeds or a learned segmenter.
-- Metric accuracy is measured on synthetic scenes only. The one real photo is tilted, has a ruler instead of a marker and no caliper ground truth, so it checks segmentation and grading, not size accuracy.
+- Metric accuracy is measured on synthetic scenes only. The four real photos are tilted, have a ruler instead of a marker and no caliper ground truth, so they check segmentation and grading, not size accuracy.
+- Saturation-based segmentation fails when the background is as colourful as the fruit (the Gourmato tray).
 - One view cannot see thickness. A second, side view (or a known item height) would give true 3-D volume.
 
 ## Project layout
