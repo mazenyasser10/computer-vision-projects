@@ -48,7 +48,9 @@ official held-out splits.
 
 | Model | Trained on | Test set | Accuracy | CPU time |
 |---|---|---|---|---|
-| SmallCNN, from scratch | AHCD | AHCD (3,360) | **97.95%** | 4 min |
+| SmallCNN, from scratch | AHCD | AHCD (3,360) | 97.95% | 4 min |
+| ResNet-18 (32×32 stem), from scratch | AHCD | AHCD (3,360) | 98.18% | 27 min |
+| **ResNet-18, ImageNet weights, fine-tuned** | AHCD | AHCD (3,360) | **98.33%** | 26 min |
 | SmallCNN, pretrained on Hijja then fine-tuned | Hijja → AHCD | AHCD (3,360) | **98.07%** | 14 + 2 min |
 | SmallCNN, from scratch | Hijja | Hijja (9,501) | **92.80%** | 14 min |
 | SmallCNN, from scratch (demo model) | AHCD + Hijja | AHCD + Hijja (12,861) | **93.81%** | 23 min |
@@ -59,7 +61,11 @@ official held-out splits.
 * Hijja is much harder than AHCD. Its letters were written by children aged 7 to 12, and it
   includes all positional forms (initial, medial, final), not just isolated letters.
 * The Hijja → AHCD transfer gain (+0.12 points) is within run-to-run noise, so this single run does not
-  show that transfer helps on AHCD from this single run.
+  show that transfer helps on AHCD.
+* **ImageNet transfer learning** gives the best isolated-letter accuracy (98.33%), but on clean
+  AHCD letters its gain over the same ResNet-18 trained from scratch (+0.15 points) is also within
+  noise. Its real benefit shows on the harder word benchmark below, where letters come out of a
+  binarize-and-segment pipeline instead of the dataset.
 * The most common errors are between letters that differ only by dots or by size:
   zain ↔ thal, zain ↔ reh, zah → tah, dad → sad, qaf ↔ feh and dal ↔ lam
   (`python scripts/evaluate.py` prints these and draws a [confusion matrix](docs/confusion_ahcd.png)).
@@ -78,11 +84,20 @@ The full pipeline must then binarize, segment, order and classify the word.
 | Model | Word accuracy | + lexicon correction | Character error rate |
 |---|---|---|---|
 | AHCD, no stroke-width augmentation | 43.7% | 85.1% | 23.4% |
-| **AHCD, with stroke-width augmentation** | **71.1%** | **92.6%** | **11.6%** |
+| AHCD, with stroke-width augmentation | 71.1% | 92.6% | 11.6% |
 | Hijja → AHCD | 67.6% | 90.4% | 13.1% |
 | AHCD + Hijja | 69.2% | 91.5% | 12.2% |
+| ResNet-18 from scratch, AHCD | 70.5% | 91.5% | 11.8% |
+| **ResNet-18, ImageNet weights, AHCD** | **77.7%** | **93.3%** | **9.0%** |
 
-Segmentation produced the right number of characters for 95.2% of words.
+The first four rows are SmallCNN. Segmentation produced the right number of characters for
+95.2% of words.
+
+* **ImageNet pretraining makes the classifier more robust to pipeline crops.** The same
+  ResNet-18 reads 77.7% of words when started from ImageNet weights and 70.5% when trained from
+  scratch, although both score about 98% on clean test letters. Generic edge and stroke filters
+  learned on ImageNet transfer better to letters that were binarized, cropped and resized by the
+  pipeline.
 
 * The biggest single improvement came from augmenting stroke width during training (random
   3×3 dilation and erosion). Binarizing a photo changes pen thickness, and the classifier
@@ -142,10 +157,19 @@ on a laptop CPU.
 
 `--arch resnet18 --imagenet` starts from torchvision's ImageNet ResNet-18. The first conv
 layer is reduced to 3×3 with a single grey channel, by summing the RGB filters and keeping
-the centre of each 7×7 kernel. Max-pool is removed for 32×32 input. **This was not trained
-here**, for two reasons: `download.pytorch.org` was not reachable from the training machine, and a
-stride-1 ResNet-18 at 32×32 runs at several minutes per epoch on 4 CPU cores. It is worth
-running on a GPU (Colab) to compare against SmallCNN.
+the centre of each 7×7 kernel. Max-pool is removed for 32×32 input. All layers are fine-tuned
+with the same schedule as SmallCNN (15 epochs, AdamW, one-cycle learning rate). On 4 CPU cores
+an epoch takes about 105 s; on a GPU it takes a few seconds.
+
+```bash
+python scripts/train.py --data ahcd --arch resnet18 --imagenet --out runs/ahcd_resnet18_imagenet.pt
+python scripts/train.py --data ahcd --arch resnet18 --out runs/ahcd_resnet18_scratch.pt   # baseline
+python scripts/word_benchmark.py --model runs/ahcd_resnet18_imagenet.pt --n 1000
+```
+
+The ResNet-18 has about 11 M parameters (SmallCNN 0.8 M) and is about 7× slower per character on CPU (3.1 ms vs 0.4 ms),
+so SmallCNN stays the default for the demo; the ImageNet model is the better choice when
+accuracy matters more than speed.
 
 ## Data and licences
 
