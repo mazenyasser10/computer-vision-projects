@@ -54,7 +54,10 @@ def paste_real_coin(canvas, cx, cy, r, crop, rng):
     coin = cv2.resize(rot, (size, size), interpolation=cv2.INTER_AREA).astype(np.float32)
     coin *= rng.uniform(0.85, 1.1)  # exposure variation
     alpha = np.zeros((size, size), np.float32)
-    cv2.circle(alpha, (size // 2, size // 2), int(r) - 1, 1.0, -1, cv2.LINE_AA)
+    # Sub-pixel disc (shift=4: coordinates in 1/16 px) of exactly radius r, so the pasted
+    # coin keeps its true diameter; an integer radius minus 1 px loses ~3 %.
+    c16 = int(round((size - 1) / 2 * 16))
+    cv2.circle(alpha, (c16, c16), int(round(r * 16)), 1.0, -1, cv2.LINE_AA, shift=4)
     alpha = cv2.GaussianBlur(alpha, (0, 0), 0.8)[..., None]
     x0, y0 = int(round(cx - size / 2)), int(round(cy - size / 2))
     roi = canvas[y0:y0 + size, x0:x0 + size].astype(np.float32)

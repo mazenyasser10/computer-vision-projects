@@ -75,36 +75,39 @@ with a marker, lighting and noise (see [Data and licences](#data-and-licences)).
 
 | Set | Method | Detection P / R | Denomination acc. | Exact total |
 |-----|--------|-----------------|-------------------|-------------|
-| 40 scenes, real coin crops, accurate marker | size only | 1.00 / 0.97 | 0.789 | 9/40 |
-| | size + colour | 1.00 / 0.97 | **0.960** | **25/40** |
-| 40 scenes, real coin crops, marker scale ±6% | size only | 1.00 / 0.96 | 0.630 | 9/40 |
-| | size + colour | 1.00 / 0.96 | **0.899** | **16/40** |
+| 40 scenes, real coin crops, accurate marker | size only | 1.00 / 0.99 | **0.986** | 31/40 |
+| | size + colour | 1.00 / 0.99 | 0.983 | **33/40** |
+| 40 scenes, real coin crops, marker scale ±6% | size only | 1.00 / 0.98 | 0.753 | 11/40 |
+| | size + colour | 1.00 / 0.98 | **0.947** | **27/40** |
 
 ![Scene built from real coin photos and the counter's output](docs/real_crops_example.jpg)
 
-*One of the real-crop scenes (left) and the result (right). Of 12 coins, one 1 EGP is read as
-50 PT and the 50 PT at the right edge is missed, so the total is 3.65 EGP instead of 4.65 EGP.
+*One of the real-crop scenes (left) and the result (right), with the colour check on. All 15
+coins are found, but two of the three 25 PT coins are read as 10 PT (both are silver and differ by
+2 mm), so the total is 7.45 EGP instead of 7.75 EGP.
 Coin images: Wikimedia Commons, CC BY-SA 3.0/4.0 (authors listed in `samples/real_manifest.json`);
 this figure is shared under CC BY-SA 4.0.*
 
 ![Another real-crop scene where every coin is read correctly](docs/real_crops_correct.jpg)
 
-*A scene where all 15 coins are read correctly (5 × 10 PT, 3 × 25 PT, 1 × 50 PT, 6 × 1 EGP =
-7.75 EGP), on a blue background. 25 of the 40 scenes come out exactly right like this one. Same
+*A scene where all 15 coins are read correctly (5 × 10 PT, 2 × 25 PT, 3 × 50 PT, 5 × 1 EGP =
+7.50 EGP), including two touching 50 PT coins. 33 of the 40 scenes come out exactly right like
+this one. Same
 image sources and licence as above.*
 
 What the two tables show:
 
 - With synthetic coins and an accurate marker, size alone almost always works.
-- **Real coins are measured about 3 % too small** (median measured/true diameter 0.97). Real coin
-  faces have no dark drawn rim, and the radius refinement locks onto a softer edge just inside the
-  true one. Neighbouring denominations differ by only 2 mm (about 9 %), so a 3 % bias pushes many
-  coins into the next smaller class: size-only accuracy drops to 0.79.
-- **The colour check recovers most of it** (0.79 → 0.96 with an accurate marker, 0.63 → 0.90 with a
-  ±6 % marker error), because the remaining confusions are between a silver and a gold coin
-  (25 PT vs 50 PT, 50 PT vs 1 EGP). The leftover errors are 10 PT ↔ 25 PT, which are both silver.
-- Exact totals are much lower than coin accuracy, because one wrong coin out of 10–12 spoils the
-  total. Fully real overhead photos with glare, worn coins and real shadows would be harder still.
+- **Real coin crops are measured as accurately as synthetic ones** when the marker is right:
+  size alone gets 0.986, and colour adds nothing there. The remaining errors are a few coins missed
+  by the detector and some 25 PT coins read as 10 PT.
+- **A mis-scaled marker is where colour matters** (0.75 → 0.95 with a ±6 % marker error).
+  Neighbouring denominations differ by only 2 mm (about 9 %), so a 6 % scale error pushes many coins
+  into the next class by size, and most of those confusions are between a silver and a gold coin
+  (25 PT vs 50 PT, 50 PT vs 1 EGP), which colour separates. The leftover errors are mostly
+  10 PT ↔ 25 PT, which are both silver.
+- Exact totals are lower than coin accuracy, because one wrong or missed coin out of 10–15 spoils
+  the total. Fully real overhead photos with glare, worn coins and real shadows would be harder still.
 
 ## How to run
 
@@ -185,8 +188,8 @@ python evaluate.py data/synthetic_hard
   overhead photos of mixed Egyptian coins with a scale reference exists, so the real-data rows
   paste real coin crops into rendered scenes. Real glare, shadows and wear are therefore only
   partly tested.
-- Diameters on real coin faces come out about 3 % small. A per-denomination correction fitted
-  on labelled photos, or an edge search that looks for the outer rim, would remove the bias.
+- 10 PT and 25 PT are both silver, so the colour check cannot separate them; a wrong marker scale
+  confuses them. Texture or relief features (see below) would be needed.
 - Assumes an overhead view. Strong tilt makes coins elliptical, and HoughCircles misses them.
 - Stacked or overlapping coins are not handled (only touching ones are).
 - The background must be plain, and colour-only separation needs neutral-ish lighting. The marker
