@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Regenerate the README figures in docs/ (synthetic scene + CC0 real photo)."""
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import cv2
@@ -66,9 +68,28 @@ def real_figure(out, data):
     cv2.imwrite(str(out / "real_capital_one_manual.jpg"), fig, [cv2.IMWRITE_JPEG_QUALITY, 85])
 
 
+def play_figures(out, seed=1):
+    """Heatmaps / trails / stats summary, the on-floor overlay and a GIF of a
+    simulated possession (track_play.py --synthetic)."""
+    tmp = Path("outputs/play_fig")
+    subprocess.run([sys.executable, "track_play.py", "--synthetic", str(seed), "--out", str(tmp)], check=True)
+    rd = lambda n: cv2.imread(str(tmp / f"{n}.jpg"))
+    a, b, c, st = rd("heatmap_attack"), rd("heatmap_defence"), rd("trails_passes"), rd("stats")
+    st = cv2.copyMakeBorder(st, 0, c.shape[0] - st.shape[0], 0, c.shape[1] - st.shape[1],
+                            cv2.BORDER_CONSTANT, value=(28, 24, 22))
+    fig = np.vstack([np.hstack([a, b]), np.hstack([c, st])])
+    cv2.imwrite(str(out / "play_heatmaps.jpg"), fit_w(fig, 1400), [cv2.IMWRITE_JPEG_QUALITY, 85])
+    cv2.imwrite(str(out / "play_broadcast.jpg"), fit_w(rd("broadcast_overlay"), 960),
+                [cv2.IMWRITE_JPEG_QUALITY, 85])
+    pal = "fps=8,scale=720:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "3", "-t", "16", "-i", str(tmp / "play.mp4"),
+                    "-vf", pal, str(out / "play.gif")], check=True)
+
+
 if __name__ == "__main__":
     out = Path("docs")
     out.mkdir(exist_ok=True)
     synthetic_figure(out)
     real_figure(out, "data/real")
+    play_figures(out)
     print("figures written to docs/")

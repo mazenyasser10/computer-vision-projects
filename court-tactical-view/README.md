@@ -7,6 +7,13 @@ line markings, fit them to a metric court template, and warp the view into a
 top-down "tactical board". Stretch goal: click players or the ball and see
 them projected onto the board in metres.
 
+Extension: from a short clip filmed by a fixed camera, track all ten players
+and the ball and draw TV-style analysis graphics on the tactical board: team
+heatmaps, movement trails, a numbered pass map, distance and speed per player,
+and a heatmap painted onto the floor of the camera view under the players.
+
+![tracked possession: camera view with floor trails, live board with heatmap](docs/play.gif)
+
 ![pipeline on a synthetic scene](docs/pipeline_synthetic.jpg)
 
 ## Pipeline
@@ -93,6 +100,62 @@ segmentation on cluttered real courts. Manual calibration from four
 clicked points works on every real photo where the corners are visible.
 Improvements are listed under Limitations and next steps.
 
+## Player heatmaps, movement trails and pass map
+
+`track_play.py` turns a clip from a fixed camera into analysis graphics on
+the court diagram.
+
+| Step | Where | What it does |
+|---|---|---|
+| Clean plate | `courtview/tracking.py` | per-pixel median of 25 frames spread over the clip: the players move, the court does not, so the median is an empty court |
+| Court calibration | `courtview/pipeline.py` | the automatic line fit above runs on the clean plate, where no players hide the lines (or `--corners` for manual) |
+| Team colours | `courtview/tracking.py` | k-means (k = 3) on foreground pixels in Lab; the two largest clusters are the kits. Pixels are labelled by chroma (a\*, b\*) only, since lightness changes across the arena. Labelling pixels rather than blobs splits a defender standing in front of an attacker into two detections |
+| Detection | `courtview/tracking.py` | foreground (colour difference to the plate) per team, connected components, foot point = bottom centre of each blob, mapped to metres with H<sup>-1</sup> |
+| Tracking | `courtview/tracking.py` | one constant-velocity track per player, greedy nearest-neighbour matching in metres with a 1.2 m gate; tracks coast through occlusions, and when two team mates merge into one blob the unmatched track shares that detection |
+| Ball, holder, passes | `courtview/tracking.py` | ball = largest orange foreground blob; holder = the attacker whose silhouette contains it for at least 3 frames; a pass = holder changes after the ball was free for at least 2 frames and travelled at least 2.5 m |
+| Graphics | `courtview/analytics.py` | Gaussian-smoothed occupancy (1.1 m) on the board with the inferno colour map; trails that fade from old to recent; dashed numbered pass arrows; distance, mean speed and 95th-percentile speed per player; the heatmap and trails warped into the camera image with H, with the players kept on top |
+
+![heatmaps, trails + pass map, running stats](docs/play_heatmaps.jpg)
+
+![heatmap and recent trails painted on the floor of the camera view](docs/play_broadcast.jpg)
+
+### Test clips
+
+No openly licensed fixed-camera game footage with ground truth was available,
+so `courtview/play.py` simulates possessions with exact ground truth: the
+attack brings the ball up, spreads to spots around the basket, sways around
+them, cuts to the rim and refills, passes and shoots; each defender stays
+between their man and the basket and sags off away from the ball. The frames are
+rendered through a camera high in the stands with the same floor, crowd,
+lighting and noise model as the photo scenes above. Each seed changes the
+camera, floor and play.
+
+### Accuracy (`python evaluate_tracking.py --seeds 8`)
+
+20 s possessions at 10 fps, court calibrated automatically on the clean plate
+of each clip, mean over 8 seeds:
+
+| Measure | Result |
+|---|---|
+| Court calibration error | 0.03 m |
+| Player position error, median / 95th percentile | 0.16 m / 0.90 m |
+| Frames where a track follows its own player (< 0.75 m) | 80% (61-86% per clip) |
+| Ball holder correct per frame | 74% |
+| Passes found (right passer and receiver, within 1 s) | 25 of 50 (50%) |
+| Pass detections that are correct | 25 of 38 (66%) |
+| Distance covered per player, median error | 7% |
+
+What this means for the graphics: the team heatmaps do not depend on which
+track is which player, so they are reliable (median position error 0.16 m
+against 1.1 m of smoothing). The per-player trails and stats are right for
+about 80% of the time; when two team mates cross, their tracks can swap, and
+the rest of both trails is then drawn under the wrong number. Passes are the
+weakest part: a short pass between two overlapping players looks like a
+hand-over and is not counted, and an identity swap near the ball can add a
+false one. The figures above are from seed 1, one of the cleaner clips
+(86% identity, 4 of 5 passes found); seed 0 is the hardest (61% identity, 1
+of 7 passes).
+
 ## How to run
 
 ```bash
@@ -106,7 +169,12 @@ python court_view.py data/synthetic/basketball_full_0000.jpg --court basketball
 python download_samples.py
 python evaluate_real.py                  # overlays + tactical views in outputs/real/
 
-# 3) any other photo
+# 3) player heatmaps, trails and pass map on a simulated possession
+python track_play.py --synthetic 1      # outputs/play/: heatmaps, trails, stats, overlay, play.mp4
+python evaluate_tracking.py --seeds 8   # accuracy against ground truth
+python track_play.py my_clip.mp4 --court basketball   # a clip from a fixed camera
+
+# 4) any other photo
 python court_view.py my_court.jpg --court futsal --floor-point 640,600 --click
 python court_view.py my_court.jpg --court basketball \
     --corners "40,610;1240,600;905,300;300,305" --points "512,440;730,388" --labels "A,B"
@@ -156,9 +224,13 @@ each file page has the full terms.
   for logos and wood grain.
 * Use the centre circle / free-throw circles (ellipse fits) so half-court
   views with only one transverse line can be solved.
-* Track H over video frames instead of solving each frame from scratch.
-* Detect players automatically (a person detector's bottom-centre point)
-  instead of clicking.
+* Handle a panning broadcast camera: track H from frame to frame instead of
+  assuming a fixed camera with one clean plate.
+* Replace colour blobs with a person detector (bottom-centre of each box) and
+  add appearance features (jersey numbers) to the tracker, which would cut
+  the identity swaps between team mates.
+* Detect passes from the ball's own trajectory (a Kalman filter on the ball)
+  instead of from holder changes only.
 
 ### Limitations
 
@@ -168,6 +240,10 @@ each file page has the full terms.
 * Court dimensions are the standard FIBA/NBA/FIFA-futsal ones, simplified
   (no restricted-area arcs, no futsal substitution zones). Non-standard
   courts need the template adjusted in `courtview/templates.py`.
+* The heatmap/tracking extension is measured on simulated clips only. It
+  assumes a fixed camera, players visible as solid team colours, and an
+  orange ball; real footage with a moving camera, referees in other colours
+  or shadows on the floor would need the changes listed above.
 * Auto-mode thresholds were tuned on the synthetic renderer and the ten
   real photos above, so the real-photo result is not on held-out data.
 
@@ -180,6 +256,8 @@ court-tactical-view/
 ├── evaluate.py            # accuracy on synthetic scenes
 ├── download_samples.py    # fetch the Wikimedia Commons photos
 ├── evaluate_real.py       # run on the real photos, compare with hand annotation
+├── track_play.py          # clip -> tracked players -> heatmaps, trails, pass map, stats
+├── evaluate_tracking.py   # tracking / pass accuracy on simulated possessions
 ├── make_figures.py        # regenerate docs/ figures
 ├── courtview/
 │   ├── templates.py       # FIBA / NBA / futsal court models in metres
@@ -187,8 +265,11 @@ court-tactical-view/
 │   ├── calibrate.py       # hypotheses, scoring, ICP refinement, error metric
 │   ├── synth.py           # camera model + synthetic scene renderer
 │   ├── render.py          # overlays, warps, tactical board
+│   ├── play.py            # simulated possession + its camera frames
+│   ├── tracking.py        # clean plate, team colours, detection, tracking, passes
+│   ├── analytics.py       # heatmaps, trails, pass arrows, stats, floor overlay
 │   └── pipeline.py        # glue used by the CLIs
 ├── samples/real_images.json
-├── docs/                  # README figures (synthetic + CC0 photo only)
-└── tests/test_pipeline.py # pytest -q tests
+├── docs/                  # README figures (synthetic scenes, simulated play, CC0 photo)
+└── tests/                 # pytest -q tests
 ```
