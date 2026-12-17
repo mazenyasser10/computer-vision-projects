@@ -1,6 +1,8 @@
 # Egyptian Coin Counter & Sorter
 
 Count and classify scattered Egyptian coins from a single overhead photo, then add up their value.
+The total can also be shown in US dollars and euros, and a timed "count your change" game pits a
+player against the counter.
 CSE381 Computer Vision, Project 4 (Tier 1).
 
 ![Synthetic demo: input on the left, result on the right](docs/demo.jpg)
@@ -123,6 +125,10 @@ python count_coins.py photo.jpg --marker-mm 40
 python count_coins.py photos/ --out outputs/
 python count_coins.py photo.jpg --px-per-mm 4.2   # no marker, scale already known
 python count_coins.py photo.jpg --no-color        # size-only baseline
+python count_coins.py photo.jpg --convert USD,EUR # also give the total in dollars and euros
+
+# 3. Play the change-counting game.
+python change_game.py
 ```
 
 Each image gets `outputs/<name>_annotated.jpg` and `outputs/<name>_result.json` (per-coin
@@ -133,6 +139,60 @@ diameter, colour and denomination, counts and total).
 ```bash
 python -m pytest -q tests
 ```
+
+## Currency conversion and the "count your change" game
+
+Two additions build on the counter's output.
+
+### EGP total in dollars and euros
+
+`--convert USD,EUR` adds the total in other currencies to the printout and to the JSON result:
+
+```
+photo.jpg: 15 coins (6 x 10 PT, 2 x 25 PT, 3 x 50 PT, 4 x 1 EGP) = 6.60 EGP = $0.12 USD = €0.11 EUR
+```
+
+`coin_counter/currency.py` gets the rates in this order:
+
+1. rates saved on disk in the last 24 hours (`~/.cache/egyptian-coin-counter/rates.json`)
+2. a live request to the free ExchangeRate-API endpoint (`open.er-api.com`, no key), which is
+   then saved to that file
+3. older saved rates, if the network is down
+4. rates built into the code (1 USD = 54.28 EGP, 1 EUR = 57.95 EGP, from exchange-rates.org on
+   2026-12-17)
+
+The output always says which source was used and how old the rates are. `--offline-rates` skips
+the network. The tests cover all four paths with a fake network, so they run offline.
+
+### Count your change
+
+![A round of the game: the shop counter (left) and the reveal with the counter's reading (right)](docs/change_game.jpg)
+
+`change_game.py` turns the pipeline into a game. Each round is a shop scene: you buy something
+(koshary, a metro ticket, a cup of tea at the ahwa...), pay with a banknote, and the cashier puts
+your change on the counter. Before the timer runs out you type how much is on the table and
+whether you got the right change. About a third of the cashiers are dishonest and keep back
+25 PT, 50 PT or 1 EGP, so you have to work out what you were owed from the price as well.
+
+- **Scoring:** 100 points for the exact amount, up to 50 for speed, and 50 for calling the
+  cashier honest or dishonest correctly. Late answers score nothing.
+- **The rival:** the coin counter reads the same image and plays every round. It answers in
+  well under a second, so it gets no speed bonus. Its reading and annotated image are shown after
+  each round, so the game also shows when the computer vision gets a coin wrong.
+- **Levels:** easy (3–6 coins, 20 s), medium (6–10 coins, 25 s), hard (10–15 coins, 30 s).
+- **Scenes:** new synthetic scenes are drawn for each round. `--scenes data/real_composites`
+  plays on the scenes built from real coin photos instead, which are harder for both players.
+- The amount on the table is also shown in USD and EUR.
+
+```bash
+python change_game.py                         # 5 rounds, medium
+python change_game.py --level hard --rounds 8
+python change_game.py --scenes data/real_composites
+python change_game.py --no-window             # no GUI: each round is saved as a JPEG to open
+```
+
+The rules (story, short-changing, scoring, answer parsing such as `7,50` or `750 pt`) are in
+`coin_counter/game.py` and are tested separately from the terminal interface.
 
 ## Data and licences
 
@@ -204,7 +264,10 @@ coin_counter/
   calibration.py   # ArUco px/mm calibration
   denominations.py # coin table: diameters, colours, values
   pipeline.py      # detection, radius refinement, colour check, classification, annotation
+  currency.py      # EGP -> USD/EUR with live rate, disk cache and offline fallback
+  game.py          # rules and scoring of the "count your change" game
 count_coins.py     # CLI
+change_game.py     # the game
 evaluate.py        # metrics vs ground truth, size-only vs size+colour
 tools/make_marker.py, tools/make_synthetic.py
 tools/download_real_samples.py, tools/make_real_composites.py
