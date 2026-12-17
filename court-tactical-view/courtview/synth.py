@@ -62,14 +62,11 @@ def _stands_background(rng, size):
     return cv2.GaussianBlur(bg, (0, 0), 1.5)
 
 
-def render_scene(template, seed=0, img_size=(1280, 720), view="full",
-                 n_players=8, noise=6.0):
-    """Return (image_bgr, H_true, players) where players is a list of dicts
-    with 'court_xy' (metres), 'foot_px' (pixels) and 'team'."""
-    rng = np.random.default_rng(seed)
-    P, H = random_camera(template, rng, img_size, view)
-    w, h = img_size
+def render_background(template, H, rng, img_size=(1280, 720)):
+    """Floor (wood texture + markings) seen through H, over a crowd background.
 
+    Returned as float32 so callers can keep compositing before quantising.
+    """
     margin = 4.0
     ppm = 40
     canvas, S = draw_template(template, ppm=ppm, margin=margin, line_px=3,
@@ -85,6 +82,17 @@ def render_scene(template, seed=0, img_size=(1280, 720), view="full",
     img = _stands_background(rng, img_size)
     m = (mask[..., None] / 255.0).astype(np.float32)
     img = img * (1 - m) + floor.astype(np.float32) * m
+    return img
+
+
+def render_scene(template, seed=0, img_size=(1280, 720), view="full",
+                 n_players=8, noise=6.0):
+    """Return (image_bgr, H_true, players) where players is a list of dicts
+    with 'court_xy' (metres), 'foot_px' (pixels) and 'team'."""
+    rng = np.random.default_rng(seed)
+    P, H = random_camera(template, rng, img_size, view)
+    w, h = img_size
+    img = render_background(template, H, rng, img_size)
 
     # players: coloured ellipses standing on the floor
     teams = [rng.uniform(0, 255, 3), rng.uniform(0, 255, 3)]
