@@ -1,6 +1,6 @@
 """Synthetic test footage with ground-truth poses.
 
-Until real campus footage exists, we render a virtual "exhibit wall" with
+We render a virtual "exhibit wall" with
 markers on it and fly a pinhole camera past it. Because we choose the camera
 pose, we know the true marker pose in every frame, which lets us *measure*
 pose accuracy (something real footage can't give you without a mocap rig).

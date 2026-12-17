@@ -1,6 +1,6 @@
 """Synthetic filled sheets + phone-photo simulation.
 
-Used for development and tests until real, volunteer-filled sheets exist.
+Used for development, tests and the main benchmark, since real photos of this template do not exist publicly.
 Every generated image comes with a ground-truth JSON."""
 
 from __future__ import annotations
