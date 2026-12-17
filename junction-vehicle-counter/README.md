@@ -1,6 +1,6 @@
 # Cairo Junction Vehicle Counter & Classifier
 
-CSE381 capstone catalogue, **project 16**. From one fixed camera over a junction, count the
+CSE381 capstone catalog, **project 16**. From one fixed camera over a junction, count the
 vehicles that cross virtual lines on each approach and tell cars, buses, trucks and motorcycles
 apart, with a per-line, per-direction, per-class tally. Stretch goal: a rough speed for each
 vehicle from its displacement on a calibrated ground plane.

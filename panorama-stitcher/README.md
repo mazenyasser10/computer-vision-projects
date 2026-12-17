@@ -2,6 +2,8 @@
 
 CSE381 Computer Vision, Project 3 (Tier 1). Stitches a series of overlapping photos of an Egyptian landmark or the MSA campus into one wide panorama, using classical feature-based geometry rather than `cv2.Stitcher`.
 
+![Six hand-held photos of a harbour stitched into one cylindrical panorama](docs/boat_panorama.jpg)
+
 ## Pipeline
 
 | Step | What happens | Where |
@@ -31,7 +33,7 @@ Works for **N ≥ 2 images in any order**: file names and input order are ignore
 
 *The `boat` set (6 hand-held photos, OpenCV test data), stitched with `--cylindrical auto --crop` and multi-band blending. The order was found automatically.*
 
-The boat set spans more than 180°, so planar mode refuses it with a clear message (the canvas would be ~23k × 8k px) and suggests `--cylindrical auto`. That is a good point to discuss in the report.
+The boat set spans more than 180°, so planar mode refuses it with a clear message (the canvas would be ~23k × 8k px) and suggests `--cylindrical auto`, because a flat projection cannot represent a view that wide.
 
 ## How to run
 

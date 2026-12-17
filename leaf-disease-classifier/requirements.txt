@@ -7,5 +7,6 @@ torch>=2.2
 torchvision>=0.17
 timm>=0.9
 pillow>=10.0
+pytest>=7.0       # tests
 # optional, only for the web demo (app.py)
 gradio>=4.0

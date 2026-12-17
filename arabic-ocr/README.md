@@ -126,6 +126,9 @@ python scripts/train.py --data ahcd hijja --out runs/combined.pt
 python scripts/evaluate.py --model runs/ahcd_scratch.pt --data ahcd
 python scripts/word_benchmark.py --model runs/ahcd_scratch.pt --n 1000
 python scripts/read_image.py samples/*.png --model runs/combined.pt --lexicon lexicon.txt
+
+# unit tests (no datasets needed)
+python -m pytest -q tests        # 8 tests, a few seconds
 ```
 
 `read_image.py` writes an annotated image, the binarized mask and a sheet of the 32×32
@@ -199,6 +202,7 @@ arabic-ocr/
 │   ├── train.py / evaluate.py
 │   ├── word_benchmark.py    # synthetic word benchmark
 │   └── read_image.py        # read a photo of a word
+├── tests/                   # segmentation, model and reader tests
 ├── lexicon.txt
 └── docs/                    # annotated demo images
 ```

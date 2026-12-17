@@ -3,3 +3,4 @@ opencv-python-headless>=4.8
 torch>=2.1
 torchvision>=0.16
 matplotlib>=3.7
+pytest>=7.0       # tests

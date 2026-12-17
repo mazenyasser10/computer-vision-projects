@@ -1,6 +1,6 @@
 # Smart Parking Occupancy Counter
 
-CSE381 capstone catalogue, **project 7** (Tier 2). From one fixed overhead or angled camera,
+CSE381 capstone catalog, **project 7** (Tier 2). From one fixed overhead or angled camera,
 report which marked parking bays are occupied, and log occupancy over a day.
 
 Classical computer vision only (OpenCV + NumPy): no neural network, no training set, every

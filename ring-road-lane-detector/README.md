@@ -1,6 +1,6 @@
 # Ring-Road Lane & Vehicle-Edge Detector
 
-CSE381 capstone brief #2. A **classical, explainable** lane-marking detector for Cairo Ring-Road-style
+CSE381 Computer Vision, capstone catalog **Project 2**. A **classical, explainable** lane-marking detector for Cairo Ring-Road-style
 dashcam footage: every step is a plain OpenCV operation with a named parameter, so a reviewer (or a
 regulator) can audit it line by line. No neural network, no trained weights.
 

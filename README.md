@@ -1,6 +1,6 @@
 # Computer Vision Projects
 
-Eighteen computer vision projects built for **CSE381 Computer Vision** (capstone catalog). Each one is a self-contained Python project in its own folder, with its own README, dependencies, data scripts and, where relevant, tests.
+Eighteen computer vision projects built for **CSE381 Computer Vision** (capstone catalog). Each one is a self-contained Python project in its own folder, with its own README, dependencies, data scripts and tests.
 
 ## Projects
 
@@ -33,7 +33,7 @@ Every project is independent. Use a separate virtual environment per project:
 cd <project-folder>
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m pytest            # in projects that have a tests/ folder
+python -m pytest            # every project has a tests/ folder
 ```
 
 Then follow the **How to run** section of that project's README.

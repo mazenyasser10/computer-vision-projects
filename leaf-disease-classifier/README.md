@@ -115,6 +115,9 @@ python predict.py samples/*.jpg path/to/leaf.jpg
 # upload a photo or click one of the sample photos
 python app.py
 python scripts/smoke_test_app.py   # headless check: starts app.py, sends a photo, stops it
+
+# unit tests (no datasets needed)
+python -m pytest -q tests          # 6 tests, a few seconds
 ```
 
 `scripts/make_samples.py` regenerates `samples/` and the class contact sheet.
@@ -162,5 +165,6 @@ leaf-disease-classifier/
 ├── predict.py          # diagnose new photos
 ├── app.py              # optional web demo
 ├── results/            # metrics JSON and confusion matrices
+├── tests/              # features, classes and metrics tests
 └── samples/            # demo photos (see SOURCES.md)
 ```

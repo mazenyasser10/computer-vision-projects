@@ -14,7 +14,7 @@ Arabic).
 
 *Top two rows: synthetic inputs (input, edge map, corners, rectified,
 enhanced). Bottom: a real phone photo from the SmartDoc 2015 dataset
-(Burie et al., ICDAR 2015, CC BY 4.0). See [Data](#data).*
+(Burie et al., ICDAR 2015, CC BY 4.0). See [Data and licences](#data-and-licences).*
 
 ## Pipeline
 

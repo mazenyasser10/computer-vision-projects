@@ -182,7 +182,7 @@ the license for each set. No downloaded photos are committed.
 | Set | What | Author and license | Used |
 |-----|------|--------------------|------|
 | `memorial` | Stanford Memorial Church: bright skylight and stained glass, dark nave. 8 exposures, 2 EV apart, 1/512 s to 32 s | Paul Debevec, from the 1997 HDR paper, fetched from OpenCV's `opencv_extra` test data. For research and teaching only, not an open license, so do not redistribute | Results above |
-| `horse-stable` | Horse stable, 3 handheld frames 1 EV apart (1/160, 1/80 and 1/40 s) | Nevit Dilmen, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stable_P1000984.JPG), CC BY-SA 3.0 | Not in the results: Wikimedia rate-limits automated downloads from shared cloud machines (HTTP 429), so it could not be fetched for this report. The script fetches it from an ordinary connection |
+| `horse-stable` | Horse stable, 3 handheld frames 1 EV apart (1/160, 1/80 and 1/40 s) | Nevit Dilmen, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stable_P1000984.JPG), CC BY-SA 3.0 | Not in the results: Wikimedia rate-limited the automated download (HTTP 429), so it could not be fetched for this report. The script fetches it from an ordinary connection |
 
 The synthetic desert bracket is rendered by the code, so it has no licence restrictions.
 
