@@ -46,9 +46,10 @@ which were collected from the internet and cover 8 of the 10 classes.
 |---|---|---|---|---|
 | Classical: colour/texture + kNN (k=1, picked on val) | 77.5 % | 0.772 | 21.7 % | 0.171 |
 | Classical: same features + RBF-SVM (extra, not in brief) | 88.3 % | 0.883 | 14.5 % | 0.116 |
-| **CNN: frozen MobileNetV3 + linear head** | **92.3 %** | **0.923** | **27.5 %** | **0.259** |
+| **CNN: frozen MobileNetV3 + linear head** | **92.3 %** | **0.923** | 27.5 % | 0.259 |
+| CNN, same head, + 672 real field photos (PlantDoc train split) | 91.0 % | 0.909 | **47.8 %** | **0.449** |
 
-**Accuracy delta (CNN − kNN baseline): +14.8 points on PlantVillage, +5.8 points on real photos.**
+**Accuracy delta (CNN − kNN baseline, both trained on PlantVillage only): +14.8 points on PlantVillage, +5.8 points on real photos.**
 
 What this honestly shows:
 
@@ -57,10 +58,17 @@ What this honestly shows:
   1200 training images. Most of its remaining errors are between the spotty fungal
   diseases (early blight, target spot, septoria, leaf mold); see
   [the confusion matrix](results/cnn_plantvillage_test_confusion.png).
-- **Neither model works on real field photos.** PlantDoc images have cluttered
+- **Models trained only on PlantVillage fail on real field photos.** PlantDoc images have cluttered
   backgrounds, many leaves, shadows and different cameras; accuracy collapses to
   15 to 28 % (chance is about 10 %). This is the well-known PlantVillage domain-gap
   problem, and the main thing to fix for a farmer-facing app.
+- **Real field photos in training close part of the gap.** Adding the tomato part of the
+  PlantDoc *train* split (672 internet photos of leaves in fields and gardens; 3 files that
+  also appear in the PlantDoc test split were removed first) to the 1200 PlantVillage images
+  raises real-world accuracy from 27.5 % to **47.8 %** (macro-F1 0.26 → 0.45), at a cost of
+  1.3 points on PlantVillage. Everything else (frozen backbone, head, augmentation, model
+  selection on PlantVillage validation) is unchanged. `train_cnn.py --extra-train
+  data/plantdoc_train --tag cnn_mixed` reproduces it; results are in `results/cnn_mixed_*`.
 - Caveats: the test set is small (40 images per class, so about ±2 to 4 points of noise),
   only one seed was run, and PlantVillage contains several photos of the same leaf, so
   random splits can overstate accuracy a little.
@@ -92,13 +100,15 @@ pip install -r requirements.txt
 # data (not committed; lands in data/)
 python scripts/download_plantvillage.py --per-class 200   # 0 = all ~18k tomato images
 python scripts/download_plantdoc.py                       # 69 real-world test photos
+python scripts/download_plantdoc.py --split train --out data/plantdoc_train   # 675 real-world training photos
 python scripts/make_splits.py
 
 # train + evaluate (writes models/ and results/)
 python train_classical.py --svm
 python train_cnn.py
+python train_cnn.py --extra-train data/plantdoc_train --tag cnn_mixed   # + real field photos
 
-# diagnose your own photos
+# diagnose new photos
 python predict.py samples/*.jpg path/to/leaf.jpg
 
 # optional web demo (stretch goal): open http://127.0.0.1:7860,
@@ -118,23 +128,21 @@ Model files go to `models/` and are not committed.
   shared under the same license.
 - **PlantDoc** (Singh et al., CoDS-COMAD 2020),
   [pratikkayal/PlantDoc-Dataset](https://github.com/pratikkayal/PlantDoc-Dataset),
-  CC BY 4.0. Photos collected from the internet; the 8 images in `samples/` come from it.
+  CC BY 4.0. Photos collected from the internet. The 69-image tomato test split is the
+  real-world test set, the train split is used for the `cnn_mixed` model, and the 8 images
+  in `samples/` come from it.
 - MobileNetV3 ImageNet weights from the `timm` project (Apache 2.0).
-
-## What to capture yourself
-
-The brief asks for some self-captured local leaves for realism. Suggested set:
-
-- **40–80 tomato leaf photos** from Egyptian fields, greenhouses or markets: healthy leaves plus whatever diseases you find (early/late blight and leaf mould are common). Phone camera, one leaf filling most of the frame, natural light, real backgrounds (not on white paper).
-- Label each photo by folder (`healthy/`, `early_blight/`, ...) using the class names in `leafcls/classes.py`. If you are unsure of a disease, ask an agronomist or leave it out.
-- Run `python predict.py` on them and report accuracy separately from PlantVillage and PlantDoc.
 
 ## Limitations and next steps
 
-- Close the domain gap: train on PlantDoc's train split plus PlantVillage, add
-  background-replacement augmentation, or unfreeze the last backbone blocks.
-- Collect self-captured leaves from Egyptian fields/markets (the brief's "realism" ask)
-  and report accuracy on them separately.
+- Real-world accuracy is still under 50 %. Next steps: background-replacement
+  augmentation, unfreezing the last backbone blocks, and validating on held-out field
+  photos instead of PlantVillage.
+- The real photos come from PlantDoc (internet images, mostly from outside Egypt); no
+  openly licensed set of tomato leaves from Egyptian fields was available, so local
+  accuracy is untested.
+- The demo (`predict.py`, `app.py`) uses the PlantVillage-only model, so its outputs
+  above match the main results row.
 - Use all ~18k tomato images and several seeds; report mean ± std.
 - Deploy `app.py` as a Hugging Face Space. It runs and answers requests locally
   (`scripts/smoke_test_app.py`); a Space also needs the two files in `models/` uploaded with it.
@@ -151,7 +159,7 @@ leaf-disease-classifier/
 │   └── evaluate.py     # metrics and confusion matrices
 ├── scripts/            # download PlantVillage / PlantDoc, make splits and samples
 ├── train_classical.py / train_cnn.py
-├── predict.py          # diagnose your own photos
+├── predict.py          # diagnose new photos
 ├── app.py              # optional web demo
 ├── results/            # metrics JSON and confusion matrices
 └── samples/            # demo photos (see SOURCES.md)

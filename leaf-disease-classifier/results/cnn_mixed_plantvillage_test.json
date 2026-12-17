@@ -1,0 +1,6 @@
+{
+ "name": "cnn_mixed_plantvillage_test",
+ "n": 400,
+ "accuracy": 0.91,
+ "macro_f1": 0.9091
+}

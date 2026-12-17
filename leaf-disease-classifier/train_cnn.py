@@ -6,12 +6,16 @@ cached 1280-d embeddings. That makes CPU training take a few minutes.
 
     python train_cnn.py --aug-copies 4 --epochs 150
 
-Writes models/cnn_head.pt and results/cnn_*.json/png.
+    # also train on real field photos (PlantDoc train split, class folders)
+    python train_cnn.py --extra-train data/plantdoc_train --tag cnn_mixed
+
+Writes models/<tag>_head.pt and results/<tag>_*.json/png (tag defaults to "cnn").
 """
 from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -45,6 +49,9 @@ def main():
     ap.add_argument("--epochs", type=int, default=150)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--extra-train", default=None,
+                    help="extra training images in class folders, e.g. data/plantdoc_train")
+    ap.add_argument("--tag", default="cnn", help="prefix for result and model file names")
     args = ap.parse_args()
     torch.manual_seed(args.seed)
     torch.set_num_threads(max(1, torch.get_num_threads()))
@@ -53,6 +60,17 @@ def main():
     backbone = load_backbone()
 
     tr_paths, ytr = sp["train"]
+    if args.extra_train:
+        ex_paths, ex_y = list_images(args.extra_train)
+        # PlantDoc's train and test splits share a few identical files: never train on a test image
+        md5 = lambda p: hashlib.md5(Path(p).read_bytes()).hexdigest()
+        test_hashes = {md5(p) for p in list_images(args.plantdoc)[0]}
+        keep = [i for i, p in enumerate(ex_paths) if md5(p) not in test_hashes]
+        print(f"adding {len(keep)} extra training images from {args.extra_train} "
+              f"({len(ex_paths) - len(keep)} duplicates of test images dropped)")
+        ex_paths, ex_y = [ex_paths[i] for i in keep], np.asarray(ex_y)[keep]
+        tr_paths = list(tr_paths) + list(ex_paths)
+        ytr = np.concatenate([np.asarray(ytr), np.asarray(ex_y)])
     Xtr = [embed(backbone, tr_paths, eval_tf)]
     for _ in range(args.aug_copies):
         Xtr.append(embed(backbone, tr_paths, train_tf))
@@ -86,17 +104,17 @@ def main():
     head.eval()
 
     with torch.no_grad():
-        report("cnn_plantvillage_test", yte, head(Xte).argmax(1).numpy())
+        report(f"{args.tag}_plantvillage_test", yte, head(Xte).argmax(1).numpy())
         pd_paths, pd_y = list_images(args.plantdoc)
         if pd_paths:
             present = [CLASSES.index(c) for c in PLANTDOC_FOLDERS]
             pred = head(embed(backbone, pd_paths, eval_tf)).argmax(1).numpy()
-            report("cnn_plantdoc", pd_y, pred, labels=present)
+            report(f"{args.tag}_plantdoc", pd_y, pred, labels=present)
 
     Path("models").mkdir(exist_ok=True)
     torch.save({"backbone": BACKBONE, "classes": CLASSES, "head": head.state_dict()},
-               "models/cnn_head.pt")
-    print("saved models/cnn_head.pt")
+               f"models/{args.tag}_head.pt")
+    print(f"saved models/{args.tag}_head.pt")
 
 
 if __name__ == "__main__":
