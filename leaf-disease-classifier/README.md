@@ -7,6 +7,9 @@ approaches, as the brief asks:
 1. **Classical baseline**: leaf segmentation + hand-crafted colour/texture features + kNN.
 2. **Transfer-learned CNN**: frozen ImageNet-pretrained MobileNetV3-Large + a new linear head.
 
+On top of the classifier, a **farmer report** measures how much of the leaf is diseased and
+explains what to do in Arabic and English, with sources ([details](#farmer-report-severity-and-what-to-do-in-arabic-and-english)).
+
 Tomato was chosen because it is a major Egyptian crop and has the best public data.
 Date palm has no comparable open dataset (see *Next steps*).
 
@@ -91,6 +94,81 @@ All numbers come from `results/*.json`; confusion matrices are the matching `*.p
 | <img src="samples/mosaic_virus.jpg" width="140"> | mosaic virus | early blight (44 %) ❌ | yellow leaf curl ❌ |
 | <img src="samples/healthy.jpg" width="140"> | healthy | septoria (40 %) ❌ | late blight ❌ |
 
+## Farmer report: severity and what to do, in Arabic and English
+
+A diagnosis alone does not tell a farmer how bad the problem is or what to do next.
+`farmer_report.py` turns each photo into a one-page report that opens on any phone
+(a single HTML file with the images embedded, easy to share on WhatsApp):
+
+- **Diagnosis** in English and Arabic, with the model's confidence and its second guess.
+- **Severity**: the share of the leaf area that is diseased, measured with classical
+  segmentation (below), shown as a bar and a grade: none (≤ 2 %), low (≤ 10 %),
+  moderate (≤ 25 %) or high (> 25 %). The cut-offs are our own choice for a readable
+  label, not an agronomic standard.
+- **What to do**: two or three short management tips per class, in both languages, each a
+  paraphrase of one extension-service page that the report links to (UC IPM, University of
+  Minnesota Extension, UF/IFAS EDIS). The tips stay general (sanitation, irrigation,
+  rotation, when a protective spray is worth it); the report tells the farmer to follow the
+  product label and the local agricultural extension office before spraying.
+- **Safety notes** when the result should not be trusted blindly: the model is unsure
+  (top-1 below 50 %); a disease was predicted but almost no damaged tissue was measured;
+  "healthy" was predicted but more than 10 % of the leaf is discoloured; or the disease
+  (viruses, spider mites) causes damage the severity score cannot see.
+
+It uses the CNN trained with real field photos (`cnn_mixed`, 47.8 % on PlantDoc) when that
+model exists, because farmers photograph leaves in the field.
+
+| Confident diagnosis | Unsure diagnosis (wrong: the true label is septoria) |
+|---|---|
+| <img src="results/report_examples/early_blight.jpg" width="420"> | <img src="results/report_examples/septoria_leaf_spot.jpg" width="420"> |
+
+The two pages are in [results/report_examples/](results/report_examples/) as HTML too.
+
+**Severity measurement** (`leafcls/severity.py`)
+
+1. Resize so the longer side is 512 px.
+2. Leaf mask: Otsu threshold on the Lab b\* channel (leaf tissue, green or yellow or brown,
+   is on the yellow side; grey and purple backgrounds and their shadows are not), plus
+   clearly green pixels, then the largest blob with its holes filled so dark lesions inside
+   the leaf still count as leaf.
+3. Field photos: when that mask covers more than 15 % of the image border, GrabCut, seeded
+   with the mask and a background strip along the border, separates the photographed leaf
+   from the leaves and soil behind it.
+4. Lesion mask: leaf pixels whose hue is outside the green band (yellow, brown, orange),
+   near-black pixels, and washed-out grey pixels. Shaded green tissue keeps its hue, so
+   shadows from curling leaves do not count; blue/purple pixels are treated as background.
+5. Severity = lesion pixels / leaf pixels (leaf mask eroded by 2 px to drop edge halos).
+
+**How well it works.** PlantVillage has no severity labels, so `scripts/severity_eval.py`
+checks what can be checked on the 400 test photos: healthy leaves should score near zero
+and spot or blight diseases clearly higher
+([results/severity_plantvillage_test.json](results/severity_plantvillage_test.json)).
+
+| Class | Median severity | 90th percentile | Graded "none" |
+|---|---|---|---|
+| healthy | 0.6 % | 6.2 % | 82 % |
+| early blight | 10.4 % | 33.9 % | 5 % |
+| late blight | 11.4 % | 39.8 % | 23 % |
+| septoria leaf spot | 6.2 % | 46.8 % | 28 % |
+| bacterial spot | 2.4 % | 18.5 % | 45 % |
+| target spot / leaf mold | 1.4 % | 4.2 / 6.8 % | 60 / 65 % |
+| spider mites / yellow leaf curl / mosaic | 1.1 / 0.5 / 0.3 % | 3.5 / 2.6 / 1.0 % | 78 / 82 / 97 % |
+
+As a healthy-vs-diseased score the severity reaches ROC-AUC **0.80** against the six spot
+and blight classes and 0.72 against all nine diseases. It works for the large lesions of
+blights and septoria; small dark specks (bacterial spot, target spot) are partly missed, and
+virus and mite damage (mottling, curling, stippling) is not lesion-shaped at all, which is
+why the report adds a note for those classes.
+
+![Severity per class](results/severity_by_class.png)
+![Measured lesions in red, two test photos per class](results/severity_examples.jpg)
+
+**Is the "not sure" warning useful?** `scripts/report_eval.py` runs the report on the 69
+real PlantDoc test photos ([results/report_plantdoc.json](results/report_plantdoc.json)).
+51 photos get a confident diagnosis, and 61 % of those are right; the 18 flagged photos are
+right only 11 % of the time. The warning catches 44 % of the wrong diagnoses, so it helps,
+but a confident report on a field photo is still wrong about 4 times in 10.
+
 ## How to run
 
 ```bash
@@ -111,13 +189,18 @@ python train_cnn.py --extra-train data/plantdoc_train --tag cnn_mixed   # + real
 # diagnose new photos
 python predict.py samples/*.jpg path/to/leaf.jpg
 
+# farmer report (Arabic + English): prints a summary, writes outputs/reports/<photo>.html
+python farmer_report.py samples/*.jpg
+python scripts/severity_eval.py     # severity check on the PlantVillage test split
+python scripts/report_eval.py       # "not sure" warning on the PlantDoc test photos
+
 # optional web demo (stretch goal): open http://127.0.0.1:7860,
-# upload a photo or click one of the sample photos
+# upload a photo or click one of the sample photos; it shows the farmer report too
 python app.py
 python scripts/smoke_test_app.py   # headless check: starts app.py, sends a photo, stops it
 
 # unit tests (no datasets needed)
-python -m pytest -q tests          # 6 tests, a few seconds
+python -m pytest -q tests          # 15 tests, a few seconds
 ```
 
 `scripts/make_samples.py` regenerates `samples/` and the class contact sheet.
@@ -135,6 +218,11 @@ Model files go to `models/` and are not committed.
   real-world test set, the train split is used for the `cnn_mixed` model, and the 8 images
   in `samples/` come from it.
 - MobileNetV3 ImageNet weights from the `timm` project (Apache 2.0).
+- Management tips in `leafcls/advice.py` paraphrase these extension pages (one per class, linked
+  in each report): UC IPM Tomato Pest Management Guidelines (bacterial spot, early blight,
+  late blight, tomato yellow leaf curl, tobacco/tomato mosaic) and UC IPM Pest Notes (spider
+  mites); University of Minnesota Extension (Septoria leaf spot, leaf mold); UF/IFAS EDIS
+  PP351 (target spot). Arabic translations are ours.
 
 ## Limitations and next steps
 
@@ -144,8 +232,14 @@ Model files go to `models/` and are not committed.
 - The real photos come from PlantDoc (internet images, mostly from outside Egypt); no
   openly licensed set of tomato leaves from Egyptian fields was available, so local
   accuracy is untested.
-- The demo (`predict.py`, `app.py`) uses the PlantVillage-only model, so its outputs
-  above match the main results row.
+- `predict.py` uses the PlantVillage-only model, so the demo table above matches the main
+  results row; `farmer_report.py` and `app.py` use the `cnn_mixed` model when it exists.
+- The severity score is colour-based: it misses small dark specks and dead tissue on the leaf
+  edge, and on field photos the leaf mask can still include a neighbouring leaf. A small
+  set of photos with hand-drawn lesion masks would allow a proper accuracy number.
+- The management tips come from US extension services. Product registrations and
+  recommendations differ in Egypt, which is why the report sends farmers to the local
+  extension office before any spray.
 - Use all ~18k tomato images and several seeds; report mean ± std.
 - Deploy `app.py` as a Hugging Face Space. It runs and answers requests locally
   (`scripts/smoke_test_app.py`); a Space also needs the two files in `models/` uploaded with it.
@@ -159,12 +253,16 @@ leaf-disease-classifier/
 │   ├── data.py         # datasets and splits
 │   ├── features.py     # colour/texture features for the classical baseline
 │   ├── cnn.py          # MobileNetV3 transfer learning
-│   └── evaluate.py     # metrics and confusion matrices
-├── scripts/            # download PlantVillage / PlantDoc, make splits and samples
+│   ├── evaluate.py     # metrics and confusion matrices
+│   ├── severity.py     # leaf + lesion segmentation, severity score and grade
+│   ├── advice.py       # Arabic/English names and sourced management tips
+│   └── report.py       # bilingual HTML farmer report
+├── scripts/            # data download, splits, samples, severity and report checks
 ├── train_classical.py / train_cnn.py
 ├── predict.py          # diagnose new photos
+├── farmer_report.py    # bilingual farmer report per photo
 ├── app.py              # optional web demo
 ├── results/            # metrics JSON and confusion matrices
-├── tests/              # features, classes and metrics tests
+├── tests/              # features, metrics, severity and report tests
 └── samples/            # demo photos (see SOURCES.md)
 ```

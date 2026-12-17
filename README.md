@@ -18,7 +18,7 @@ Eighteen computer vision projects built for **CSE381 Computer Vision** (capstone
 | 10 | [HDR desert fusion](hdr-desert-fusion/) | Merges 3–5 exposure brackets into an HDR radiance map and tone maps it, with alignment, camera-curve recovery and ghost removal. |
 | 11 | [Build-Your-Own ISP](isp-demo/) | Streamlit app that steps through black level, demosaic, white balance, colour correction and gamma on simulated and real Bayer RAW, compared with the camera's JPEG. |
 | 12 | [AR exhibit guide](ar-exhibit-guide/) | Marker-based AR for museum and campus exhibits: ArUco and image-target detection, solvePnP pose and info cards anchored to the marker. |
-| 13 | [Leaf-disease classifier](leaf-disease-classifier/) | Tomato leaf-disease classifier: colour/texture baseline vs. transfer-learned MobileNetV3, tested on PlantVillage and real web photos. |
+| 13 | [Leaf-disease classifier](leaf-disease-classifier/) | Tomato leaf-disease classifier: colour/texture baseline vs. transfer-learned MobileNetV3, tested on PlantVillage and real web photos, plus a bilingual (Arabic/English) farmer report with a severity score and sourced treatment tips. |
 | 14 | [Arabic OCR](arabic-ocr/) | Arabic handwritten character classifier (AHCD/Hijja CNN) with classical segmentation and a right-to-left word reader. |
 | 15 | [Deepfake frame detector](deepfake-frame-detector/) | Real vs. manipulated face frames: face crops, transfer-learned CNN, video-level vote and Grad-CAM explanations. |
 | 16 | [Junction vehicle counter](junction-vehicle-counter/) | Counts and classifies vehicles crossing virtual lines at a junction (MOG2, tracker, MobileNetV3) with per-class tallies and rough speed. |
