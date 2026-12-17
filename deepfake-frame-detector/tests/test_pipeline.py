@@ -82,6 +82,15 @@ def test_end_to_end(raw_videos, tmp_path):
     assert m["frame"]["n"] > 0 and m["video"]["n"] > 0
     assert (run_dir / "eval_test" / "per_video.csv").exists()
 
+    quiz = tmp_path / "quiz.html"
+    out = run("scripts/make_quiz.py", "--ckpt", run_dir / "best.pt", "--manifest", data / "manifest.csv",
+              "--split", "test", "--n", "4", "--hard", "0.5", "--tile", "64", "--out", quiz)
+    html = quiz.read_text()
+    deck = json.loads(html.split("const DATA = ", 1)[1].split(";\n", 1)[0])
+    assert len(deck["cards"]) == 4 and sum(c["label"] for c in deck["cards"]) == 2
+    assert all(c["img"].startswith("data:image/jpeg;base64,") and 0 <= c["p"] <= 1 for c in deck["cards"])
+    assert "__TITLE__" not in html and "model gets" in out
+
     video = next((raw_videos / "fake").glob("*.avi"))
     vis = tmp_path / "vis"
     out = run("predict.py", "--ckpt", run_dir / "best.pt", "--input", video, "--detector", "none",
@@ -157,3 +166,19 @@ def test_commons_license_filter(monkeypatch):
     got = fetch_samples.search_files("x", 10, "ua")
     assert [g["title"] for g in got] == ["a.jpg", "b.jpg", "f.jpg"]
     assert got[0]["author"] == "Someone" and got[0]["url"].startswith("https://upload.example/800px-")
+
+
+def test_quiz_deck_takes_hardest_faces():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import random
+
+    import make_quiz
+
+    labels = np.array([0] * 6 + [1] * 6)
+    #               real: one wrong (0.9), one unsure (0.45)       fake: one wrong (0.1)
+    probs = np.array([0.9, 0.45, 0.1, 0.05, 0.02, 0.01, 0.1, 0.99, 0.98, 0.97, 0.96, 0.6])
+    deck = make_quiz.pick_deck(labels, probs, 4, 0.5, random.Random(0))
+    assert sorted(labels[deck].tolist()) == [0, 0, 1, 1]
+    assert 0 in deck and 6 in deck  # the faces the model gets wrong come first
+    full = make_quiz.pick_deck(labels, probs, 4, 1.0, random.Random(0))
+    assert set(full) == {0, 1, 6, 11}

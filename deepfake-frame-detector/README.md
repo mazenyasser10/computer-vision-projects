@@ -9,6 +9,7 @@ video ─► sample N frames ─► detect + crop largest face ─► CNN (Image
                                                                                                     ▼
                                                      video verdict = majority vote over frames (ties → mean prob)
                                                      + Grad-CAM / occlusion maps: where is the evidence?
+                                                     + "Spot the fake" quiz: you vs the model
 ```
 
 Trained and evaluated on **OpenForensics** (open, CC BY 4.0) on a 4-core CPU:
@@ -80,6 +81,45 @@ region the GAN re-synthesised, rather than in the hair or background. On real fa
 and scattered; it is normalised per image, so the hot spots there carry little meaning. Images:
 OpenForensics, CC BY 4.0 (Le et al., 2021).
 
+### Spot the fake: a human-vs-model quiz
+
+![The quiz after a guess](docs/spot_the_fake_round.png)
+
+`scripts/make_quiz.py` turns the test set into a small game: a single, offline HTML page
+([docs/spot_the_fake.html](docs/spot_the_fake.html), download it and open it in a browser) that shows one face at a time.
+The player answers **Real** or **Fake** (keys R / F) before anything is revealed. Then the page shows the
+true label, the model's verdict and fake probability, and the Grad-CAM map of where the model found its
+evidence. A running score compares the player with the model, and the last screen recaps every face with
+its heat map and who got it right.
+
+How the deck is built:
+
+- It is balanced, half real and half fake test faces that were never used for training.
+- A quarter of the deck (`--hard 0.25`) comes from the faces the model finds hardest: the ones it gets
+  wrong first, then the ones closest to P(fake) = 0.5. Without this the model would win almost every round,
+  since it is 98.4% accurate on random test faces. The rest of the deck is random.
+- Everything (images, scores, heat maps) is computed once by the script and embedded in the page, so the
+  quiz needs no Python, no model and no internet to play.
+
+The committed deck has 12 faces (6 real, 6 fake). The model gets **8 of 12** right: the 4 hard faces
+are exactly the ones it gets wrong, and it is right on all 8 random ones. The 4 misses say something about
+the model:
+
+- **Two fakes called real** (P(fake) 0.04 and 0.00). Their Grad-CAM maps sit on the hair and background,
+  not the face, so the model found no evidence where it normally does.
+- **Two real faces called fake** with high confidence (0.96 and 1.00). Here the map is centred on the inner
+  face, the same place it fires on true fakes. So the model's inner-face cue is not specific
+  to GAN artefacts: some real faces trigger it too.
+
+The two screenshots were made by answering with a script, so the player score in them is not a
+measurement of human accuracy. Adding a "how sure are you?" slider and collecting answers from classmates
+would turn the quiz into a small human-vs-model study.
+
+It also makes the Grad-CAM maps easier to judge: after guessing, a player has just looked for the same
+evidence and can compare where they looked with where the model did.
+
+![End screen with the recap of every face](docs/spot_the_fake_final.png)
+
 ### Reproduce
 
 ```bash
@@ -91,6 +131,7 @@ python scripts/prepare_data.py openforensics --root datasets/OpenForensics --out
 python train.py --manifest data/openforensics/manifest.csv --out runs/of_b0 --epochs 4 --warmup 1
 python evaluate.py --ckpt runs/of_b0/best.pt --manifest data/openforensics/manifest.csv --split test
 python scripts/gradcam_panel.py --ckpt runs/of_b0/best.pt --manifest data/openforensics/manifest.csv --out docs/gradcam_examples.png
+python scripts/make_quiz.py --ckpt runs/of_b0/best.pt --manifest data/openforensics/manifest.csv --split test --n 12 --hard 0.25 --out docs/spot_the_fake.html
 ```
 
 The run above capped Val at 1,200 and Test-Dev at 2,000 images (`--max-images`, run per split);
@@ -229,8 +270,10 @@ deepfake-frame-detector/
 ├── scripts/
 │   ├── prepare_data.py  raw dataset → face crops + manifest.csv (ff++ / videos / openforensics)
 │   ├── fetch_samples.py Wikimedia Commons photos + classical swaps, with SOURCES.csv
-│   └── gradcam_panel.py Grad-CAM figure of random test faces
-├── docs/                result figures (ROC, Grad-CAM)
+│   ├── gradcam_panel.py Grad-CAM figure of random test faces
+│   ├── make_quiz.py     "Spot the fake" quiz page (human vs model, with Grad-CAM reveal)
+│   └── quiz_template.html  page layout and game logic used by make_quiz.py
+├── docs/                result figures (ROC, Grad-CAM) and the quiz page
 ├── train.py  evaluate.py  predict.py
 └── tests/test_pipeline.py   offline smoke tests on synthetic data
 ```
