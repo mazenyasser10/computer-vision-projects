@@ -14,7 +14,7 @@ As in the brief:
    - **A custom printed marker via homography**: any textured poster or label. ORB features, ratio test, RANSAC homography, then pose (`ar_guide/planar_target.py`).
 3. **solvePnP for pose**. IPPE (`SOLVEPNP_IPPE_SQUARE`) returns *both* solutions of the planar pose ambiguity, followed by an LM refine.
 4. **Render a 2D info overlay anchored to the marker** (`ar_guide/overlay.py`). The card is drawn in the marker's plane with the estimated pose, so it sticks to the wall. When the marker is small or seen at a steep angle, it switches to a readable screen-aligned tag.
-5. **Stretch goal, multiple distinct markers**: each id or image target triggers its own content from `exhibits.json`, so you can edit the content without touching code.
+5. **Stretch goal, multiple distinct markers**: each id or image target triggers its own content from `exhibits.json`, so the content can be edited without touching code.
 
 Beyond the brief:
 
@@ -37,7 +37,7 @@ Full tables are in [docs/results.md](docs/results.md). Regenerate them with `pyt
 
 - Calibration on the 13 real chessboard photos gives **0.41 px RMS**.
 - ChArUco photo, single-marker pose against the pose of the whole board (24 corners): the median normal disagreement is 5.4°, with **4 of 17 markers flipped**. With `--coplanar` it drops to 3.3° and **0 flipped**. With the hand occluding the board: 4.2° → 3.4°, 2 → 0 flipped.
-- The median marker-centre offset is 13-20 mm at roughly 0.5 m. The board's own reprojection error is 1.1-1.4 px, which suggests the published intrinsics don't exactly match the camera that took the photo, or the printed size differs. Your own calibration should do better.
+- The median marker-centre offset is 13-20 mm at roughly 0.5 m. The board's own reprojection error is 1.1-1.4 px, which suggests the published intrinsics don't exactly match the camera that took the photo, or the printed size differs. Calibrating the actual camera would remove most of this offset.
 - Single-markers photo: 6/6 markers detected, median reprojection error 0.11 px.
 
 ![Real ChArUco photo: per-marker flips (red) fixed by coplanar consensus](docs/real_charuco_flip_fix.jpg)
@@ -61,7 +61,7 @@ python run_guide.py --images "data/samples/box_in_scene.png" --exhibits exhibits
 # AR on a synthetic walk past an exhibit wall
 python run_guide.py --synthetic --out outputs/synthetic_demo.mp4
 
-# Your own camera, live
+# Live camera
 python calibrate.py --video my_charuco_clip.mp4 --out camera.json
 python run_guide.py --camera 0 --calib camera.json --show          # --debug draws axes + distances
 
@@ -81,34 +81,21 @@ python -m pytest tests
 | `box.png`, `box_in_scene.png` | `samples/data/` | custom image target found by homography in a cluttered real scene |
 | `left01..14.jpg` (13 files) | `samples/data/` | real 9x6 chessboard calibration photos |
 
-I looked for openly licensed *video* of ArUco markers in museums or on campuses and found nothing usable to download. Your own footage (below) fills that gap.
+No openly licensed *video* of ArUco markers in a museum or campus setting was available to download, so the live mode (`run_guide.py --video` or a webcam) is shown on the synthetic exhibit-wall walkthrough and the real photos above.
 
 ![Real box photo: the product box itself is the marker](docs/real_image_target.jpg)
 
-## What to capture yourself
-
-1. **Print** `markers/aruco_markers.pdf` and `markers/charuco_board.pdf` at **100% / actual size**. Measure the black square with a ruler and put the measured value in `exhibits.json` (`marker_length_m`). A 5% size error becomes a 5% distance error.
-2. **Calibration clip** (one per phone and resolution): 20-30 s of the ChArUco board taped flat to a table. Tilt the phone in every direction and get the board into the corners of the frame. Lock focus if you can. Then run `python calibrate.py --video calib.mp4 --out camera.json`. Aim for RMS < 0.5 px.
-3. **Campus footage**: stick markers next to 3-5 real exhibits (lab door signs, notice boards, a building facade sign), then record 30-60 s walk-past videos at the same resolution as the calibration. Vary:
-   - distance: 0.5, 1, 2 and 3 m
-   - angle: straight on, 30°, 60°
-   - lighting: indoor, outdoor shade, direct sun (glare on glossy paper is the main failure; matte paper helps)
-   - a person walking in front (occlusion)
-4. **Optional image target**: a flat, well-textured photo or scan of a real exhibit label or poster. Add it under `image_targets` in `exhibits.json` with its printed width.
-5. **Optional ground truth**: put a marker at a tape-measured distance (1 m, 2 m) and record a few seconds from straight on. Use `--debug` to read off the distance and report the error.
-
-Then run `python run_guide.py --video walk.mp4 --calib camera.json --out outputs/walk_ar.mp4 --debug` for the Week 15 demo.
-
 ## Limitations and next steps
 
-### Assumptions and open questions
+### Design choices and limitations
 
-- **Dictionary `DICT_5X5_100`, 10 cm markers (my guess).** 5x5 is a good balance between detection range and robustness to false ids. Switch to 6x6 or AprilTag if the course expects it.
-- **ChArUco calibration board: 7x5 squares of 35 mm** so it fits on A4. If you have a different board, `calibrate.py --square-mm` changes the size.
-- **The exhibit text is placeholder.** Swap in real campus content. Hershey fonts are ASCII only. Arabic labels would need a TTF renderer (Pillow + `arabic-reshaper` + `python-bidi`). That is easy to add if you want bilingual cards.
+- **Dictionary `DICT_5X5_100`, 10 cm markers.** 5x5 is a good balance between detection range and robustness to false ids. 6x6 or AprilTag families are a one-line change.
+- **ChArUco calibration board: 7x5 squares of 35 mm** so it fits on A4. `calibrate.py --square-mm` handles other board sizes.
+- **The exhibit text in `exhibits.json` is example content.** Hershey fonts are ASCII only, so Arabic labels would need a TTF renderer (Pillow + `arabic-reshaper` + `python-bidi`).
 - **For the real sample photos, the marker sizes (0.05 m single markers, 0.04/0.02 m ChArUco) and the intrinsics are the OpenCV tutorial's published values.** They are not measured, so absolute distances on those photos are approximate. Rotation and consistency results do not depend on them.
 - The synthetic renderer uses a distortion-free pinhole camera. Real lenses are covered by calibration.
-- The brief says 2 people. The split is in [Possible team split](#possible-team-split).
+- Real-world evaluation uses still photos only: no openly licensed video of markers in an exhibit setting was available, so distance accuracy over a real walk-past was not measured.
+- The brief says 2 people. The split is in [Team split](#team-split).
 
 ## Project layout
 
@@ -130,7 +117,7 @@ ar-exhibit-guide/
 └── tests/
 ```
 
-### Possible team split
+### Team split
 
 - **Person A**: calibration, marker printing, data capture, evaluation (calibration, pose, `evaluate.py`).
 - **Person B**: overlay/UX, exhibit content, image targets, live demo (overlay, content, planar target, `run_guide.py`).

@@ -27,6 +27,10 @@ Works for **N ≥ 2 images in any order**: file names and input order are ignore
 | weir | 3 | cylindrical | weir_1 → weir_2 → weir_3 (correct) | ~2 s |
 | synthetic | 5, shuffled | planar | matches ground truth | ~2 s |
 
+![boat: 6 hand-held photos stitched in cylindrical mode, order found automatically](docs/boat_panorama.jpg)
+
+*The `boat` set (6 hand-held photos, OpenCV test data), stitched with `--cylindrical auto --crop` and multi-band blending. The order was found automatically.*
+
 The boat set spans more than 180°, so planar mode refuses it with a clear message (the canvas would be ~23k × 8k px) and suggests `--cylindrical auto`. That is a good point to discuss in the report.
 
 ## How to run
@@ -77,27 +81,7 @@ All sets below are real hand-held photo series, fetched by `scripts/download_sam
 | street | [kushalvyas/Python-Multiple-Image-Stitching](https://github.com/kushalvyas/Python-Multiple-Image-Stitching) `images/` | no license file found: use for local testing only, don't redistribute |
 | weir | [OpenStitching/stitching_tutorial](https://github.com/OpenStitching/stitching_tutorial) `imgs/` | no license file found: use for local testing only, don't redistribute |
 
-I could not find an openly licensed **Egyptian** photo series that could be downloaded automatically: Wikimedia Commons has stitched panoramas of Giza and the Cairo Citadel (and a 4-part 19th-century "Panorama von der zweiten Pyramide" series from the NYPL), but its servers rate-limited automated downloads. The `street` set is the closest stand-in for a campus scene; your own MSA/landmark photos (below) remain the real test.
-
-## What to capture yourself
-
-The brief asks for self-captured photo series. Suggested shoot list, 3 to 4 series:
-
-1. **MSA campus main building / courtyard**: 6 to 8 photos, a horizontal sweep.
-2. **An Egyptian landmark** (e.g. Cairo Citadel, Al-Azhar Park skyline, the Nile corniche, or the Pyramids plateau): 5 to 8 photos.
-3. **One indoor or close-range scene** (lecture hall, library): 4 to 5 photos, which shows the parallax limits.
-4. *(optional)* **A 2-row grid** of a large facade to show non-linear (2-D) ordering.
-
-How to shoot so it stitches well:
-
-- **~40% overlap** between neighbouring shots (as in the brief). More overlap is fine; less than 25% often fails.
-- **Rotate the phone around itself, don't walk sideways.** Pivoting about the lens avoids parallax, which no homography can fix.
-- **Lock exposure and focus** (long-press on the subject in the iPhone/Android camera app) so brightness doesn't jump between frames.
-- Keep the phone level, landscape orientation, no zoom, no "Live"/HDR motion effects.
-- Avoid people/cars moving through overlap areas (they cause ghosts), and plain sky or blank walls (no features).
-- Put each series in its own folder, e.g. `data/campus_courtyard/`, and run `python stitch.py data/campus_courtyard --cylindrical auto --crop`.
-
-`data/` and `outputs/` are git-ignored, so the photos stay off GitHub. Add a downscaled final panorama to a `docs/` folder if you want it shown in this README.
+No openly licensed *Egyptian* photo series could be fetched automatically: Wikimedia Commons hosts mostly already-stitched panoramas of Giza and the Cairo Citadel, and its image server rate-limits automated downloads. The `street` and `boat` sets are outdoor city scenes with the same challenges as a campus or landmark series (wide field of view, water and sky with few features, hand-held parallax).
 
 ## Limitations and next steps
 
@@ -106,6 +90,7 @@ How to shoot so it stitches well:
 - No **seam finding** (graph-cut): seams follow the distance-to-border weight, so a moving person in an overlap can still be cut in half.
 - Planar mode is limited to roughly 120°; use cylindrical mode beyond that.
 - Pairwise matching is O(N²); fine for ≤ 20 images.
+- Tested on public city and indoor sets, not on an Egyptian landmark series (see Data and licences).
 
 ## Project layout
 
@@ -120,7 +105,8 @@ panorama-stitcher/
 │   └── pipeline.py     # end-to-end stitching
 ├── stitch.py           # command-line entry point
 ├── scripts/            # sample download, synthetic sets, blending comparison
-└── tests/
+├── tests/
+└── docs/               # result figure
 ```
 
 ## References

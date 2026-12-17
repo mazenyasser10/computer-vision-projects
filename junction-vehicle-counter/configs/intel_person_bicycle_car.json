@@ -1,0 +1,73 @@
+{
+  "_comment": "Intel sample-videos person-bicycle-car-detection.mp4 (768x432, 12 fps, overhead camera above a car park). Two cars, several pedestrians and cyclists. One vertical counting line; tests that people and bicycles are not counted as vehicles. Homography is the same rough estimate as intel_car_detection.json.",
+  "lines": [
+    {
+      "name": "aisle",
+      "p1": [
+        150,
+        0
+      ],
+      "p2": [
+        150,
+        432
+      ]
+    }
+  ],
+  "detector": {
+    "min_area": 3000,
+    "var_threshold": 40,
+    "close_ksize": 21,
+    "dilate_iter": 2,
+    "warmup_frames": 15,
+    "history": 300
+  },
+  "tracker": {
+    "max_distance": 120,
+    "iou_threshold": 0.1,
+    "max_missed": 5,
+    "min_hits": 3
+  },
+  "size_classifier": {
+    "motorcycle_max_area": 6000,
+    "car_max_area": 40000,
+    "truck_max_area": 70000
+  },
+  "homography": {
+    "image_pts": [
+      [
+        0,
+        0
+      ],
+      [
+        768,
+        0
+      ],
+      [
+        768,
+        432
+      ],
+      [
+        0,
+        432
+      ]
+    ],
+    "world_pts_m": [
+      [
+        0,
+        0
+      ],
+      [
+        14.4,
+        0
+      ],
+      [
+        14.4,
+        8.1
+      ],
+      [
+        0,
+        8.1
+      ]
+    ]
+  }
+}

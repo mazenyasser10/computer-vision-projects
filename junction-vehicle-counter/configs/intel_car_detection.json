@@ -1,5 +1,5 @@
 {
-  "_comment": "Intel sample-videos car-detection.mp4 (768x432, 12.5 fps, overhead camera above a car-park lane). One counting line across the middle; '+' = moving up the image, '-' = moving down. The homography is a rough guess from a ~2.6 m wide parking bay and a ~4.5 m long Prius; treat speeds as illustrative only.",
+  "_comment": "Intel sample-videos car-detection.mp4 (768x432, 12.5 fps, overhead camera above a car-park lane). One counting line across the middle; '+' = moving up the image, '-' = moving down. The homography is a rough estimate from a ~2.6 m wide parking bay and a ~4.5 m long Prius; treat speeds as illustrative only.",
   "lines": [
     {"name": "lane", "p1": [0, 216], "p2": [768, 216]}
   ],
