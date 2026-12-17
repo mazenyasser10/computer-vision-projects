@@ -113,7 +113,7 @@ apply_ccm = st.sidebar.checkbox("Apply camera -> sRGB matrix", True)
 
 st.sidebar.header("5-7. Finishing")
 den = st.sidebar.slider("Denoise strength", 0.0, 1.0, 0.0, 0.05)
-ev_default = 0.0 if sample.simulated else 1.5  # GUESS: the night aurora RAW needs a push
+ev_default = 0.0 if sample.simulated else 1.5  # the night aurora RAW needs a push
 ev = st.sidebar.slider("Exposure (EV)", -3.0, 4.0, ev_default, 0.1)
 gamma = st.sidebar.selectbox("Transfer curve", ("sRGB", "2.2", "1.8", "linear (none)"))
 contrast = st.sidebar.slider("Contrast (S-curve)", 0.0, 1.0, 0.0, 0.05)

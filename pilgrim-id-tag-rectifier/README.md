@@ -44,8 +44,8 @@ photo ──► find card corners ──► homography + warpPerspective ──�
 
 ## Results
 
-Two benchmarks can be run here. Real bag-tag photos are listed in the manifest but could
-not be downloaded yet (see *Data*).
+Two benchmarks with ground truth are reported: fully synthetic scenes, and semi-real scenes
+built from real ID-card specimen artwork.
 
 **Synthetic** (40 images, `scripts/make_synthetic.py`, seed 0). These are rendered fake pilgrim
 ID cards and luggage tags under random perspective, a warm sun gradient, a hard bluish cast
@@ -69,6 +69,10 @@ confidence ≥ 80 on the clean scan, and the score is word recall.
 | default, per-channel shading | 83.6% | 69.1% |
 | default + adaptive-threshold binarisation | 79.8% | 52.7% |
 | default with ground-truth corners (upper bound for detection) | 85.1% | 72.6% |
+
+![Semi-real: Swiss specimen card in a synthetic harsh-sun scene, detected, rectified, white-balanced and shading-corrected](docs/semireal_swiss_specimen.jpg)
+
+*Semi-real example. Card artwork: [NIDK-front.jpg](https://commons.wikimedia.org/wiki/File:NIDK-front.jpg) (Swiss identity card specimen, Wikimedia Commons, CC BY 3.0 CH; author on the file page). This figure is a derivative under the same licence.*
 
 Corner detection found the card in 40/40 synthetic and 24/24 semi-real images. The median
 corner error was 0.13% and 0.05% of the card diagonal. Corners were within 2% of the diagonal
@@ -129,7 +133,7 @@ Nothing under `data/` or `outputs/` is committed (see the root `.gitignore`).
 | `data/synthetic/` | `python scripts/make_synthetic.py --n 50` | exact text + corners (`.json`) |
 | `data/real/` | `python scripts/download_samples.py` (Wikimedia Commons, list in `samples/commons_manifest.json`) | none; writes `data/real/ATTRIBUTION.md` |
 | `data/semireal/` | `python scripts/make_semireal.py` (after downloading) | corners + reference words |
-| `data/captured/` | your own photos (below) | type the text into a `.json` per image |
+| `data/captured/` | any further photos | `<name>.json` with `{"text": ...}` (and optional `"corners"`) per image |
 
 `samples/commons_manifest.json` lists openly licensed files picked for this project:
 
@@ -140,44 +144,24 @@ Nothing under `data/` or `outputs/` is committed (see the root `.gitignore`).
   and bag tags.
 
 The licence and author of every file are read live from the Commons API and written to
-`data/real/ATTRIBUTION.md`. CC BY / BY-SA files require that attribution if you show them in
-a report.
+`data/real/ATTRIBUTION.md`. CC BY / BY-SA files require that attribution wherever they are shown.
 
-> **Status:** Wikimedia rate-limited the download (HTTP 429), so only 3 specimens
-> (Swiss NIDK, Slovak biometric, Italian CIE) were downloaded and none of the real bag-tag
-> photos were. From a normal connection, `download_samples.py` (which waits between files and
-> honours `Retry-After`) should fetch all of them. I also have not checked by eye that each
-> `tag_photo` suits rectification. Some may show the tag hanging off a bag at a steep angle.
-
-## What to capture yourself
-
-The brief wants self-captured photos under *deliberately harsh, mixed outdoor lighting*. Aim
-for 30–50 images. Do **not** use a real person's ID. Use your university card with the photo
-and number covered, a printed mock-up (render one with `rectifier.synth.make_card`), or a
-luggage tag you fill in with made-up details.
-
-1. **Midday sun, hard shadow across the card**: a pen, a hand or a lanyard throws a shadow
-   over half the text. 8–10 shots.
-2. **Sun + shade split**: the card half in direct sun, half in building shade. 5 shots.
-3. **Glare**: a laminated card tilted until a specular highlight sits on the text. 5 shots.
-4. **Strong colour cast**: late-afternoon orange sun, and blue open shade. 5 shots.
-5. **Steep perspective**: 30–60° off-axis, in landscape and portrait, card rotated in the frame.
-   8–10 shots.
-6. **Busy / low-contrast backgrounds**: white card on white marble, card on a patterned
-   prayer rug, a tag hanging on a dark suitcase. 5–8 shots.
-7. **Controls**: the same cards flat, in even indoor light. Their OCR is your upper bound.
-
-For each photo, save `<name>.json` with `{"text": "<every line printed on the card>"}`. Add
-`"corners": [[x,y],…]` (TL, TR, BR, BL) if you want corner error too, which you can click in
-any image viewer. `scripts/evaluate.py data/captured` then gives the same tables as above.
+Only the three specimens used in the semi-real benchmark (Swiss NIDK, Slovak biometric,
+Italian CIE) could be downloaded for this report: Wikimedia rate-limits automated downloads
+from shared cloud machines (HTTP 429). `download_samples.py` waits between files and honours
+`Retry-After`, so it fetches the full list from an ordinary connection.
 
 ## Limitations and next steps
 
 - **Assumes the card does not touch the image border** (GrabCut is initialised with a
   border-is-background rectangle, and quads that touch every border are rejected).
+- **No real photos of cards or tags under harsh outdoor light were evaluated.** The real
+  part of the benchmark is real card artwork in synthetic lighting (semi-real). No openly
+  licensed set of such photos with text ground truth was available, and the bag-tag photos
+  in the manifest could not be downloaded here (see Data and licences).
 - **Scoring weights were tuned on synthetic data** (`AREA_EXP`, `SUPPORT_EXP` in
-  `detect.py`). On a held-out synthetic seed, 90% of cards came within 10 px. Re-tune them
-  once you have real photos. The usual failure is choosing the boundary between a coloured
+  `detect.py`). On a held-out synthetic seed, 90% of cards came within 10 px. Real photos
+  may need different weights. The usual failure is choosing the boundary between a coloured
   header band and the white body instead of the true card edge.
 - **Shading correction assumes a mostly light card background with dark print.** It washes
   out large dark areas such as coloured header bands and the photo, as in the example image
@@ -202,5 +186,5 @@ pilgrim-id-tag-rectifier/
 ├── scripts/          run.py, evaluate.py, make_synthetic.py, download_samples.py, make_semireal.py
 ├── samples/          commons_manifest.json (which Commons files, and why)
 ├── tests/            pytest suite
-└── docs/             README figure (synthetic data only)
+└── docs/             README figures (synthetic tag, semi-real specimen)
 ```

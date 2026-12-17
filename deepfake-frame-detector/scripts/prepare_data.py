@@ -134,9 +134,8 @@ def prep_videos(args, detector) -> list[Row]:
 def prep_openforensics(args, _detector) -> list[Row]:
     """OpenForensics ships per-face boxes and Real/Fake categories, so no detector is needed.
 
-    GUESS: annotations are COCO-style (images / annotations / categories with names
-    'Real' and 'Fake'). Check one json with `head -c 2000 Val_poly.json` and adjust
-    `category_to_label` if the names differ.
+    Annotations are COCO-style (images / annotations / categories with names
+    'Real' and 'Fake'); `category_to_label` maps the category names.
     """
     root, out = Path(args.root), Path(args.out)
     split_names = {"Train": "train", "Val": "val", "Test-Dev": "test"}

@@ -49,7 +49,7 @@ class DetectorConfig:
     max_missing_frames: int = 10      # hold last estimate this many frames
     max_jump_px: float = 80.0         # reject a measurement that jumps more than this at the bottom row
     # Lane departure (stretch goal)
-    lane_width_m: float = 3.5         # GUESS: typical Egyptian highway lane width
+    lane_width_m: float = 3.5         # assumed: typical highway lane width
     warn_offset_m: float = 0.5        # warn when the car centre is this far from lane centre
     camera_center_x: float = 0.5      # fraction of width where the camera sits laterally
     # Vehicle-edge cue

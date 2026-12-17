@@ -22,7 +22,7 @@ from .pipeline import mosaic, srgb_degamma
 
 # A plausible camera colour matrix (camera RGB -> linear sRGB). Rows sum to 1
 # so neutrals stay neutral. Values are in the range typical for DSLR sensors.
-# GUESS: illustrative numbers, not measured from a real camera.
+# Illustrative numbers, not measured from a real camera.
 DEFAULT_CCM = np.array([[1.80, -0.62, -0.18],
                         [-0.22, 1.55, -0.33],
                         [0.04, -0.58, 1.54]], np.float32)

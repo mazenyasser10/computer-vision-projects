@@ -20,8 +20,9 @@ class Denomination:
 
 
 # Colours of 25 PT (silver), 50 PT (brass/gold) and 1 EGP (silver ring, gold
-# centre) match real photos of the 2005-2008 coins. 10 PT silver is still a
-# GUESS: please check it against a real coin.
+# centre) were checked on real photos of the 2005-2008 coins. 10 PT (2008,
+# nickel-plated steel) is silver according to coin catalogues; the only real
+# 10 PT photo used here is of an older mint.
 EGYPTIAN_COINS = (
     Denomination("10 PT", 0.10, 19.0, "silver"),
     Denomination("25 PT", 0.25, 21.0, "silver"),

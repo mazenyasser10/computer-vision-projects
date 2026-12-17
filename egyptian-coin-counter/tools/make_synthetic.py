@@ -73,7 +73,7 @@ def draw_coin(canvas, cx, cy, r, denom, rng, coin_bank=None):
         paste_real_coin(canvas, cx, cy, r, crops[int(rng.integers(len(crops)))], rng)
         return
     if denom.color == "bimetal":
-        # 1 EGP: ring and centre in different metals (which is which: GUESS).
+        # 1 EGP: silver ring around a gold centre.
         _metal_disc(canvas, cx, cy, r, METAL["silver"], rng)
         _metal_disc(canvas, cx, cy, 0.62 * r, METAL["gold"], rng)
     else:

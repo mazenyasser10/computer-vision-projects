@@ -65,7 +65,7 @@ def illumination_map(channel: np.ndarray, text_px: int | None = None) -> np.ndar
     """
     h, w = channel.shape[:2]
     if text_px is None:
-        text_px = max(15, int(round(min(h, w) / 18)))  # GUESS: strokes << 1/18 of short side
+        text_px = max(15, int(round(min(h, w) / 18)))  # assumes strokes << 1/18 of short side
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (text_px | 1, text_px | 1))
     bg = cv2.morphologyEx(channel, cv2.MORPH_CLOSE, k)
     bg = cv2.medianBlur(bg, (text_px // 2) | 1)

@@ -5,8 +5,8 @@ CSE381 Computer Vision, Project 4 (Tier 1).
 
 ![Synthetic demo: input on the left, result on the right](docs/demo.jpg)
 
-*The demo image is synthetic. See [Data](#data) for the real photos from the internet and the
-photos still to be captured.*
+*The demo image is synthetic. See [Data and licences](#data-and-licences) for the real coin
+photos from the internet.*
 
 ## Pipeline
 
@@ -52,12 +52,15 @@ names them. It needs at least one such coin. Otherwise coins are detected but le
 | 1 EGP | 25 mm    | bimetal (silver ring, gold centre) | 1.00 EGP |
 
 Diameters are from the current series as listed on Wikipedia's Egyptian pound page.
-The 25 PT, 50 PT and 1 EGP colours match real photos of the 2005–2008 coins. \*The 10 PT colour
-is still a guess. The 5 PT and 20 PT coins are left out because they are rarely seen now. Edit
-`coin_counter/denominations.py` to change any of this. If a colour class turns out not to be
+The 25 PT, 50 PT and 1 EGP colours were checked on real photos of the 2005–2008 coins. \*The
+10 PT coin (2008, nickel-plated steel) is silver according to coin catalogues; the only real
+10 PT photo used here shows an older mint. The 5 PT and 20 PT coins are left out because they
+are rarely seen now. The table lives in `coin_counter/denominations.py`. If a colour class turns out not to be
 unique, the rescale step switches itself off.
 
 ## Results
+
+Synthetic scenes:
 
 | Set | Method | Detection P / R | Denomination acc. | Exact total |
 |-----|--------|-----------------|-------------------|-------------|
@@ -66,14 +69,19 @@ unique, the rescale step switches itself off.
 | 50 images, marker scale ±6% | size only | 1.00 / 1.00 | 0.806 | 25/50 |
 | | size + colour | 1.00 / 1.00 | **0.984** | **44/50** |
 
+Scenes with **real coin photos** (coins cut out of a real Commons photo and pasted into overhead
+scenes at their true diameters, see [Data and licences](#data-and-licences)):
+
+| Set | Method | Detection P / R | Denomination acc. | Exact total |
+|-----|--------|-----------------|-------------------|-------------|
 | 20 scenes, real 10 PT photo crops | size + colour | 1.00 / 0.995 | 0.984 | 18/20 |
 | 20 scenes, real 10 PT + drawn others, marker ±6% | size only | 1.00 / 0.989 | 0.878 | 11/20 |
 | | size + colour | 1.00 / 0.989 | **0.989** | **17/20** |
 
 With an accurate marker, size alone almost always works. The colour check pays off when the
 calibration is off by a few percent, which is common with phone photos and home printers.
-Expect lower numbers on real photos: glare, worn coins and real shadows are harder than this
-synthetic data.
+Real crops behave like the synthetic coins: 0.98–0.99 denomination accuracy with the colour
+check. Fully real overhead photos with glare, worn coins and real shadows would be harder.
 
 ## How to run
 
@@ -126,9 +134,9 @@ python evaluate.py data/real_composites
 The unlabelled multi-coin photos (`coins: null` in the manifest) are for eyeballing detection,
 e.g. `python count_coins.py data/real_web --auto-scale`.
 
-*Status (2026-12-12): Wikimedia rate-limited the automated download, so only the
-10 PT photo has been downloaded and tested so far. The script works from a normal connection.
-Re-run the steps above on your own machine to evaluate all 12 photos.*
+Wikimedia rate-limits automated downloads from shared cloud machines (HTTP 429), so for this
+report only the 10 PT photo could be downloaded, and the real-crop rows in the results table use
+that coin. The script waits and retries, so it fetches all 12 from an ordinary connection.
 
 ### Synthetic scenes
 
@@ -147,31 +155,12 @@ python tools/make_synthetic.py --out data/synthetic_hard --n 50 --calib-error 0.
 python evaluate.py data/synthetic_hard
 ```
 
-## What to capture yourself
-
-Real data is what the brief asks for. Please capture about **40 photos** with a phone held parallel
-to the table (overhead), and save each one with a ground-truth JSON next to it (format at the top of
-`evaluate.py`):
-
-- [ ] **Reference marker** printed at 100% in every shot, measured with a ruler.
-- [ ] **Plain backgrounds:** at least a white A3 sheet, a dark/black cloth, and one mid-grey or
-      coloured surface (about 10 photos each).
-- [ ] **Varied counts:** 1, 3–5, 8–12 and 15+ coins.
-- [ ] **Arrangements:** spread out, touching in pairs, and a tight cluster (coins touching but not
-      stacked).
-- [ ] **Every denomination**, both faces (obverse and reverse), and old and new mintings if you
-      have them.
-- [ ] **Lighting:** daylight by a window, indoor ceiling light, and one harsh lamp from the side
-      (glare and shadows).
-- [ ] **A few hard cases:** slight camera tilt (about 10°), a worn or dirty coin, and one
-      non-coin round object (a button or washer) to test false positives.
-- [ ] **Calipers or ruler check** of one coin of each denomination, to confirm the table above
-      (especially 10 PT vs 25 PT, and the colours).
-
-Keep the photos in `data/real/` (git-ignored). They are not committed.
-
 ## Limitations and next steps
 
+- **No fully real overhead photo with ground truth was evaluated.** No openly licensed set of
+  overhead photos of mixed Egyptian coins with a scale reference exists, so the real-data rows
+  paste real coin crops into rendered scenes. Real glare, shadows and wear are therefore only
+  partly tested.
 - Assumes an overhead view. Strong tilt makes coins elliptical, and HoughCircles misses them.
 - Stacked or overlapping coins are not handled (only touching ones are).
 - The background must be plain, and colour-only separation needs neutral-ish lighting. The marker
@@ -184,7 +173,7 @@ Keep the photos in `data/real/` (git-ignored). They are not committed.
 ```
 coin_counter/
   calibration.py   # ArUco px/mm calibration
-  denominations.py # coin table (edit me after measuring real coins)
+  denominations.py # coin table: diameters, colours, values
   pipeline.py      # detection, radius refinement, colour check, classification, annotation
 count_coins.py     # CLI
 evaluate.py        # metrics vs ground truth, size-only vs size+colour

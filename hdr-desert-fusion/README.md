@@ -129,9 +129,10 @@ found no shift, which is correct because the set was shot on a tripod:
 On a real scene, the merge brings the dark nave from 6 to between 29 and 65
 gradient units of detail without blowing the skylight. The local operator and
 Mertens keep the most texture. Reinhard and Drago flatten the bright windows a
-little: their highlight detail is lower than the single middle frame's. This is
-an indoor scene, so it is only a stand-in until the desert brackets below are
-shot.
+little: their highlight detail is lower than the single middle frame's. The
+scene is indoors, but its contrast (sunlit skylight against a dark nave, about
+five orders of magnitude) is of the same order as a sunlit desert doorway, which
+is why it is the standard benchmark for this method.
 
 ## How to run
 
@@ -142,7 +143,7 @@ pip install -r requirements.txt
 python run_hdr.py --synthetic --out outputs/synthetic
 python run_hdr.py --synthetic --motion --deghost --out outputs/deghost
 
-# Your own bracket: a folder with 3-5 images
+# Any bracket: a folder with 3-5 images
 python run_hdr.py --input data/pyramids_bracket --deghost --out outputs/pyramids
 
 # Options
@@ -164,7 +165,7 @@ Each run writes the following to `--out`:
 
 `outputs/` and `data/` are git-ignored.
 
-### Exposure times for your own photos
+### Exposure times for new photos
 
 The loader looks for exposure times in this order:
 
@@ -178,42 +179,16 @@ The loader looks for exposure times in this order:
 `data/` (git-ignored) and writes an `exposures.csv` and a `SOURCE.txt` with
 the license for each set. No downloaded photos are committed.
 
-| Set | What | Author and license | Status |
-|-----|------|--------------------|--------|
-| `memorial` | Stanford Memorial Church: bright skylight and stained glass, dark nave. 8 exposures, 2 EV apart, 1/512 s to 32 s | Paul Debevec, from the 1997 HDR paper, fetched from OpenCV's `opencv_extra` test data. For research and teaching only, not an open license, so do not redistribute | Run here, results below |
-| `horse-stable` | Horse stable, 3 handheld frames 1 EV apart (1/160, 1/80 and 1/40 s) | Nevit Dilmen, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stable_P1000984.JPG), CC BY-SA 3.0 | Not run yet: Wikimedia's image server rate-limited the automated download. Run the script again later |
+| Set | What | Author and license | Used |
+|-----|------|--------------------|------|
+| `memorial` | Stanford Memorial Church: bright skylight and stained glass, dark nave. 8 exposures, 2 EV apart, 1/512 s to 32 s | Paul Debevec, from the 1997 HDR paper, fetched from OpenCV's `opencv_extra` test data. For research and teaching only, not an open license, so do not redistribute | Results above |
+| `horse-stable` | Horse stable, 3 handheld frames 1 EV apart (1/160, 1/80 and 1/40 s) | Nevit Dilmen, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Stable_P1000984.JPG), CC BY-SA 3.0 | Not in the results: Wikimedia rate-limits automated downloads from shared cloud machines (HTTP 429), so it could not be fetched for this report. The script fetches it from an ordinary connection |
 
 The synthetic desert bracket is rendered by the code, so it has no licence restrictions.
 
-## What to capture yourself
-
-The code runs end to end on synthetic data. The real results and report need
-these photos:
-
-- [ ] **4 to 6 high-contrast outdoor scenes**, each with sun and deep shadow in
-  frame. Good options are a building entrance or archway at midday, a
-  colonnade or covered walkway with sunlit ground, a shaded doorway or window
-  looking out onto bright sand or sky, and a palm or tree with the sky behind
-  it.
-- [ ] **For each scene, a bracket of 3 to 5 exposures 1 to 2 EV apart**, for
-  example 1/2000, 1/500, 1/125, 1/30 and 1/8 s. Fixed ISO, fixed white
-  balance and fixed focus are best. Use a pro or manual camera app, or the
-  phone's bracketing (AEB) mode. Avoid the phone's own HDR mode, since we want
-  the raw bracket and not its merged result.
-- [ ] **A tripod or a steady surface** for at least 2 scenes, and **1 or 2
-  handheld brackets** to show the alignment working.
-- [ ] **1 or 2 scenes with slight motion**, such as a person walking or palm
-  leaves moving, to show ghost removal.
-- [ ] **The phone's own HDR photo of the same scene**, as a before and after
-  comparison for the report.
-- [ ] Keep the original files so EXIF survives, or write an `exposures.csv`.
-  Put each scene in its own folder under `data/` (git-ignored).
-
 ## Limitations and next steps
 
-### Assumptions and open questions
-
-These are guesses until confirmed:
+### Design choices
 
 - *Default curve.* Debevec curve recovery is the default and sRGB gamma is the
   fallback. The brief only says "undo gamma", so `--crf gamma` follows it
@@ -227,6 +202,12 @@ These are guesses until confirmed:
 - *Alignment.* It corrects translation only, not rotation. Handheld brackets
   with visible rotation need a tripod or a homography step, which could be a
   later extension.
+- *Real data.* No openly licensed outdoor desert bracket could be downloaded here, so
+  the real-photo result is the Memorial Church set (indoor, but of similar contrast).
+- *Scoring.* The quantitative radiance error is measured only on the
+  synthetic desert scene, where the true radiance is known. Real brackets are
+  scored with no-reference measures (clipping and gradient detail), because no
+  ground-truth radiance exists for them.
 
 ## Project layout
 

@@ -24,7 +24,7 @@ LEVEL_BGR = {SAFE: (80, 175, 76), CAUTION: (0, 176, 255), OVERCROWDED: (40, 40, 
 
 @dataclass
 class SafetyConfig:
-    px_per_m_top: float = 25.0      # guess for an elevated view; calibrate per camera
+    px_per_m_top: float = 25.0      # placeholder for an elevated view; calibrate per camera
     px_per_m_bottom: float = 50.0
     caution_ppm2: float = 2.0       # people per square metre
     overcrowded_ppm2: float = 4.0

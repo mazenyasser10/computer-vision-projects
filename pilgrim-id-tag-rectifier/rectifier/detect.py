@@ -225,7 +225,7 @@ def find_quad(img: np.ndarray, min_area_frac: float = 0.08, work_width: int = 80
                 if len(approx) < 4:
                     break
             if quad is None:
-                # GUESS: shadow/occlusion broke one edge; a rotated rectangle is a decent fallback,
+                # shadow/occlusion broke one edge; a rotated rectangle is a decent fallback,
                 # but it cannot model perspective, so it is penalised in the score.
                 quad = cv2.boxPoints(cv2.minAreaRect(hull)).astype(np.float32)
                 method = f"{name}+minAreaRect"

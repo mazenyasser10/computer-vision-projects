@@ -2,14 +2,14 @@
 
 Two ways to grade:
 
-1. Rule-based profiles (below). Thresholds are first guesses from the
-   literature and MUST be re-tuned on your own photos and lighting; they are
-   marked GUESS. They use CIELAB hue angle h_ab = atan2(b*, a*), which goes
+1. Rule-based profiles (below). Thresholds are starting values from the
+   literature, not fitted to data, so they depend on camera and lighting;
+   they are marked "untuned". They use CIELAB hue angle h_ab = atan2(b*, a*), which goes
    from ~120 deg (green) through ~90 (yellow) and ~60 (orange) to ~35-45 (red)
    and is fairly robust to brightness changes.
 2. A learned nearest-centroid classifier (`train_centroids`) fitted on a CSV
-   of measured items that you labelled by hand. This is the recommended path
-   once you have ~20+ labelled items per class.
+   of hand-labelled measured items. This is the better option once ~20+
+   labelled items per class are available.
 """
 
 from __future__ import annotations
@@ -55,12 +55,12 @@ def color_features(bgr: np.ndarray, mask: np.ndarray) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Rule-based profiles. All numbers are GUESSES to be tuned on real photos.
+# Rule-based profiles. All numbers are untuned starting values.
 # ---------------------------------------------------------------------------
 
 def _tomato_stage(f: dict) -> str:
     # Loosely follows the USDA 6-stage tomato colour chart
-    # (green, breaker, turning, pink, light red, red). GUESS thresholds.
+    # (green, breaker, turning, pink, light red, red). Untuned thresholds.
     h = f["hue_ab_deg"]
     if f["green_frac"] > 0.9 or h > 100:
         return "green"
@@ -77,7 +77,7 @@ def _tomato_stage(f: dict) -> str:
 
 def _date_stage(f: dict) -> str:
     # Date-palm fruit stages: Kimri (green) -> Khalal (yellow/red, hard)
-    # -> Rutab (soft, partly browned) -> Tamr (dark brown, dry). GUESS.
+    # -> Rutab (soft, partly browned) -> Tamr (dark brown, dry). Untuned.
     if f["green_frac"] > 0.5:
         return "kimri"
     if f["dark_frac"] > 0.6 or (f["L_mean"] < 32 and f["chroma_mean"] < 25):
@@ -99,13 +99,13 @@ def _size_class(value_mm: float, classes: list[tuple[str, float]]) -> str:
 PROFILES: dict[str, dict] = {
     "tomato": {
         # USDA fresh tomato size designations use the minimum diameter;
-        # approx. metric values, GUESS - check the current standard.
+        # approx. metric values; the current standard may differ.
         "size_key": "width_mm",
         "size_classes": [("small", 54.0), ("medium", 58.0), ("large", 64.0), ("extra large", 70.0)],
         "stage": _tomato_stage,
     },
     "date": {
-        # Grade by fruit length. GUESS - commercial grading is often by
+        # Grade by fruit length (untuned); commercial grading is often by
         # count per kg / variety; adapt to the variety you measure.
         "size_key": "length_mm",
         "size_classes": [("small", 25.0), ("medium", 32.0), ("large", 40.0), ("jumbo", 48.0)],

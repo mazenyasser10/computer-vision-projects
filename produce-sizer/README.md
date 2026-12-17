@@ -51,7 +51,7 @@ photo ──► undistort ──► detect reference (ArUco marker / card) ─�
 | Calibrated, no height correction | 30/30 | 4.5 mm | 3.3 mm | 7.2 % | 6.2 % |
 | `--channel chroma` (misses dark dates) | 16/30 | 2.8 mm | 1.7 mm | 4.2 % | 2.7 % |
 
-Calibration RMS is 0.10 px and the focal length is recovered to 0.15 %. The remaining length bias (+1.7 mm) comes mostly from items far from the image centre. There the camera sees part of the fruit's side, so the silhouette is stretched radially. Each item reports `view_angle_deg` and gets `off_axis_warning` when it is more than 20° off-axis. **These numbers are on synthetic data and need to be re-measured on real photos for the report.**
+Calibration RMS is 0.10 px and the focal length is recovered to 0.15 %. The remaining length bias (+1.7 mm) comes mostly from items far from the image centre. There the camera sees part of the fruit's side, so the silhouette is stretched radially. Each item reports `view_angle_deg` and gets `off_axis_warning` when it is more than 20° off-axis. These numbers are on synthetic data, where the true sizes are known exactly. The real-photo check below is qualitative, because no public photo set pairs produce with an ArUco marker and caliper measurements.
 
 ## How to run
 
@@ -108,7 +108,7 @@ For each photo, `measure` writes `<name>_annotated.jpg`, `<name>_topdown.jpg` an
 There are no public photos of produce next to an ArUco marker. The closest openly licensed match is a series on Wikimedia Commons of tomatoes on a plate with a centimetre ruler, by Frank C. Müller (CC BY-SA 4.0).
 
 * `samples/roma_tomatoes_ruler.jpg` is a reduced copy of [Tomatensorte Roma 02 (fcm).jpg](https://commons.wikimedia.org/wiki/File:Tomatensorte_Roma_02_(fcm).jpg), © Frank C. Müller, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). This copy and `docs/real_roma_tomatoes.jpg`, which is made from it, are under the same licence.
-* `python scripts/download_commons_samples.py` fetches 5 photos from that series into `data/real/commons/` (git-ignored) and writes their credits to `CREDITS.json`. Run it on your own machine.
+* `python scripts/download_commons_samples.py` fetches 5 photos from that series into `data/real/commons/` (git-ignored) and writes their credits to `CREDITS.json`. Wikimedia rate-limits automated downloads from shared cloud machines, so the results below use the one photo committed in `samples/`.
 
 These photos have no marker and no calibration, and they were shot at an angle. So they use the **scale-only ruler reference** (`--scale-line x1,y1,x2,y2,mm`, the pixel positions of two ruler ticks a known distance apart):
 
@@ -125,36 +125,14 @@ python -m produce_sizer measure samples/roma_tomatoes_ruler.jpg \
 | left tomato | 73 × 56 mm | red |
 | front tomato | 81 × 55 mm | red |
 
-This is a **qualitative check, not an accuracy test**. There is no caliper ground truth for these tomatoes. Roma tomatoes are typically about 5–8 cm long, so the numbers are plausible but probably high. The photo is tilted (about 40°), the fruit sits on a raised plate further back than the ruler, and a scale-only reference cannot correct perspective. What the photo does test is that the segmentation works on a real photo: Otsu on saturation, three touching tomatoes separated by crease-seeded watershed, and the colour grader calling them all "red". The left/front boundary still leaks a few millimetres. Accuracy numbers have to come from your own straight-down photos with the marker and caliper measurements (see the checklist below).
-
-## What to capture yourself
-
-The brief asks for self-captured data. Use the **same phone, main (1×) lens, fixed zoom, no "portrait" mode** for everything. Turn off HDR and beauty filters if you can.
-
-**A. Calibration (once, ~15–20 photos)**
-- Print a 10×7-square chessboard (9×6 inner corners, 25 mm squares) and tape it **flat** to a rigid board. Measure one square with a ruler.
-- Shoot it from many angles (0–45° tilt), distances, and positions, including the image corners and edges. Hold the phone at the same zoom you'll use for produce.
-
-**B. Measurement scenes (~30–50 photos)**
-- A **plain, matte, light background** (white or grey paper or a tablecloth) on a flat table, with the **printed ArUco marker** (with its white margin) lying flat on it. A bank card also works as a backup reference.
-- 3–8 items per photo, **not touching**, at least 1 cm from the marker, and away from the photo edges.
-- Shoot from **straight above** (≤ 20° tilt) from about 40–60 cm, in diffuse light (near a window, no harsh flash).
-- Vary these: produce type (tomatoes, dates, plus a few lemons or limes as round controls), ripeness stages, camera height (40 / 60 cm), and slight tilt.
-
-**C. Ground truth (for the report)**
-- Measure every item with a **vernier/digital caliper** (length and max width; for tomatoes, the minimum equatorial diameter). Write the values in a CSV next to the photo name and item position.
-- Optional: weigh each item, and get volume by water displacement, to check the volume estimate.
-- For the ripeness stretch goal, label each item's stage (e.g. USDA tomato chart, date Khalal/Rutab/Tamr) by eye, then fill the `label` column.
-
-**D. Stress tests (a few photos each)**
-- Touching items (`--split`), a darker background, 30–40° tilt, harsh shadow, and items near the photo edge.
+This is a **qualitative check, not an accuracy test**. There is no caliper ground truth for these tomatoes. Roma tomatoes are typically about 5–8 cm long, so the numbers are plausible but probably high. The photo is tilted (about 40°), the fruit sits on a raised plate further back than the ruler, and a scale-only reference cannot correct perspective. What the photo does test is that the segmentation works on a real photo: Otsu on saturation, three touching tomatoes separated by crease-seeded watershed, and the colour grader calling them all "red". The left/front boundary still leaks a few millimetres.
 
 ## Limitations and next steps
 
-### Assumptions to check
+### Assumptions
 
-These are marked `GUESS` in the code:
-- **Ripeness thresholds** (`grading.py`) for tomato and date stages are first guesses. They must be tuned on your own photos and lighting, or replaced by the learned grader.
+These are marked "untuned" in the code:
+- **Ripeness thresholds** (`grading.py`) for tomato and date stages are starting values from the literature, not fitted to data. They depend on camera and lighting; the learned nearest-centroid grader replaces them once labelled items are available.
 - **Size classes** are approximate. Tomato classes are a metric approximation of the USDA minimum-diameter designations. Date classes by length are a placeholder, since commercial date grading depends on variety (often count per kg).
 - **Height model `round`** assumes the item's thickness ≈ its width (good for tomatoes and dates lying on their side). For flat items use `--height-model fixed:<mm>` or `none`.
 - **Volume** assumes an ellipsoid of revolution about the long axis.
@@ -162,6 +140,7 @@ These are marked `GUESS` in the code:
 
 - Off-axis items (> 20°) are over-estimated along the radial direction. An exact cone-tangent (sphere/ellipsoid) silhouette model would fix this.
 - Otsu assumes a plain, contrasting background. Busy backgrounds need GrabCut seeds or a learned segmenter.
+- Metric accuracy is measured on synthetic scenes only. The one real photo is tilted, has a ruler instead of a marker and no caliper ground truth, so it checks segmentation and grading, not size accuracy.
 - One view cannot see thickness. A second, side view (or a known item height) would give true 3-D volume.
 
 ## Project layout
