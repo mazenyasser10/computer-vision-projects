@@ -127,8 +127,8 @@ python count_coins.py photo.jpg --px-per-mm 4.2   # no marker, scale already kno
 python count_coins.py photo.jpg --no-color        # size-only baseline
 python count_coins.py photo.jpg --convert USD,EUR # also give the total in dollars and euros
 
-# 3. Play the change-counting game.
-python change_game.py
+# 3. Play the change-counting game (or double-click play_change_game.bat on Windows).
+python change_game_gui.py
 ```
 
 Each image gets `outputs/<name>_annotated.jpg` and `outputs/<name>_result.json` (per-coin
@@ -183,6 +183,21 @@ whether you got the right change. About a third of the cashiers are dishonest an
 - **Scenes:** new synthetic scenes are drawn for each round. `--scenes data/real_composites`
   plays on the scenes built from real coin photos instead, which are harder for both players.
 - The amount on the table is also shown in USD and EUR.
+
+**Playing it:** the game has a window version with buttons and a live timer:
+
+![The game window after a round: the counter's reading, the score and the Next round button](docs/change_game_window.jpg)
+
+- **Windows:** double-click `play_change_game.bat`.
+- **macOS:** double-click `play_change_game.command`. **Linux:** run `./play_change_game.command`.
+
+The first launch creates a private Python environment in `.venv` and installs the packages from
+`requirements.txt` (about a minute, needs internet). Later launches open the game at once. Only
+Python 3 has to be installed beforehand (from python.org; on Windows tick "Add python.exe to
+PATH"; on Linux the `python3-tk` package is also needed). `python change_game_gui.py` starts
+the same window directly.
+
+The terminal version takes the same options as the rest of the project:
 
 ```bash
 python change_game.py                         # 5 rounds, medium
@@ -267,7 +282,9 @@ coin_counter/
   currency.py      # EGP -> USD/EUR with live rate, disk cache and offline fallback
   game.py          # rules and scoring of the "count your change" game
 count_coins.py     # CLI
-change_game.py     # the game
+change_game.py     # the game in the terminal
+change_game_gui.py # the game in a window
+play_change_game.bat / play_change_game.command  # double-click launchers
 evaluate.py        # metrics vs ground truth, size-only vs size+colour
 tools/make_marker.py, tools/make_synthetic.py
 tools/download_real_samples.py, tools/make_real_composites.py
