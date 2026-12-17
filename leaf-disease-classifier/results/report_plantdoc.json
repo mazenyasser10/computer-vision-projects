@@ -1,0 +1,634 @@
+{
+  "model": "models/cnn_mixed_head.pt",
+  "threshold": 0.5,
+  "n": 69,
+  "accuracy_all": 0.4782608695652174,
+  "n_confident": 51,
+  "accuracy_confident": 0.6078431372549019,
+  "n_unsure": 18,
+  "accuracy_unsure": 0.1111111111111111,
+  "share_of_errors_flagged_unsure": 0.4444444444444444,
+  "photos": [
+    {
+      "file": "bacterial_spot/%2320+Bacterial+Spot+and+Speck.jpg",
+      "true": "bacterial_spot",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.731,
+      "confident": true,
+      "severity_pct": 49.8,
+      "grade": "high"
+    },
+    {
+      "file": "bacterial_spot/07.17.18-Common_Tomato_Diseases_Canker-258x300.jpg",
+      "true": "bacterial_spot",
+      "pred": "bacterial_spot",
+      "confidence": 0.757,
+      "confident": true,
+      "severity_pct": 27.2,
+      "grade": "high"
+    },
+    {
+      "file": "bacterial_spot/Bacterial_spots563.jpg",
+      "true": "bacterial_spot",
+      "pred": "bacterial_spot",
+      "confidence": 0.544,
+      "confident": true,
+      "severity_pct": 0.6,
+      "grade": "none"
+    },
+    {
+      "file": "bacterial_spot/Tom_Bact3.jpg",
+      "true": "bacterial_spot",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.655,
+      "confident": true,
+      "severity_pct": 2.3,
+      "grade": "low"
+    },
+    {
+      "file": "bacterial_spot/Tom_Bact7.jpg",
+      "true": "bacterial_spot",
+      "pred": "yellow_leaf_curl_virus",
+      "confidence": 0.485,
+      "confident": false,
+      "severity_pct": 0.0,
+      "grade": "none"
+    },
+    {
+      "file": "bacterial_spot/Tomato%2BBacterial%2BSpot%2Bon%2BLeaves.jpg",
+      "true": "bacterial_spot",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.55,
+      "confident": true,
+      "severity_pct": 19.0,
+      "grade": "moderate"
+    },
+    {
+      "file": "bacterial_spot/bact-spot-fig-1.jpg",
+      "true": "bacterial_spot",
+      "pred": "bacterial_spot",
+      "confidence": 0.967,
+      "confident": true,
+      "severity_pct": 5.0,
+      "grade": "low"
+    },
+    {
+      "file": "bacterial_spot/tomato_V8.jpg",
+      "true": "bacterial_spot",
+      "pred": "bacterial_spot",
+      "confidence": 0.683,
+      "confident": true,
+      "severity_pct": 2.3,
+      "grade": "low"
+    },
+    {
+      "file": "bacterial_spot/tomato_bacterial-speck_01_zoom.jpg",
+      "true": "bacterial_spot",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.5,
+      "confident": true,
+      "severity_pct": 12.4,
+      "grade": "moderate"
+    },
+    {
+      "file": "early_blight/039b47d574bc4bb8a14259a1cd96a741.jpg",
+      "true": "early_blight",
+      "pred": "bacterial_spot",
+      "confidence": 0.672,
+      "confident": true,
+      "severity_pct": 41.1,
+      "grade": "high"
+    },
+    {
+      "file": "early_blight/100983448.jpg",
+      "true": "early_blight",
+      "pred": "early_blight",
+      "confidence": 0.839,
+      "confident": true,
+      "severity_pct": 44.3,
+      "grade": "high"
+    },
+    {
+      "file": "early_blight/1234080-Early-Blight.jpg",
+      "true": "early_blight",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.293,
+      "confident": false,
+      "severity_pct": 22.0,
+      "grade": "moderate"
+    },
+    {
+      "file": "early_blight/Shoemaker_7068.JPG.jpg",
+      "true": "early_blight",
+      "pred": "early_blight",
+      "confidence": 0.749,
+      "confident": true,
+      "severity_pct": 1.8,
+      "grade": "none"
+    },
+    {
+      "file": "early_blight/bugs-and-blight-061.jpg",
+      "true": "early_blight",
+      "pred": "healthy",
+      "confidence": 0.62,
+      "confident": true,
+      "severity_pct": 26.8,
+      "grade": "high"
+    },
+    {
+      "file": "early_blight/dscn3175.jpg",
+      "true": "early_blight",
+      "pred": "early_blight",
+      "confidence": 0.933,
+      "confident": true,
+      "severity_pct": 9.6,
+      "grade": "low"
+    },
+    {
+      "file": "early_blight/early_blight1-150x150.jpg",
+      "true": "early_blight",
+      "pred": "early_blight",
+      "confidence": 0.957,
+      "confident": true,
+      "severity_pct": 20.9,
+      "grade": "moderate"
+    },
+    {
+      "file": "early_blight/earlyblight21_.jpg",
+      "true": "early_blight",
+      "pred": "early_blight",
+      "confidence": 0.813,
+      "confident": true,
+      "severity_pct": 19.9,
+      "grade": "moderate"
+    },
+    {
+      "file": "early_blight/tomato_early-blight_01_zoom.jpg",
+      "true": "early_blight",
+      "pred": "bacterial_spot",
+      "confidence": 0.736,
+      "confident": true,
+      "severity_pct": 14.4,
+      "grade": "moderate"
+    },
+    {
+      "file": "late_blight/110822-206-Tomato-blight.jpg",
+      "true": "late_blight",
+      "pred": "late_blight",
+      "confidence": 0.997,
+      "confident": true,
+      "severity_pct": 26.2,
+      "grade": "high"
+    },
+    {
+      "file": "late_blight/18c.jpg",
+      "true": "late_blight",
+      "pred": "late_blight",
+      "confidence": 0.516,
+      "confident": true,
+      "severity_pct": 0.0,
+      "grade": "none"
+    },
+    {
+      "file": "late_blight/636368370164094909-late-blight-15-.jpg",
+      "true": "late_blight",
+      "pred": "late_blight",
+      "confidence": 0.99,
+      "confident": true,
+      "severity_pct": 2.0,
+      "grade": "none"
+    },
+    {
+      "file": "late_blight/70.jpg",
+      "true": "late_blight",
+      "pred": "bacterial_spot",
+      "confidence": 0.606,
+      "confident": true,
+      "severity_pct": 7.7,
+      "grade": "low"
+    },
+    {
+      "file": "late_blight/E%29Tomato-late-blight-foliar.jpg",
+      "true": "late_blight",
+      "pred": "early_blight",
+      "confidence": 0.327,
+      "confident": false,
+      "severity_pct": 6.3,
+      "grade": "low"
+    },
+    {
+      "file": "late_blight/IMG_5808.jpg",
+      "true": "late_blight",
+      "pred": "late_blight",
+      "confidence": 0.818,
+      "confident": true,
+      "severity_pct": 0.0,
+      "grade": "none"
+    },
+    {
+      "file": "late_blight/LateBlt09_06.jpg",
+      "true": "late_blight",
+      "pred": "early_blight",
+      "confidence": 0.701,
+      "confident": true,
+      "severity_pct": 4.3,
+      "grade": "low"
+    },
+    {
+      "file": "late_blight/dsc_8148cs.jpg",
+      "true": "late_blight",
+      "pred": "late_blight",
+      "confidence": 0.666,
+      "confident": true,
+      "severity_pct": 1.7,
+      "grade": "none"
+    },
+    {
+      "file": "late_blight/image.jpg",
+      "true": "late_blight",
+      "pred": "late_blight",
+      "confidence": 0.264,
+      "confident": false,
+      "severity_pct": 0.5,
+      "grade": "none"
+    },
+    {
+      "file": "late_blight/late_blight_tomato_leaf_spore1x1200.jpg",
+      "true": "late_blight",
+      "pred": "late_blight",
+      "confidence": 0.931,
+      "confident": true,
+      "severity_pct": 0.3,
+      "grade": "none"
+    },
+    {
+      "file": "leaf_mold/49%20Leafmold%20Bottom.jpg",
+      "true": "leaf_mold",
+      "pred": "early_blight",
+      "confidence": 0.356,
+      "confident": false,
+      "severity_pct": 4.2,
+      "grade": "low"
+    },
+    {
+      "file": "leaf_mold/50%20Leafmold%20Top.jpg",
+      "true": "leaf_mold",
+      "pred": "early_blight",
+      "confidence": 0.689,
+      "confident": true,
+      "severity_pct": 0.7,
+      "grade": "none"
+    },
+    {
+      "file": "leaf_mold/BIGSD.jpg",
+      "true": "leaf_mold",
+      "pred": "early_blight",
+      "confidence": 0.307,
+      "confident": false,
+      "severity_pct": 7.7,
+      "grade": "low"
+    },
+    {
+      "file": "leaf_mold/black_leaf_mold_in_zina_tina.jpg",
+      "true": "leaf_mold",
+      "pred": "yellow_leaf_curl_virus",
+      "confidence": 0.473,
+      "confident": false,
+      "severity_pct": 23.6,
+      "grade": "moderate"
+    },
+    {
+      "file": "leaf_mold/dscn6689.jpg",
+      "true": "leaf_mold",
+      "pred": "leaf_mold",
+      "confidence": 0.707,
+      "confident": true,
+      "severity_pct": 18.6,
+      "grade": "moderate"
+    },
+    {
+      "file": "leaf_mold/fungus-univ-of-minnesoeta.jpg",
+      "true": "leaf_mold",
+      "pred": "late_blight",
+      "confidence": 0.503,
+      "confident": true,
+      "severity_pct": 55.6,
+      "grade": "high"
+    },
+    {
+      "file": "septoria_leaf_spot/0.jpg",
+      "true": "septoria_leaf_spot",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.823,
+      "confident": true,
+      "severity_pct": 39.5,
+      "grade": "high"
+    },
+    {
+      "file": "septoria_leaf_spot/2STEM.jpg",
+      "true": "septoria_leaf_spot",
+      "pred": "bacterial_spot",
+      "confidence": 0.448,
+      "confident": false,
+      "severity_pct": 7.6,
+      "grade": "low"
+    },
+    {
+      "file": "septoria_leaf_spot/2septoria-tomato.jpg",
+      "true": "septoria_leaf_spot",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.988,
+      "confident": true,
+      "severity_pct": 98.8,
+      "grade": "high"
+    },
+    {
+      "file": "septoria_leaf_spot/55830b60a7cf2.image.jpg",
+      "true": "septoria_leaf_spot",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.575,
+      "confident": true,
+      "severity_pct": 47.7,
+      "grade": "high"
+    },
+    {
+      "file": "septoria_leaf_spot/6134794031202304.jpeg.jpg",
+      "true": "septoria_leaf_spot",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.677,
+      "confident": true,
+      "severity_pct": 0.2,
+      "grade": "none"
+    },
+    {
+      "file": "septoria_leaf_spot/636227737977191231-septoria-leaf-spot-VT.jpg",
+      "true": "septoria_leaf_spot",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.629,
+      "confident": true,
+      "severity_pct": 5.7,
+      "grade": "low"
+    },
+    {
+      "file": "septoria_leaf_spot/6447731_orig.jpg",
+      "true": "septoria_leaf_spot",
+      "pred": "bacterial_spot",
+      "confidence": 0.632,
+      "confident": true,
+      "severity_pct": 0.9,
+      "grade": "none"
+    },
+    {
+      "file": "septoria_leaf_spot/7-17-Photo3_Septoria-MARY.jpg",
+      "true": "septoria_leaf_spot",
+      "pred": "early_blight",
+      "confidence": 0.956,
+      "confident": true,
+      "severity_pct": 13.6,
+      "grade": "moderate"
+    },
+    {
+      "file": "septoria_leaf_spot/RARZ4.jpg",
+      "true": "septoria_leaf_spot",
+      "pred": "bacterial_spot",
+      "confidence": 0.416,
+      "confident": false,
+      "severity_pct": 21.4,
+      "grade": "moderate"
+    },
+    {
+      "file": "septoria_leaf_spot/early-blight-septoria-ls-fig-3.jpg",
+      "true": "septoria_leaf_spot",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.827,
+      "confident": true,
+      "severity_pct": 1.8,
+      "grade": "none"
+    },
+    {
+      "file": "septoria_leaf_spot/sept4disease-019.jpg",
+      "true": "septoria_leaf_spot",
+      "pred": "early_blight",
+      "confidence": 0.925,
+      "confident": true,
+      "severity_pct": 30.6,
+      "grade": "high"
+    },
+    {
+      "file": "yellow_leaf_curl_virus/11-40580_5.jpg",
+      "true": "yellow_leaf_curl_virus",
+      "pred": "yellow_leaf_curl_virus",
+      "confidence": 0.936,
+      "confident": true,
+      "severity_pct": 0.2,
+      "grade": "none"
+    },
+    {
+      "file": "yellow_leaf_curl_virus/17fc47.jpg",
+      "true": "yellow_leaf_curl_virus",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.258,
+      "confident": false,
+      "severity_pct": 13.6,
+      "grade": "moderate"
+    },
+    {
+      "file": "yellow_leaf_curl_virus/8226402877_9abf151b5b_b.jpg",
+      "true": "yellow_leaf_curl_virus",
+      "pred": "yellow_leaf_curl_virus",
+      "confidence": 0.77,
+      "confident": true,
+      "severity_pct": 2.5,
+      "grade": "low"
+    },
+    {
+      "file": "yellow_leaf_curl_virus/fwa2013313115151.jpg",
+      "true": "yellow_leaf_curl_virus",
+      "pred": "yellow_leaf_curl_virus",
+      "confidence": 0.505,
+      "confident": true,
+      "severity_pct": 0.0,
+      "grade": "none"
+    },
+    {
+      "file": "yellow_leaf_curl_virus/glyphosate.jpg",
+      "true": "yellow_leaf_curl_virus",
+      "pred": "yellow_leaf_curl_virus",
+      "confidence": 0.518,
+      "confident": true,
+      "severity_pct": 1.5,
+      "grade": "none"
+    },
+    {
+      "file": "yellow_leaf_curl_virus/tylcv-seminar-1-638.jpg",
+      "true": "yellow_leaf_curl_virus",
+      "pred": "yellow_leaf_curl_virus",
+      "confidence": 0.513,
+      "confident": true,
+      "severity_pct": 11.4,
+      "grade": "moderate"
+    },
+    {
+      "file": "mosaic_virus/9511.img.jpg",
+      "true": "mosaic_virus",
+      "pred": "yellow_leaf_curl_virus",
+      "confidence": 0.555,
+      "confident": true,
+      "severity_pct": 3.7,
+      "grade": "low"
+    },
+    {
+      "file": "mosaic_virus/D%29AlfMov.jpg",
+      "true": "mosaic_virus",
+      "pred": "late_blight",
+      "confidence": 0.456,
+      "confident": false,
+      "severity_pct": 0.4,
+      "grade": "none"
+    },
+    {
+      "file": "mosaic_virus/Tomato-Mosaic-1wdr2jx-300x225.jpg",
+      "true": "mosaic_virus",
+      "pred": "spider_mites",
+      "confidence": 0.522,
+      "confident": true,
+      "severity_pct": 46.5,
+      "grade": "high"
+    },
+    {
+      "file": "mosaic_virus/everystockphoto-21099455-l.jpg",
+      "true": "mosaic_virus",
+      "pred": "leaf_mold",
+      "confidence": 0.602,
+      "confident": true,
+      "severity_pct": 0.0,
+      "grade": "none"
+    },
+    {
+      "file": "mosaic_virus/ill-tomato-of-tomato-mosaic-virus-DBE17N.jpg",
+      "true": "mosaic_virus",
+      "pred": "leaf_mold",
+      "confidence": 0.252,
+      "confident": false,
+      "severity_pct": 7.6,
+      "grade": "low"
+    },
+    {
+      "file": "mosaic_virus/page_2.jpg",
+      "true": "mosaic_virus",
+      "pred": "bacterial_spot",
+      "confidence": 0.345,
+      "confident": false,
+      "severity_pct": 1.6,
+      "grade": "none"
+    },
+    {
+      "file": "mosaic_virus/tmv-tomato-34.jpg",
+      "true": "mosaic_virus",
+      "pred": "yellow_leaf_curl_virus",
+      "confidence": 0.49,
+      "confident": false,
+      "severity_pct": 0.0,
+      "grade": "none"
+    },
+    {
+      "file": "mosaic_virus/tmv-tomato-9.jpg",
+      "true": "mosaic_virus",
+      "pred": "leaf_mold",
+      "confidence": 0.341,
+      "confident": false,
+      "severity_pct": 0.0,
+      "grade": "none"
+    },
+    {
+      "file": "mosaic_virus/toma_TMV.jpg",
+      "true": "mosaic_virus",
+      "pred": "yellow_leaf_curl_virus",
+      "confidence": 0.849,
+      "confident": true,
+      "severity_pct": 5.7,
+      "grade": "low"
+    },
+    {
+      "file": "mosaic_virus/tomato_virus_04_zoom.jpg",
+      "true": "mosaic_virus",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.461,
+      "confident": false,
+      "severity_pct": 10.0,
+      "grade": "moderate"
+    },
+    {
+      "file": "healthy/1684.jpg",
+      "true": "healthy",
+      "pred": "healthy",
+      "confidence": 0.837,
+      "confident": true,
+      "severity_pct": 0.3,
+      "grade": "none"
+    },
+    {
+      "file": "healthy/2013-08-20-06.jpg",
+      "true": "healthy",
+      "pred": "early_blight",
+      "confidence": 0.852,
+      "confident": true,
+      "severity_pct": 5.0,
+      "grade": "low"
+    },
+    {
+      "file": "healthy/90e2c0.jpg",
+      "true": "healthy",
+      "pred": "leaf_mold",
+      "confidence": 0.507,
+      "confident": true,
+      "severity_pct": 8.5,
+      "grade": "low"
+    },
+    {
+      "file": "healthy/DSCN1015.JPG.jpg",
+      "true": "healthy",
+      "pred": "healthy",
+      "confidence": 0.999,
+      "confident": true,
+      "severity_pct": 0.7,
+      "grade": "none"
+    },
+    {
+      "file": "healthy/IMG_1246.jpg",
+      "true": "healthy",
+      "pred": "healthy",
+      "confidence": 0.543,
+      "confident": true,
+      "severity_pct": 0.0,
+      "grade": "none"
+    },
+    {
+      "file": "healthy/Tomato59.JPG.jpg",
+      "true": "healthy",
+      "pred": "septoria_leaf_spot",
+      "confidence": 0.283,
+      "confident": false,
+      "severity_pct": 14.6,
+      "grade": "moderate"
+    },
+    {
+      "file": "healthy/Tomato_leaf.jpg",
+      "true": "healthy",
+      "pred": "healthy",
+      "confidence": 0.338,
+      "confident": false,
+      "severity_pct": 0.0,
+      "grade": "none"
+    },
+    {
+      "file": "healthy/main-qimg-d9c2a93f60568485c989670d9bbf703b.jpg",
+      "true": "healthy",
+      "pred": "healthy",
+      "confidence": 0.661,
+      "confident": true,
+      "severity_pct": 2.3,
+      "grade": "low"
+    }
+  ]
+}

@@ -30,11 +30,13 @@ def main():
         from gradio_client import Client, handle_file
 
         client = Client(URL, verbose=False)
-        label, knn = client.predict(handle_file(str(HERE / "samples/late_blight.jpg")),
+        label, knn, report = client.predict(handle_file(str(HERE / "samples/late_blight.jpg")),
                                     api_name="/diagnose")
         print("late_blight.jpg -> CNN:", label["label"], "| kNN:", knn)
         assert label["label"] == "late_blight", label
         assert len(label["confidences"]) == 3
+        assert "<iframe" in report and "dir=&quot;rtl&quot;" in report, report[:200]
+        print("farmer report:", len(report), "characters of HTML")
 
         try:
             client.predict(None, api_name="/diagnose")

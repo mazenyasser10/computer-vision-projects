@@ -1,0 +1,145 @@
+{
+  "split": "PlantVillage test (40 images per class)",
+  "per_class": {
+    "bacterial_spot": {
+      "n": 40,
+      "median": 2.4,
+      "mean": 7.342499999999999,
+      "p10": 0.3,
+      "p90": 18.51000000000001,
+      "grade_share": {
+        "none": 0.45,
+        "low": 0.35,
+        "moderate": 0.15,
+        "high": 0.05
+      }
+    },
+    "early_blight": {
+      "n": 40,
+      "median": 10.45,
+      "mean": 15.9,
+      "p10": 2.75,
+      "p90": 33.89000000000001,
+      "grade_share": {
+        "none": 0.05,
+        "low": 0.425,
+        "moderate": 0.3,
+        "high": 0.225
+      }
+    },
+    "late_blight": {
+      "n": 40,
+      "median": 11.4,
+      "mean": 15.475,
+      "p10": 0.4800000000000001,
+      "p90": 39.81000000000001,
+      "grade_share": {
+        "none": 0.225,
+        "low": 0.225,
+        "moderate": 0.35,
+        "high": 0.2
+      }
+    },
+    "leaf_mold": {
+      "n": 40,
+      "median": 1.45,
+      "mean": 3.4625,
+      "p10": 0.0,
+      "p90": 6.800000000000006,
+      "grade_share": {
+        "none": 0.65,
+        "low": 0.25,
+        "moderate": 0.075,
+        "high": 0.025
+      }
+    },
+    "septoria_leaf_spot": {
+      "n": 40,
+      "median": 6.2,
+      "mean": 15.905000000000001,
+      "p10": 0.99,
+      "p90": 46.81,
+      "grade_share": {
+        "none": 0.275,
+        "low": 0.375,
+        "moderate": 0.125,
+        "high": 0.225
+      }
+    },
+    "spider_mites": {
+      "n": 40,
+      "median": 1.1,
+      "mean": 1.45,
+      "p10": 0.1,
+      "p90": 3.4500000000000006,
+      "grade_share": {
+        "none": 0.775,
+        "low": 0.225,
+        "moderate": 0.0,
+        "high": 0.0
+      }
+    },
+    "target_spot": {
+      "n": 40,
+      "median": 1.45,
+      "mean": 2.1175,
+      "p10": 0.39000000000000007,
+      "p90": 4.16,
+      "grade_share": {
+        "none": 0.6,
+        "low": 0.4,
+        "moderate": 0.0,
+        "high": 0.0
+      }
+    },
+    "yellow_leaf_curl_virus": {
+      "n": 40,
+      "median": 0.5,
+      "mean": 1.1225,
+      "p10": 0.0,
+      "p90": 2.6400000000000006,
+      "grade_share": {
+        "none": 0.825,
+        "low": 0.15,
+        "moderate": 0.025,
+        "high": 0.0
+      }
+    },
+    "mosaic_virus": {
+      "n": 40,
+      "median": 0.3,
+      "mean": 0.565,
+      "p10": 0.0,
+      "p90": 1.0300000000000005,
+      "grade_share": {
+        "none": 0.975,
+        "low": 0.025,
+        "moderate": 0.0,
+        "high": 0.0
+      }
+    },
+    "healthy": {
+      "n": 40,
+      "median": 0.55,
+      "mean": 1.7399999999999998,
+      "p10": 0.0,
+      "p90": 6.16,
+      "grade_share": {
+        "none": 0.825,
+        "low": 0.125,
+        "moderate": 0.05,
+        "high": 0.0
+      }
+    }
+  },
+  "auc_healthy_vs_all_diseases": 0.7152777777777777,
+  "auc_healthy_vs_spot_and_blight": 0.8029166666666666,
+  "spot_and_blight_classes": [
+    "bacterial_spot",
+    "early_blight",
+    "late_blight",
+    "leaf_mold",
+    "septoria_leaf_spot",
+    "target_spot"
+  ]
+}
