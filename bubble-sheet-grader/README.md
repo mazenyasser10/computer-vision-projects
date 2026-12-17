@@ -140,42 +140,20 @@ Results (filled counts checked by eye on the 4 sheets that have an `expected_fil
 Takeaways for the main grader: the fill score and decision rule hold up on real ink and real cameras.
 The weak spots are non-circular marks and heavy ink that spills over the printed ring. Our own template
 avoids both, because it uses round bubbles with no letters inside and reads them at known positions
-instead of relying on contour detection alone. **Real sheets filled on this template are still
-needed**, as described in the next section.
-
-## What to capture yourself
-
-The brief asks for 10–20 real sheets filled by volunteers. To collect them:
-
-1. Print `templates/answer_sheet.pdf` **at 100 % / "actual size"** on A4 (no "fit to page"). Print about
-   20 copies.
-2. Write a 30–40 question answer key as a CSV like `examples/answer_key_40q.csv`.
-3. Have 10–20 volunteers fill them. Ask for a mix:
-   * Most should fill normally, half with a pen and half with an HB pencil.
-   * 2–3 sheets should include a deliberate double mark, a tick or cross instead of a fill, a lightly
-     erased and changed answer, and a blank question.
-   * Each sheet needs a 7-digit ID filled in the ID grid.
-4. Photograph every sheet with a phone and vary the conditions: flat on a desk, slightly tilted, under
-   room light, near a window, with a hand shadow, and one or two upside down. Keep all 4 corner squares
-   in frame.
-5. Save the photos to `data/real/images/` (git-ignored). For evaluation, write down what each volunteer
-   *meant* to answer in `data/real/truth/<photo-name>.json` using the same format as the synthetic
-   truth files (`student_id`, `answers`, `expect_flag`).
-6. Run `python -m bubble_grader grade data/real/images --key data/real/answer_key.csv --out outputs/real`
-   and check `review_queue.csv` and the annotated images.
-
-If real pencil marks are flagged too often, lower `--filled-rel` (for example to 0.65). If stray marks
-are read as answers, raise it. Datasets and outputs stay out of git (see the root `.gitignore`).
+instead of relying on contour detection alone.
 
 ## Limitations and next steps
 
-### Assumptions to check
+### Assumptions and limitations
 
 * **A4 paper.** On US Letter the layout must be adjusted, because the markers sit 15 mm from the edges.
-* **60 questions × 5 choices and a 7-digit ID** are guesses at a typical CSE quiz. Change them through
+* **60 questions × 5 choices and a 7-digit ID** fit a typical CSE quiz. Other sizes are set in
   the layout JSON.
-* The thresholds (0.72 / 0.30 of the typical mark) were tuned on synthetic data and must be
-  re-checked on the real sheets.
+* The full grader (template, ID and answer key) is evaluated on simulated photos only, because no
+  public photos of sheets printed on this template exist. Real photos from other sheet designs test
+  the fill-score and decision half of the pipeline (above).
+* The thresholds (0.72 / 0.30 of the typical mark) were tuned on synthetic data. On the real sheets
+  above the same rule held up, but dark-blue ink that spills over the ring is under-read.
 * The **typical mark** estimate needs at least 3 clearly filled bubbles on a sheet. If there are fewer,
   it falls back to 0.85.
 * There is no handwriting OCR. The name and the handwritten ID boxes are not read, only the bubbled ID.

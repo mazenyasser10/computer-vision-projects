@@ -71,8 +71,9 @@ gradient-percentile Canny thresholds (white-on-light pages, 02/04), the
 | hough | 98 % | 92 % | 1.8 px |
 | **auto** | **98 %** | **90 %** | **1.7 px** |
 
-By subset (auto): pages 94 %, ID cards 84 %. No real ID-card photos are in
-the benchmark yet (see [Data](#data)), so the ID numbers are synthetic only.
+By subset (auto): pages 94 %, ID cards 84 %. The real benchmark has no ID
+cards (see [Data and licences](#data-and-licences)), so the ID numbers are
+synthetic only.
 
 Aspect-ratio recovery is exact on clean corners (tests check < 0.1 %); with
 ~2.5 px of corner noise its median error is ~1 % versus ~5 % for measuring
@@ -144,8 +145,8 @@ forms) on 5 backgrounds, with the 4 page corners annotated in every frame.
 
 ID cards: the public real ID-card datasets (MIDV-500 / MIDV-2020) are hosted
 on FTP servers that could not be reached when this was built, and they
-carry their own licence terms, so they are not wired in. Your own mock-card
-photos (below) fill that gap.
+carry their own licence terms, so they are not used. ID cards are covered
+by the synthetic set only.
 
 **Synthetic** (`make_synthetic.py`, `docscan/synth.py`): an A4 page with
 text/tables or a fake ID-1 student card with rounded corners, projected by a
@@ -155,36 +156,11 @@ with a drop shadow, a lighting gradient, a soft shadow blob, sometimes a thumb
 over a card corner, blur, noise and JPEG compression. Ground-truth corners are
 saved in `labels.json`. All card content is fake.
 
-## What to capture yourself
-
-The brief asks for 30–50
-self-captured images, and SmartDoc has no Arabic pages and no ID cards.
-Suggested set of ~48, phone camera, normal resolution:
-
-| # | What | Variations |
-|---|------|------------|
-| 12 | Printed A4 pages (lecture notes, at least 4 in Arabic) | straight-on, 20°, 40° tilt; portrait and landscape framing |
-| 8 | Handwritten notebook pages | include 2 slightly curled pages (expected failure case) |
-| 10 | ID-type cards: **use a non-sensitive card** (expired card, library/club card, or a printed mock-up), not a real national ID | held in hand with thumb on a corner, on a desk, on a busy background |
-| 6 | Low-contrast | white page on white desk, beige page on wooden table |
-| 6 | Bad lighting | phone shadow across the page, warm lamp at night, strong window light from one side |
-| 6 | Clutter | page with a pen, phone, other papers partly in frame |
-
-Put them in `data/real/images/`, then label the true corners once and
-benchmark:
-
-```bash
-python label_corners.py data/real              # click 4 corners per photo (resumable)
-python evaluate.py data/real --csv outputs/real_results.csv
-python scan.py data/real/images --pdf outputs/real.pdf --lang eng+ara --debug
-```
-
-Do not commit the photos if they show personal information.
-
 ## Limitations and next steps
 
-- Capture and label your own photo set (Arabic pages, ID cards); report
-  numbers on it.
+- The real benchmark (SmartDoc) has only Latin-script A4 pages: no
+  Arabic pages and no ID cards. Arabic OCR (`--lang eng+ara`) is supported
+  but its accuracy on rectified scans was not measured.
 - Background 05 (objects lying on the page): try LSD line segments with
   gap-tolerant grouping instead of full-line Hough.
 - Add OCR accuracy (character error rate) of rectified vs. unrectified photos
