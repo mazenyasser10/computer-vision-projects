@@ -25,6 +25,18 @@ Eighteen computer vision projects built for **CSE381 Computer Vision** (capstone
 | 17 | [Crowd density estimator](crowd-density-estimator/) | Hajj/Umrah crowd density from a classical baseline and a light CNN, with safe / caution / overcrowded heat-maps, a rate-of-increase warning and a live zone dashboard (animated heat-map, crowd motion, zone alarms). |
 | 18 | [Medical screening classifier](medical-screening-classifier/) | Pneumonia screening on chest X-rays with a transfer-learned CNN, imbalance-aware metrics and occlusion maps. |
 
+## Creativity
+
+Five projects go beyond the catalog brief with an extra feature aimed at a real user:
+
+| Project | Addition | Where it lives |
+|---------|----------|----------------|
+| [Leaf-disease classifier](leaf-disease-classifier/) | **Farmer report**: a bilingual (Arabic/English) diagnosis with a lesion-area severity score and sourced treatment tips, saved as an HTML page. | [README section](leaf-disease-classifier/README.md#farmer-report-severity-and-what-to-do-in-arabic-and-english), [`farmer_report.py`](leaf-disease-classifier/farmer_report.py), [example reports](leaf-disease-classifier/results/report_examples/) |
+| [Court tactical view](court-tactical-view/) | **Team heatmaps, movement trails and pass map** from a tracked possession, drawn on the top-down board. | [README section](court-tactical-view/README.md#player-heatmaps-movement-trails-and-pass-map), [`track_play.py`](court-tactical-view/track_play.py), [heatmaps figure](court-tactical-view/docs/play_heatmaps.jpg) |
+| [Egyptian coin counter](egyptian-coin-counter/) | **USD/EUR conversion and a "count your change" game**: the total is converted to dollars and euros, and a timed game pits you against the counter. | [README section](egyptian-coin-counter/README.md#currency-conversion-and-the-count-your-change-game), [`change_game_gui.py`](egyptian-coin-counter/change_game_gui.py), [`play_change_game.bat`](egyptian-coin-counter/play_change_game.bat) |
+| [Crowd density estimator](crowd-density-estimator/) | **Live zone dashboard**: an animated density heat-map with crowd-motion arrows and per-zone alarms on real footage. | [README section](crowd-density-estimator/README.md#live-zone-dashboard-on-real-footage), [`flow_heatmap.py`](crowd-density-estimator/flow_heatmap.py), [dashboard GIF](crowd-density-estimator/assets/results/flow/vtest_cnn_dashboard.gif) |
+| [Deepfake frame detector](deepfake-frame-detector/) | **"Spot the fake" quiz**: you and the model judge the same faces, then Grad-CAM heatmaps reveal where the model looked. | [README section](deepfake-frame-detector/README.md#spot-the-fake-a-human-vs-model-quiz), [`make_quiz.py`](deepfake-frame-detector/scripts/make_quiz.py), [quiz page](deepfake-frame-detector/docs/spot_the_fake.html) |
+
 ## Getting started
 
 Every project is independent. Use a separate virtual environment per project:
